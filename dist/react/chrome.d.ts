@@ -1,6 +1,6 @@
 /**
  * App chrome — the shared shell every Artificer tool-SPA composes: appbar,
- * nav drawer, sidenav (flat or collapsible sections), and the theme toggle.
+ * nav drawer, sidenav (flat or collapsible sections), and the theme switch.
  *
  * One implementation, canonical markup, behavior from the shipped vanilla
  * modules (artificer-theme.js, artificer-focus.js) — never re-implemented
@@ -8,6 +8,9 @@
  * into divergent bugs across consumers.
  */
 import * as React from 'react';
+export declare function ThemeSwitch({ className, ...rest }: Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>): React.JSX.Element;
+/** The older one-button control. The module writes the current mode in it as a
+ *  word. New code uses ThemeSwitch. */
 export declare function ThemeToggle({ inline, className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
     inline?: boolean;
 }): React.JSX.Element;
@@ -95,7 +98,8 @@ export declare function SideNav({ groups, sections, sticky, footer, className, .
     /** Bottom-anchored row (SideNavFooter) — the theme toggle's drawer seat. */
     footer?: React.ReactNode;
 }): React.JSX.Element;
-/** Bottom-anchored settings row — the theme toggle's drawer seat. */
+/** Last row of the side menu, home of the theme switch. The switch names its own
+ *  modes, so there is no label unless you pass one. */
 export declare function SideNavFooter({ label, className, children, ...rest }: React.HTMLAttributes<HTMLDivElement> & {
     label?: React.ReactNode;
 }): React.JSX.Element;

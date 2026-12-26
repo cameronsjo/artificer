@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Room · Editorial reader</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="artificer-editorial.css"/>
+<link rel="stylesheet" href="artificer-whimsy.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-icons.js" defer></script>
+<script src="artificer-whimsy.js" defer></script>
+</head>
+<body class="surface-editorial">
+<!-- ROOM: editorial reader. "Let me read this, or find my place in it."
+     Copy the whole file and keep the class names. It uses shipped primitives only:
+     no <style> block, no new class, no raw value. Swap the words; needs artificer-editorial.css. -->
+<a href="#content" class="skip-link">Skip to content</a>
+
+<header class="container container--md">
+  <div class="masthead">
+    <a class="masthead__brand wordmark" href="#">artificer</a>
+    <nav class="masthead__nav" aria-label="Site">
+      <a href="#" aria-current="page">Notes</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+    </nav>
+    
+  </div>
+</header>
+
+<main class="container container--md container--page" id="content">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="README.html#rooms">Rooms</a><span class="crumb__sep">·</span><span aria-current="page">Editorial reader</span></nav>
+  <article>
+    <header class="editorial-hero">
+      <p class="editorial-hero__kicker">Operations · 2 min read</p>
+      <h1 class="editorial-hero__title">Put the waiting work first</h1>
+      <p class="editorial-hero__standfirst">A console has one job before all the others: tell the person what needs them.</p>
+    </header>
+
+    <div class="prose">
+      <p>Most consoles open on <b class="anchor">totals</b>. Runs today, success rate, average time. The totals are true, and they rarely change <b class="anchor">what you do next</b>. The one run waiting for an <b class="anchor">approval</b> sits below them, in a table, on page two.</p>
+
+      <h2>Three questions, in order</h2>
+      <p>Someone who opens the page wants <b class="anchor">three answers</b>. The <b class="anchor">order</b> matters, because most people <b class="anchor">stop reading</b> at the first one that concerns them.</p>
+      <ol>
+        <li><b class="anchor">Does anything need me?</b> One line, with one button.</li>
+        <li><b class="anchor">Is anything stuck?</b> The age of each run, with the slow ones named.</li>
+        <li><b class="anchor">Is the system healthy?</b> Now the totals earn their place.</li>
+      </ol>
+
+      <aside class="callout" aria-labelledby="rule-title">
+        <div class="callout__title eyebrow eyebrow--accent" id="rule-title">Rule of thumb</div>
+        <p style="margin:0">If a number would not change your next click, move it <b class="anchor">below</b> the ones that would.</p>
+      </aside>
+
+      <h2>Say the state in words</h2>
+      <p>A red dot says something is wrong to a person who <b class="anchor">sees red</b> and knows the code. The word <b class="anchor">Failed</b> says it to everyone. Keep the dot for <b class="anchor">scanning</b> and the word for <b class="anchor">meaning</b>.</p>
+      <blockquote>Color can point at the answer. It should never be the answer.</blockquote>
+      <p>The same goes for time. “Started 14:02” makes the <b class="anchor">reader do the sum</b>. “41m, slow” has <b class="anchor">done it for them</b>, as long as the page says <b class="anchor">what slow means</b>.</p>
+
+      <pre class="code-block" tabindex="0" role="region" aria-label="Example status line">build-1284  running  build (2 of 5)  41m  slow</pre>
+
+      <aside class="callout callout--attention" aria-labelledby="limit-title">
+        <div class="callout__title eyebrow" id="limit-title">Watch out</div>
+        <p style="margin:0">Name the limit behind “slow”. A label with <b class="anchor">no rule behind it</b> is only a mood.</p>
+      </aside>
+
+      <h2>What to try</h2>
+      <p>Open your own console and find the <b class="anchor">first thing</b> that asks for an action. If you had to <b class="anchor">scroll</b>, that is the <b class="anchor">change to make</b>. The <a href="room-console.html">tool console room</a> shows one way to lay it out.</p>
+    </div>
+  </article>
+</main>
+
+<footer class="colophon">
+  <div class="container container--md">
+    <div class="colophon__spine">
+      <span>© 2026 Your name</span>
+      <span data-whimsy-greeting data-whimsy-greeting-class="whimsy--glacial">kindness is a choice.</span>
+      <nav class="cluster" aria-label="Footer"><a href="#">RSS</a><a href="#">Source</a></nav>
+    </div>
+    <p><span class="theme-switch" data-theme-switch></span></p>
+    <p class="colophon__fine">Set in Bricolage Grotesque and JetBrains Mono.</p>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
+  </div>
+</footer>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
+</body>
+</html>

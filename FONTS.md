@@ -14,7 +14,7 @@ Artificer uses three free, OFL-licensed font families. All are commercial-use sa
 
 **What changed from iA Writer Quattro.** Both faces are variable fonts, one WOFF2 file each, so every weight is real: no faux-bold headlines (Quattro V had no bold) and no Windows weight-metadata bug (Quattro S 700). Two trade-offs: Bricolage Grotesque ships no italic, so italic prose is a synthesized slant; Recursive's italic is its slant axis (a true oblique, not a cursive italic).
 
-> The bundled files are **Latin subsets** from Fontsource (`@fontsource-variable/recursive` `recursive-latin-standard`, axes wght + slnt; `@fontsource-variable/bricolage-grotesque` `bricolage-grotesque-latin-opsz`, axes wght + opsz). Content outside Latin falls back to the next face in the stack. Fallback chains: `'Bricolage Grotesque' → 'Source Sans 3' → system-ui → -apple-system → sans-serif` (`--font-body`) and `'Recursive' → 'Source Sans 3' → system-ui → -apple-system → sans-serif` (`--font-interface`). `--font-sans` is a legacy alias of `--font-body`, kept resolvable for consumers pinned to the old token name.
+> The bundled files are **Latin subsets** from Fontsource (`@fontsource-variable/recursive` `recursive-latin-standard`, axes wght + slnt; `@fontsource-variable/bricolage-grotesque` `bricolage-grotesque-latin-opsz`, axes wght + opsz). Content outside Latin falls back to the next face in the stack. Fallback chains: `'Bricolage Grotesque' → 'Bricolage Grotesque Fallback' → 'Source Sans 3' → system-ui → -apple-system → sans-serif` (`--font-body`) and `'Recursive' → 'Recursive Fallback' → 'Source Sans 3' → system-ui → -apple-system → sans-serif` (`--font-interface`). `--font-sans` is a legacy alias of `--font-body`, kept resolvable for consumers pinned to the old token name.
 
 ---
 
@@ -62,8 +62,8 @@ Fontsource registers the variable families as `'Recursive Variable'` and `'Brico
 
 ```css
 :root {
-  --font-interface: 'Recursive Variable', 'Recursive', 'Source Sans 3', system-ui, sans-serif;
-  --font-body:      'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Source Sans 3', system-ui, sans-serif;
+  --font-interface: 'Recursive Variable', 'Recursive', 'Recursive Fallback', 'Source Sans 3', system-ui, sans-serif;
+  --font-body:      'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Source Sans 3', system-ui, sans-serif;
 }
 ```
 
@@ -135,11 +135,24 @@ export default function Layout({ children }) {
 `artificer.css` ships with fallback chains that produce a near-correct render even if the custom faces fail to load:
 
 ```
---font-body:      'Bricolage Grotesque', 'Source Sans 3', system-ui, -apple-system, sans-serif
---font-interface: 'Recursive', 'Source Sans 3', system-ui, -apple-system, sans-serif
+--font-body:      'Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Source Sans 3', system-ui, -apple-system, sans-serif
+--font-interface: 'Recursive', 'Recursive Fallback', 'Source Sans 3', system-ui, -apple-system, sans-serif
 ```
 
-You can ship without web fonts entirely; just don't override the variables. The system stays usable, just less distinctive.
+You can ship without web fonts entirely; just don't override the variables. The system stays usable, just less distinctive. Latin text then renders in the resized Arial below.
+
+### Fallback metrics
+
+The two `… Fallback` faces are the machine's own Arial (or Liberation Sans or Arimo, which share its metrics), resized to the real font. Text keeps its width and line height while the web font loads, so the page doesn't jump when it arrives. Safari applies the width correction only: it doesn't support `ascent-override` or `descent-override`, so text set with `line-height: normal` can still change height there. The fallback faces download nothing. A machine with none of the three, such as most Android phones, goes on to the next face in the stack, unadjusted.
+
+| Face | Weights | `size-adjust` | `ascent-override` | `descent-override` |
+|---|---|---:|---:|---:|
+| Recursive Fallback | 300–599 (Arial) | 114.2% | 83.2% | 21.9% |
+| Recursive Fallback | 600–1000 (Arial Bold) | 106% | 89.6% | 23.6% |
+| Bricolage Grotesque Fallback | 200–599 (Arial) | 104.9% | 88.7% | 25.7% |
+| Bricolage Grotesque Fallback | 600–800 (Arial Bold) | 100.7% | 92.4% | 26.8% |
+
+`size-adjust` is the width of the same text in the real font divided by its width in Arial, measured in Chromium. Bricolage's width changes with its optical size, so its regular was measured at 16px and its bold at 22px. The ascent and descent are the font's own (Recursive 0.95 / 0.25, Bricolage 0.93 / 0.27) divided by `size-adjust`. If a font file changes, run `npx playwright test font-fallback-metrics`: a failure prints the new width ratio.
 
 ## Obsidian theme
 

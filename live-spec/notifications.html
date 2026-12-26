@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Notifications</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -10,7 +27,7 @@
   .page { max-width: 900px; margin: 0 auto; padding: var(--s-2xl) var(--s-lg) var(--s-3xl); }
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
-  h2 { font-family: var(--font-mono); font-weight: 700; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
+  h2 { font-family: var(--font-body); font-weight: 500; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
   h2 .sec-num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
 
   .tier { margin-bottom: var(--s-sm); display: grid; grid-template-columns: 160px 1fr; gap: var(--s-lg); align-items: start; }
@@ -28,10 +45,9 @@
 </style>
 </head>
 <body>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Notifications</span></nav>
-  <h1 class="t-mono-headline-lg">notifications<span class="amp">.</span></h1>
+  <h1 class="t-display">notifications<span class="amp">.</span></h1>
   <p class="meta">Four tiers, sorted by <span class="anchor">action required</span>. If a message doesn't need action, it <span class="anchor">never interrupts</span> — badge it silently instead.</p>
 
   <section>
@@ -109,7 +125,7 @@
 
   <section>
     <h2><span class="sec-num">02</span> Stack rules</h2>
-    <div style="background:var(--bg-raised);border-left:2px solid var(--accent);border-radius:var(--radius-md);padding:var(--s-lg)">
+    <div style="border-block:1px solid var(--border);padding:var(--s-md) 0">
       <ul style="margin:0;padding-left:18px;font-family:var(--font-mono);font-size:14px;line-height:1.7">
         <li><span class="anchor">3 visible max.</span> Overflow → count badge ("+4 more").</li>
         <li><span class="anchor">Oldest auto-dismiss</span> first (info tier only — background never enters the stack).</li>
@@ -131,6 +147,8 @@
       <button class="btn btn--secondary" data-toast="info">Show info</button>
     </div>
   </section>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
 <!-- The placement layer. Empty at load (pointer-events: none) — toasts are
@@ -185,5 +203,7 @@
     });
   })();
 </script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

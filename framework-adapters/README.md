@@ -47,7 +47,7 @@ first paint still hydrate.
 
 - **Icons, theme, and whimsy all self-arm.** `artificer-icons.js`,
   `artificer-theme.js`, and `artificer-whimsy.js` each call `observe()` on DOM
-  ready, so SPA-mounted `[data-icon]`, `[data-theme-toggle]`, and
+  ready, so SPA-mounted `[data-icon]`, `[data-theme-switch]`, and
   `[data-whimsy]` / `[data-whimsy-greeting]` nodes hydrate with no manual call
   (#325 closed the gap where a greeting mounted after first paint — the exact
   shape #36 hit for icons/theme — never hydrated without an explicit call).

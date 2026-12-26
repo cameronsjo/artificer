@@ -5,10 +5,10 @@ license: Apache-2.0
 user-invocable: true
 metadata:
   author: cameronsjo
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
-# Artificer Upgrade · v0.3
+# Artificer Upgrade · v0.4
 
 You're in a **downstream** project — one that consumes the Artificer design
 system (vendored `src/`, npm `@cameronsjo/artificer`, or the jsDelivr CDN) — and
@@ -50,8 +50,8 @@ Its shape (`$schemaVersion: "1"`): `primitives{}` — each entry has `kind`,
 `minted` (the vintage), `classes[]`, optional `js` (behavior module + API +
 hook), `recipe`, `demo`, and `adoption` (`supersedes` prose + `signals[]`
 greps); `versions{}` — per-release `title`, `minted[]` (primitive keys),
-`breaking[]` (kind `rename|remove|rebind|repurpose` with `what/from/to/why`
-and an `adr` or `ref`), `adoption[]` (highlight keys).
+`breaking[]` (kind `rename|remove|rebind|repurpose|asset` with `what/from/to/why`
+and an optional `adr` or `ref`), `adoption[]` (highlight keys).
 
 A pre-ledger *target* (no `primitives.json` in the tarball) falls back to the
 static matrix in `docs/UPGRADE.md` — but there is no good reason to upgrade
@@ -114,13 +114,34 @@ no-flash verification; the adoption map remains required.
 
 ## Step 2 — Walk the ledger between current and target
 
-From the target's `primitives.json`, over every `X` with
+**First check that the ledger covers the range.** An empty walk and a missing
+entry look the same, so rule out the second before you report "no breaking
+changes":
+
+```bash
+jq -r --arg t "<target>" 'if .versions[$t] then "covered" else "MISSING: versions[\($t)]" end' primitives.json
+# mints with no versions{} entry: another sign of a gap inside the range
+jq -r '.versions as $v | .primitives[].minted | select(test("^[0-9]") and ($v[.] == null))' primitives.json | sort -u
+```
+
+Vintages below the ledger's first version (0.7.0 to 0.9.0) always show up in the
+second list; ignore those. If the target is missing, or a listed vintage falls in
+your range, **say the ledger is incomplete** and name the versions. Packages from
+0.23.0 to 0.29.1 shipped with this gap, so for those targets read `versions{}`
+from a later release's ledger if one exists. Otherwise compare the two packages
+yourself: `npm pack @cameronsjo/artificer@<version>` for each, then diff the class
+selectors, custom properties, `exports`, and the files under `src/assets/`.
+
+Then, from the target's `primitives.json`, over every `X` with
 `current < X ≤ target` (semver order):
 
 1. **Breaking-since:** collect `versions[X].breaking[]`. Present each as a
    checklist item: *what* changed, *from → to*, *why* — the ledger carries all
    three — with its `adr`/`ref`. Then grep the consumer for the `from` form: a
-   hit means the item is live for this project, not theoretical.
+   hit means the item is live for this project, not theoretical. A `kind:
+   "asset"` event is about files, not names: check that every file in `to`
+   exists where the consumer serves it. A missing font does not fail a build;
+   it 404s in the browser and falls back to a system font.
 2. **Minted-since:** collect `versions[X].minted[]` + `title` for the same
    range — the "what became available" narrative for the checklist's adopt
    column, and the input set for Step 3's sweep.

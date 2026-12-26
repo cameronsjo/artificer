@@ -113,7 +113,7 @@ const claudeCodeTheme = (mode) => {
   const P = mode === 'dark' ? D : L;
   const onAccent = P.ink; // ink in BOTH modes per $notes.onAccentDark/onAccentLight (ink 5.65:1 on accentFill, ivory 2.32)
   return {
-    $schema: './theme.schema.json',
+    $schema: './reference/theme.schema.json',
     name: mode === 'dark' ? 'Artificer Dark' : 'Artificer Light',
     base: mode === 'dark' ? 'dark-ansi' : 'light-ansi',
     overrides: {
@@ -129,8 +129,11 @@ const claudeCodeTheme = (mode) => {
       subtle: P.ansiBrightBlack, // dark 2.1:1 on terminalBg as fgDisabled; the terminal grey clears AA (ADR 0042)
       background: P.cyan,
 
-      permission: P.steel,
-      permissionShimmer: P.steelBright,
+      // Inline code draws in `permission`, and Claude Code sometimes paints it from the
+      // base preset instead of this override: ANSI slot 12, which is ansiBrightRose.
+      // Bind the slot's own color so both paths draw the same rose.
+      permission: P.ansiBrightRose,
+      permissionShimmer: P.ansiRose,
       remember: P.brandPurple,
       suggestion: P.brandPurple,
 
@@ -172,6 +175,12 @@ const claudeCodeTheme = (mode) => {
       diffRemoved: P.diffDelBg,
       diffAddedDimmed: P.diffAddDim,
       diffRemovedDimmed: P.diffDelDim,
+      // Claude Code spends the word tokens twice: as the highlight behind changed words
+      // (text on top) and as the foreground of the +N / -N counts in a tool summary.
+      // One token cannot pass both jobs at 4.5:1, so the palette balances them: dark
+      // counts sit ~3:1 on terminalBg and fg over the highlight ~3.3:1; light counts
+      // ~2.9:1 and fg over the highlight ~4.5:1. Syntax-colored words on the
+      // highlight fall lower (dark comment and tag ~1.1:1); see the CHANGELOG entry.
       diffAddedWord: P.diffAddWord,
       diffRemovedWord: P.diffDelWord,
 
@@ -266,6 +275,57 @@ write('claude-code/artificer-dark.json',  JSON.stringify(claudeCodeTheme('dark')
 write('claude-code/artificer-light.json', JSON.stringify(claudeCodeTheme('light'), null, 2) + '\n');
 
 // ─────────────────────────────────────────────────────────────────────
+// ANSI 16 — the shared terminal sub-palette
+// ─────────────────────────────────────────────────────────────────────
+//
+// Ghostty's `palette = N=` lines, Zed's `terminal.ansi.*` keys, WezTerm's
+// `ansi`/`brights` arrays and herdr-app's `ansi` list are the same sixteen slots
+// in four spellings, so the token choice is made once here and all four render
+// from it (#468). A terminal has no syntax layer: every program that colours its
+// own output (bat, ls, vim) is painting into these sixteen slots, which makes
+// this table the whole syntax bridge for those targets.
+//
+// This is the CANONICAL 16-slot map. Do not re-derive it from token names —
+// yellow reads backwards that way (it is `accent`, not `attention`), and
+// $notes.brandPurpleBrightDirection records why for the purple. (Blue used
+// to be the third trap — steel's pair was slot-inverted here until #444
+// rebound slots 4/12 to the straight-named `ansiRose`/`ansiBrightRose` rose
+// pair; $notes.ansiRose records the derivation.)
+//
+// It follows Ghostty rather than VS Code on exactly two slots, both the ADR
+// 0001 lift (re-derived in ADR 0036): slot 0 is `ansiBlack` and slot 8 is
+// `ansiBrightBlack`, preserving the invariant that slot 0 reads DIMMER than
+// slot 8. That lift is scoped to terminals, and every consumer here is one —
+// Zed's `terminal.ansi.*` keys paint its integrated terminal. VS Code's own map
+// stays on `bg`/`fgDisabled` deliberately.
+//
+// One table, not two, because the normal and bright rows are indexed
+// POSITIONALLY by the consumers: split tables let a reorder in one silently
+// shift every colour in the other. Order is the fixed ANSI one and must stay
+// exactly eight entries.
+//
+// Bright white is the one mode-dependent slot — an object, resolved per mode.
+const ANSI_SLOTS = [
+  // [name, normal token, bright token]
+  ['black',   'ansiBlack',   'ansiBrightBlack'],
+  ['red',     'ansiRed',     'ansiBrightRed'],   // ADR 0042 — text-legible terminal reds
+  ['green',   'ansiGreen',   'ansiBrightGreen'], // ADR 0042 — text-legible terminal greens
+  ['yellow',  'accent',      'accentBright'],
+  ['blue',    'ansiRose',    'ansiBrightRose'],
+  ['magenta', 'brandPurple', 'brandPurpleBright'],
+  ['cyan',    'cyan',        'cyanBright'],
+  ['white',   'fg',          { dark: 'ivory', light: 'fg' }],
+];
+
+const ansiBrightToken = (bright, mode) => (typeof bright === 'string' ? bright : bright[mode]);
+
+// All sixteen tokens, slot 0 first: the normal row, then the bright one.
+const ansiSlotTokens = (mode) => [
+  ...ANSI_SLOTS.map(([, normal]) => normal),
+  ...ANSI_SLOTS.map(([, , bright]) => ansiBrightToken(bright, mode)),
+];
+
+// ─────────────────────────────────────────────────────────────────────
 // Ghostty — INI-ish, supports # comments
 // ─────────────────────────────────────────────────────────────────────
 
@@ -285,6 +345,7 @@ const ghosttyTheme = (mode) => {
     return value;
   };
   const slot = (value, what) => hex(value, what).slice(1);
+  const paletteLines = ansiSlotTokens(mode).map((token, i) => `palette = ${i}=${slot(P[token], `P.${token}`)}`);
   const title = mode === 'dark' ? 'Artificer Dark' : 'Artificer Light';
   const subtitle = mode === 'dark' ? 'Ghostty-rooted spine, Jazz Age accents' : 'Ivory paper, midnight indigo ink';
   return `# ${title} — Ghostty theme
@@ -316,27 +377,13 @@ selection-foreground = ${slot(mode === 'dark' ? P.fg : P.ink, 'selection-foregro
 # convention; the direction lives entirely in the hexes, never in a mode
 # conditional here. Full derivation: $notes.ansiRose / $notes.ansiBrightRose
 # in _palette.json.
-palette = 0=${slot(P.ansiBlack, "P.ansiBlack")}
-palette = 1=${slot(P.ansiRed, "P.ansiRed")}
-palette = 2=${slot(P.ansiGreen, "P.ansiGreen")}
-palette = 3=${slot(P.accent, "P.accent")}
-palette = 4=${slot(P.ansiRose, "P.ansiRose")}
-palette = 5=${slot(P.brandPurple, "P.brandPurple")}
-palette = 6=${slot(P.cyan, "P.cyan")}
-palette = 7=${slot(P.fg, "P.fg")}
+${paletteLines.slice(0, 8).join('\n')}
 
 # ANSI 8–15 (bright)
 # Invariant (ADR 0001, re-derived ADR 0036): slot 0 must read DIMMER than slot 8.
 # Slot 8 is ansiBrightBlack, not fgDisabled — the lifted canvas compressed both
 # ends, and fgDisabled is shared with VS Code + the web, so it can't move.
-palette = 8=${slot(P.ansiBrightBlack, "P.ansiBrightBlack")}
-palette = 9=${slot(P.ansiBrightRed, "P.ansiBrightRed")}
-palette = 10=${slot(P.ansiBrightGreen, "P.ansiBrightGreen")}
-palette = 11=${slot(P.accentBright, "P.accentBright")}
-palette = 12=${slot(P.ansiBrightRose, "P.ansiBrightRose")}
-palette = 13=${slot(P.brandPurpleBright, "P.brandPurpleBright")}
-palette = 14=${slot(P.cyanBright, "P.cyanBright")}
-palette = 15=${slot(mode === 'dark' ? P.ivory : P.fg, 'palette 15')}
+${paletteLines.slice(8).join('\n')}
 `;
 };
 
@@ -1279,9 +1326,17 @@ const helixTheme = (mode, { paintBackground = false } = {}) => {
   // at load. Every token reference in the body MUST route through t()/sx(), or
   // it lands in the theme without a matching [palette] entry.
   const used = new Set();
-  const t = (token) => {
+  // On the terminal canvas the shared bright red and muted grey read 2.7:1 as
+  // text, so dark Helix takes the terminal's own text tokens for both, at every
+  // binding (ADR 0047). Light has no gap: its ansiBrightRed is the same hex, and
+  // its ansiBrightBlack (3.25:1) would read worse than fgMuted (3.83:1).
+  const terminalText = mode === 'dark'
+    ? { urgentBright: 'ansiBrightRed', fgMuted: 'ansiBrightBlack' }
+    : {};
+  const t = (name) => {
     // hasOwn, not `in` — `in` walks the prototype chain, so `"constructor" in P`
     // is true for any object, and `constructor` is a live Helix scope name here.
+    const token = Object.hasOwn(terminalText, name) ? terminalText[name] : name;
     if (!Object.hasOwn(P, token)) throw new Error(`helixTheme(${mode}): unknown palette token "${token}"`);
     used.add(token);
     return token;
@@ -1304,18 +1359,17 @@ const helixTheme = (mode, { paintBackground = false } = {}) => {
   // among them) — "none" is not a valid Helix color.
   const backgroundBlock = paintBackground
     ? `# PAINTS the substrate instead of inheriting the terminal canvas. This is the
-# floor-clearing surface: on bg every $roles.syntax binding passes (string 4.50,
-# comment and operator 3.05, tag and invalid 3.08). Switch here with
-# \`:theme ${slug}\` if the transparent default reads too dim.
+# floor-clearing surface: on bg every $roles.syntax binding passes, string the
+# tightest in dark at 4.50. Switch here with \`:theme ${slug}\` if the
+# transparent default reads too dim.
 "ui.background" = { bg = "${t('bg')}" }`
     : `# ui.background is deliberately UNSET, so Helix inherits Ghostty's canvas
 # (terminalBg #313540) — a recorded exception (ADR 0038), not an oversight.
-# Three roles sit under the repo's 3.0 hard floor there: comment and operator at
-# 2.68, tag and invalid at 2.70; string is 3.95 against its 4.5 floor. The same
-# ratios already ship as Ghostty ANSI 9/10 on the same canvas, so this surfaces a
-# pre-existing terminal-wide condition rather than introducing one. Want the
-# floors back? \`:theme artificer-${mode}-opaque\` — generated from this same
-# source, differing only in this block.`;
+# In dark, string reads 3.95 there against its 4.5 floor; every other syntax role
+# passes. Comment, operator, tag and invalid used to sit at 2.7 and now take the
+# terminal text tokens (ADR 0047). Want string's floor back?
+# \`:theme artificer-${mode}-opaque\` — generated from this same source, differing
+# only in this block.`;
 
   const body = `# ${title} — Helix theme
 # ${subtitle}
@@ -1325,7 +1379,8 @@ const helixTheme = (mode, { paintBackground = false } = {}) => {
 # Generated from themes/_palette.json — edit there + re-run build.mjs.
 #
 # Syntax resolves through $roles.syntax, the same editor-agnostic role layer VS
-# Code consumes — a keyword is the same hue in both editors by construction.
+# Code consumes — a keyword is the same hue in both editors by construction. In
+# dark, comment/operator and tag/invalid take a terminal-lifted color (ADR 0047).
 
 # ── Syntax · $roles.syntax ────────────────────────────────────────────
 "attribute" = "${sx('tag')}"  # attributes read as tag
@@ -1397,7 +1452,7 @@ ${backgroundBlock}
 # Selection is a neutral surface tint, not a saturated fill: Ghostty can force
 # selection-foreground (see ghosttyTheme above) but Helix cannot, so the dim
 # syntax roles keep whatever hue they had. selectionFill would swamp them —
-# comment on it measures 1.39 dark / 1.65 light, against 1.84 / 2.87 here.
+# comment on it measures 2.48 dark / 1.65 light, against 3.28 / 2.87 here.
 # No opaque fill clears a floor; this is the least bad, and it is the
 # convention every stock theme reaches for.
 "ui.selection" = { bg = "${t('bgOverlay')}" }
@@ -1414,7 +1469,7 @@ ${backgroundBlock}
 # ── Floating plane ────────────────────────────────────────────────────
 # Popups need an opaque fill — text renders over whatever is behind them.
 # Caveat worth knowing before touching this: a code block inside a hover doc
-# paints syntax on bgOverlay, where comment measures 2.22 dark (3.13 light).
+# paints syntax on bgOverlay, where comment measures 3.97 dark (3.13 light).
 # Not gated by check:contrast, which scopes SURFACE to bg/ivory.
 "ui.window" = "${t('border')}"
 "ui.popup" = { fg = "${t('fg')}", bg = "${t('bgOverlay')}" }
@@ -1642,8 +1697,7 @@ local P = palette[vim.o.background == 'light' and 'light' or 'dark']
 
 -- ADR 0038's escape hatch. Default is transparent: the terminal canvas
 -- (Ghostty's terminalBg) shows through, where comment and operator measure 2.68
--- against the repo's 3.0 floor — the same pre-existing terminal-wide condition
--- Ghostty's ANSI 9/10 already ship. Want the floors back?
+-- against the repo's 3.0 floor. Want the floors back?
 --
 --     vim.g.artificer_opaque = true
 --     vim.cmd.colorscheme('artificer')
@@ -1816,9 +1870,9 @@ hi('@markup.link.label', { fg = ${t('accent')} })
 hi('@markup.quote', { fg = ${t('fgSecondary')}, italic = true })
 
 -- ── Diagnostics ──────────────────────────────────────────────────────
--- info=cyan / hint=fgMuted follows Helix rather than VS Code's steel pair:
--- Neovim is a terminal editor on the same canvas, and cross-editor agreement
--- there is the point.
+-- info=cyan / hint=fgMuted follows Helix's roles rather than VS Code's steel
+-- pair: both are terminal editors on the same canvas. Helix's dark hint has since
+-- moved to ansiBrightBlack (ADR 0047); this file has not.
 hi('DiagnosticError', { fg = ${t('urgent')} })
 hi('DiagnosticWarn', { fg = ${t('attention')} })
 hi('DiagnosticInfo', { fg = ${t('cyan')} })
@@ -1920,6 +1974,250 @@ vim.g.terminal_color_15 = vim.o.background == 'light' and ${t('fg')} or ${t('ivo
 };
 
 write('neovim/colors/artificer.lua', neovimTheme());
+
+// ─────────────────────────────────────────────────────────────────────
+// Vim — Vimscript colorschemes, dark + light
+// ─────────────────────────────────────────────────────────────────────
+//
+// Vim is where $EDITOR lands on a machine with nothing else installed (#392).
+// Not a shim over the Neovim file: that one is Lua, and it needs truecolor.
+// Here the terminal may not have truecolor on, and Vim's own defaults are what
+// this theme exists to replace, so every group also carries a 256-color value.
+//
+// Same canvas as Helix and Neovim, so ADR 0038 applies: the terminal shows
+// through, and `g:artificer_opaque` paints `bg`. gvim has no terminal behind it
+// and always paints.
+//
+// Three things about Vim shape the output:
+//
+//   · `:highlight` MERGES with what the group had, and `highlight clear` restores
+//     Vim's own colors first. A line that names only guifg keeps the stock
+//     background, so every line sets all seven attributes, NONE included.
+//   · With `termguicolors` on, colors come from gui* but bold and underline still
+//     come from cterm=. The two attribute lists are always the same.
+//   · The file is executed. Each color passes hex() below, and check:shellfrag
+//     holds the committed file to a closed grammar.
+
+// Dark text on the terminal canvas uses the terminal text tokens, as dark Helix
+// does (ADR 0047). `string` joins them here: successBright reads 3.95:1 there,
+// ansiBrightGreen 5.29:1.
+const VIM_DARK_TEXT = {
+  fgMuted: 'ansiBrightBlack',
+  urgentBright: 'ansiBrightRed',
+  successBright: 'ansiBrightGreen',
+};
+
+// The xterm 256-color table above the sixteen slots a terminal theme repaints:
+// a 6×6×6 cube (16-231), then 24 greys (232-255).
+const XTERM_256 = (() => {
+  const steps = [0, 95, 135, 175, 215, 255];
+  const toHex = (channels) => '#' + channels.map((v) => v.toString(16).padStart(2, '0')).join('');
+  const cube = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => toHex([r, g, b]))));
+  const greys = Array.from({ length: 24 }, (_, i) => toHex([8 + i * 10, 8 + i * 10, 8 + i * 10]));
+  return [...cube, ...greys].map((hex, i) => [i + 16, hexToOklab(hex)]);
+})();
+
+const nearestXterm = (hex) => {
+  const target = hexToOklab(hex);
+  const distance = (lab) => Math.hypot(...lab.map((v, i) => v - target[i]));
+  return XTERM_256.reduce((best, entry) => (distance(entry[1]) < distance(best[1]) ? entry : best))[0];
+};
+
+const vimTheme = (mode) => {
+  const P = mode === 'dark' ? D : L;
+  const slug = `artificer-${mode}`;
+
+  const hex = (token) => {
+    const value = Object.hasOwn(P, token) ? P[token] : undefined;
+    if (!/^#[0-9a-fA-F]{6}$/.test(value ?? '')) {
+      throw new Error(
+        `vimTheme(${mode}): "${token}" is ${JSON.stringify(value)}, not a six-digit hex color. `
+        + 'Refusing to emit it into an executable file.'
+      );
+    }
+    return value;
+  };
+  const text = (token) => (mode === 'dark' ? VIM_DARK_TEXT[token] ?? token : token);
+  const sx = (role) => text(syntaxToken(role));
+
+  // ctermFg is for a group whose color lives in guisp, which 256-color mode lacks.
+  const hi = (group, { fg, bg, sp, attr = 'NONE', ctermFg = fg } = {}) => {
+    const gui = (token) => (token ? hex(token) : 'NONE');
+    const cterm = (token) => (token ? nearestXterm(hex(token)) : 'NONE');
+    return `hi ${group} guifg=${gui(fg)} guibg=${gui(bg)} guisp=${gui(sp)} gui=${attr} `
+      + `ctermfg=${cterm(ctermFg)} ctermbg=${cterm(bg)} cterm=${attr}`;
+  };
+  const link = (to, ...groups) => groups.map((group) => `hi! link ${group} ${to}`).join('\n');
+
+  // Dark surfaces start one step up from Neovim's: dark bgRaised is the same hex
+  // as terminalBg, so a cursor line painted with it cannot be seen. In light it
+  // can, and bgOverlay would share its 256-color match with the selection.
+  const BAND = mode === 'dark' ? 'bgOverlay' : 'bgRaised'; // cursor line, popup menu, inactive bars
+  const SELECT = 'bgFloat'; // selection, active status line
+  const HIT = 'bgFloatHover'; // search matches; sets its own fg
+
+  const chosen = { fg: 'ink', bg: 'accentFill', attr: 'bold' };
+  const bar = { fg: 'fg', bg: SELECT, attr: 'bold' };
+  const quietBar = { fg: 'fgSecondary', bg: BAND };
+  const punctuation = { fg: sx('operator') };
+  const ansi = ansiSlotTokens(mode).map((token) => `'${hex(token)}'`).join(', ');
+
+  return `" Artificer ${mode === 'dark' ? 'Dark' : 'Light'} — Vim colorscheme
+"
+" Drop in: ~/.vim/colors/${slug}.vim
+" Then, in ~/.vimrc:
+"
+"     set termguicolors
+"     syntax on
+"     colorscheme ${slug}
+"
+" Generated from themes/_palette.json — edit there + re-run build.mjs.
+"
+" Needs Vim with +eval. To switch modes, load the other colorscheme; setting
+" 'background' alone makes Vim drop this one.
+"
+" Without termguicolors each color falls back to its nearest xterm-256 match.
+" Below 256 colors this file only resets to Vim's own defaults.
+"
+" The terminal background shows through. To paint the background instead, put
+" this above the colorscheme line (gvim always paints it):
+"
+"     let g:artificer_opaque = 1
+
+set background=${mode}
+highlight clear
+if exists('syntax_on')
+  syntax reset
+endif
+let g:colors_name = '${slug}'
+
+if !has('gui_running') && !(exists('+termguicolors') && &termguicolors) && &t_Co < 256
+  finish
+endif
+
+" ── Editor plane ───────────────────────────────────────────────────────
+if has('gui_running') || get(g:, 'artificer_opaque', 0)
+  ${hi('Normal', { fg: 'fg', bg: 'bg' })}
+else
+  ${hi('Normal', { fg: 'fg' })}
+endif
+" Vim can re-guess 'background' when Normal gets a cterm color.
+set background=${mode}
+
+${hi('Cursor', { fg: 'bg', bg: 'accent' })}
+${link('Cursor', 'lCursor')}
+${hi('CursorLine', { bg: BAND })}
+${link('CursorLine', 'CursorColumn', 'ColorColumn')}
+" Line numbers recede on purpose; the one you read is the current line's.
+${hi('LineNr', { fg: 'fgDisabled' })}
+${link('LineNr', 'LineNrAbove', 'LineNrBelow', 'SignColumn', 'FoldColumn', 'CursorLineFold', 'CursorLineSign')}
+${hi('CursorLineNr', { fg: 'fg', attr: 'bold' })}
+${hi('VertSplit', { fg: 'border' })}
+${hi('Folded', quietBar)}
+${hi('Conceal', { fg: 'fgDisabled' })}
+${link('Conceal', 'NonText', 'SpecialKey', 'EndOfBuffer')}
+${hi('Title', { fg: 'accent', attr: 'bold' })}
+${hi('Directory', { fg: 'steel' })}
+
+" ── Selection and search ───────────────────────────────────────────────
+${hi('Visual', { bg: SELECT })}
+${link('Visual', 'VisualNOS')}
+${hi('Search', { fg: 'fg', bg: HIT })}
+${hi('CurSearch', chosen)}
+${link('CurSearch', 'IncSearch')}
+${hi('MatchParen', { fg: 'accentBright', sp: 'accent', attr: 'bold,underline' })}
+${hi('QuickFixLine', { bg: BAND })}
+
+" ── Menus, bars and messages ───────────────────────────────────────────
+${hi('Pmenu', { fg: 'fg', bg: BAND })}
+${link('Pmenu', 'MessageWindow', 'PopupNotification')}
+${hi('PmenuKind', quietBar)}
+${link('PmenuKind', 'PmenuExtra')}
+${hi('PmenuMatch', { fg: 'fg', bg: BAND, attr: 'bold,underline' })}
+${hi('PmenuSel', chosen)}
+${link('PmenuSel', 'PmenuKindSel', 'PmenuExtraSel', 'PmenuMatchSel', 'PopupSelected', 'WildMenu')}
+${hi('PmenuSbar', { bg: BAND })}
+${hi('PmenuThumb', { bg: 'borderLifted' })}
+${hi('PmenuShadow', { fg: 'fgDisabled', bg: 'bgInactive' })}
+${hi('StatusLine', bar)}
+${hi('StatusLineNC', quietBar)}
+${link('StatusLine', 'StatusLineTerm', 'ToolbarButton')}
+${link('StatusLineNC', 'StatusLineTermNC', 'TabLine', 'TabLineFill', 'ToolbarLine')}
+${hi('TabLineSel', { fg: 'fg', attr: 'bold' })}
+${hi('ModeMsg', { fg: 'fgSecondary', attr: 'bold' })}
+${hi('MoreMsg', { fg: 'accent' })}
+${link('MoreMsg', 'Question')}
+${hi('ErrorMsg', { fg: 'urgentText' })}
+${hi('WarningMsg', { fg: 'attentionAlt' })}
+
+" ── Spelling · the underline carries the color; in 256 colors the word does
+${hi('SpellBad', { sp: 'urgentText', ctermFg: 'urgentText', attr: 'undercurl' })}
+${hi('SpellCap', { sp: 'attentionAlt', ctermFg: 'attentionAlt', attr: 'undercurl' })}
+${hi('SpellLocal', { sp: 'cyan', ctermFg: 'cyan', attr: 'undercurl' })}
+${hi('SpellRare', { sp: 'brandPurpleBright', ctermFg: 'brandPurpleBright', attr: 'undercurl' })}
+
+" ── Syntax · $roles.syntax ─────────────────────────────────────────────
+${hi('Comment', { fg: sx('comment') })}
+${hi('Constant', { fg: sx('constant') })}
+${link('Constant', 'Character', 'Number', 'Boolean', 'Float')}
+${hi('String', { fg: sx('string') })}
+${hi('Identifier', { fg: sx('variable') })}
+${hi('Function', { fg: sx('function') })}
+${hi('Statement', { fg: sx('keyword') })}
+${link('Statement', 'Conditional', 'Repeat', 'Label', 'Keyword', 'Exception')}
+${hi('Operator', punctuation)}
+${link('Operator', 'Delimiter')}
+${hi('PreProc', { fg: sx('keyword') })}
+${link('PreProc', 'Include', 'Define', 'Macro', 'PreCondit')}
+${hi('Type', { fg: sx('type') })}
+${link('Type', 'StorageClass', 'Structure', 'Typedef')}
+${hi('Special', { fg: sx('constant') })}
+${link('Special', 'SpecialChar', 'SpecialComment', 'Debug')}
+${hi('Tag', { fg: sx('tag') })}
+${hi('Underlined', { fg: 'accent', sp: 'accent', attr: 'underline' })}
+${hi('Ignore', { fg: 'fgDisabled' })}
+${hi('Error', { fg: sx('invalid') })}
+${hi('Todo', { fg: 'ink', bg: 'attentionFill', attr: 'bold' })}
+
+" ── Diff · text color, so no painted bands on the terminal canvas ──────
+${hi('DiffAdd', { fg: mode === 'dark' ? 'ansiGreen' : 'success' })}
+${hi('DiffChange', { fg: 'attentionAlt' })}
+${hi('DiffDelete', { fg: 'urgentText' })}
+${hi('DiffText', { fg: 'fg', bg: BAND, attr: 'bold,underline' })}
+${link('DiffAdd', 'Added', 'diffAdded')}
+${link('DiffChange', 'Changed', 'diffChanged')}
+${link('DiffDelete', 'Removed', 'diffRemoved')}
+
+" ── HTML ───────────────────────────────────────────────────────────────
+${link('Tag', 'htmlTagName', 'htmlSpecialTagName', 'htmlArg')}
+${link('Delimiter', 'htmlTag', 'htmlEndTag')}
+
+" ── Markdown · set directly, not through Vim's html fallbacks (#392) ───
+${link('Title', 'markdownH1', 'markdownH2', 'markdownH3', 'markdownH4', 'markdownH5', 'markdownH6')}
+${link('Delimiter',
+    'markdownHeadingDelimiter', 'markdownHeadingRule', 'markdownRule',
+    'markdownListMarker', 'markdownOrderedListMarker',
+    'markdownLinkDelimiter', 'markdownLinkTextDelimiter', 'markdownIdDelimiter',
+    'markdownUrlDelimiter', 'markdownUrlTitleDelimiter',
+    'markdownBoldDelimiter', 'markdownItalicDelimiter', 'markdownBoldItalicDelimiter',
+    'markdownStrikeDelimiter', 'markdownCodeDelimiter')}
+${hi('markdownLinkText', { fg: 'accent' })}
+${link('markdownLinkText', 'markdownId', 'markdownIdDeclaration', 'markdownFootnote', 'markdownFootnoteDefinition')}
+${link('Underlined', 'markdownUrl', 'markdownAutomaticLink')}
+${link('String', 'markdownCode', 'markdownCodeBlock', 'markdownUrlTitle')}
+${hi('markdownBlockquote', { fg: 'fgSecondary', attr: 'italic' })}
+${hi('markdownBold', { fg: 'fg', attr: 'bold' })}
+${hi('markdownItalic', { fg: 'fg', attr: 'italic' })}
+${hi('markdownBoldItalic', { fg: 'fg', attr: 'bold,italic' })}
+${hi('markdownStrike', { attr: 'strikethrough' })}
+
+" ── :terminal · the shared sixteen slots ───────────────────────────────
+let g:terminal_ansi_colors = [${ansi}]
+`;
+};
+
+write('vim/colors/artificer-dark.vim',  vimTheme('dark'));
+write('vim/colors/artificer-light.vim', vimTheme('light'));
 
 // ─────────────────────────────────────────────────────────────────────
 // bat / delta — legacy .tmTheme (XML plist), syntect's own theme format.
@@ -2543,14 +2841,24 @@ write('herdr/artificer-light.toml', herdrTheme('light'));
 //
 // `dim` is the app's most-used text color (branch names, hints, counts). Its
 // floor: 4.5:1 on chrome and surface, 3:1 on raised, popover, and under the
-// app's `selected` overlay. Dark takes ansiBrightBlack (the grey Claude Code's
-// `subtle` uses; fgMuted is 2.68:1 on dark terminalBg). Light takes steelBright
-// (4.82 on chrome, 5.43 on surface); fgMuted measured 3.40 on chrome. The quiet
-// dots (`idle`, `unknown`) share the same `quiet` pick: they are graphics with a
-// 3:1 floor, and light's old fgMuted fell to 2.91 on a selected chrome row.
+// app's `selected` overlay. The quiet dots (`idle`, `unknown`) share its color:
+// they are graphics with a 3:1 floor.
+//
+// HERDR_APP holds the five colors Astrolabe (cameronsjo/astrolabe, the fork of
+// herdr-app) tuned on the live app, and Cameron prefers (#613). Its warm grey
+// replaced a blue-grey that read as a link, and the greens and the light gold
+// clear 4.5:1 as text. They are literals, not palette keys: nothing else uses
+// them. Astrolabe builds these two files in, so keep them byte for byte the same.
+// A different file here would be written over the app's own by install.sh, and
+// the app would write it back on its next launch.
 // scripts/herdr-app-theme.test.mjs enforces every floor above.
 //
 // Generated from themes/_palette.json — edit there + re-run build.mjs.
+
+const HERDR_APP = {
+  dark:  { quiet: '#b3ada3', done: '#8aba99' },
+  light: { quiet: '#5b5141', done: '#346548', accent: '#75560f' },
+};
 
 const herdrAppTheme = (mode) => {
   const P = mode === 'dark' ? D : L;
@@ -2564,18 +2872,14 @@ const herdrAppTheme = (mode) => {
     return value.toLowerCase();
   };
   const S = mode === 'dark'
-    ? { chrome: 'bgInactive', canvas: 'bg', raised: 'bgOverlay', popover: 'bgOverlay', quiet: 'ansiBrightBlack' }
-    : { chrome: 'bgRaised', canvas: 'bgOverlay', raised: 'bg', popover: 'bgOverlay', quiet: 'steelBright' };
+    ? { chrome: 'bgInactive', canvas: 'bg', raised: 'bgOverlay', popover: 'bgOverlay', accent: 'accent', ...HERDR_APP.dark }
+    : { chrome: 'bgRaised', canvas: 'bgOverlay', raised: 'bg', popover: 'bgOverlay', accent: 'accent', ...HERDR_APP.light };
   return JSON.stringify({
     background: hex('terminalBg'),
     foreground: hex('fg'),
     selection: hex('selectionFill'),
     cursor: hex('accent'),
-    ansi: [
-      'ansiBlack', 'ansiRed', 'ansiGreen', 'accent', 'ansiRose', 'brandPurple', 'cyan', 'fg',
-      'ansiBrightBlack', 'ansiBrightRed', 'ansiBrightGreen', 'accentBright', 'ansiBrightRose', 'brandPurpleBright', 'cyanBright',
-      mode === 'dark' ? 'ivory' : 'fg',
-    ].map(hex),
+    ansi: ansiSlotTokens(mode).map(hex),
     colors: {
       surface: hex('terminalBg'),
       chrome: hex(S.chrome),
@@ -2585,16 +2889,16 @@ const herdrAppTheme = (mode) => {
       foreground: hex('fg'),
       muted: hex('fgSecondary'),
       dim: hex(S.quiet),
-      accent: hex('accent'),
+      accent: hex(S.accent),
       accent_foreground: hex('bg'),
-      working: hex('accent'),
+      working: hex(S.accent),
       blocked: hex('urgentText'),
-      done: hex('successBright'),
+      done: hex(S.done),
       idle: hex(S.quiet),
       unknown: hex(S.quiet),
       solid: hex('fg'),
       solid_foreground: hex('bg'),
-      ring: hex('accent'),
+      ring: hex(S.accent),
     },
   }, null, 2) + '\n';
 };
@@ -3089,51 +3393,6 @@ ${rows.join('\n')}
 
 write('starship/artificer-dark.toml',  starshipTheme('dark'));
 write('starship/artificer-light.toml', starshipTheme('light'));
-
-// ─────────────────────────────────────────────────────────────────────
-// ANSI 16 — the shared terminal sub-palette
-// ─────────────────────────────────────────────────────────────────────
-//
-// Zed's `terminal.ansi.*` keys and WezTerm's `ansi`/`brights` arrays are the
-// same sixteen slots in two spellings, so the token choice is made once here
-// rather than twice below. A terminal has no syntax layer: every program that
-// colours its own output (bat, ls, vim) is painting into these sixteen slots,
-// which makes this table the whole syntax bridge for both targets.
-//
-// This is the CANONICAL 16-slot map, not a new one: it matches ghosttyTheme's
-// `palette = N=` block slot for slot. Do not re-derive it from token names —
-// yellow reads backwards that way (it is `accent`, not `attention`), and
-// $notes.brandPurpleBrightDirection records why for the purple. (Blue used
-// to be the third trap — steel's pair was slot-inverted here until #444
-// rebound slots 4/12 to the straight-named `ansiRose`/`ansiBrightRose` rose
-// pair; $notes.ansiRose records the derivation.)
-//
-// It follows Ghostty rather than VS Code on exactly two slots, both the ADR
-// 0001 lift (re-derived in ADR 0036): slot 0 is `ansiBlack` and slot 8 is
-// `ansiBrightBlack`, preserving the invariant that slot 0 reads DIMMER than
-// slot 8. That lift is scoped to terminals, and both consumers here are one —
-// WezTerm outright, and Zed's `terminal.ansi.*` keys paint its integrated
-// terminal. VS Code's own map stays on `bg`/`fgDisabled` deliberately.
-//
-// One table, not two, because the normal and bright rows are indexed
-// POSITIONALLY by both consumers: split tables let a reorder in one silently
-// shift every colour in the other. Order is the fixed ANSI one and must stay
-// exactly eight entries.
-//
-// Bright white is the one mode-dependent slot — an object, resolved per mode.
-const ANSI_SLOTS = [
-  // [name, normal token, bright token]
-  ['black',   'ansiBlack',   'ansiBrightBlack'],
-  ['red',     'ansiRed',     'ansiBrightRed'],   // ADR 0042 — text-legible terminal reds
-  ['green',   'ansiGreen',   'ansiBrightGreen'], // ADR 0042 — text-legible terminal greens
-  ['yellow',  'accent',      'accentBright'],
-  ['blue',    'ansiRose',    'ansiBrightRose'],
-  ['magenta', 'brandPurple', 'brandPurpleBright'],
-  ['cyan',    'cyan',        'cyanBright'],
-  ['white',   'fg',          { dark: 'ivory', light: 'fg' }],
-];
-
-const ansiBrightToken = (bright, mode) => (typeof bright === 'string' ? bright : bright[mode]);
 
 // ─────────────────────────────────────────────────────────────────────
 // Zed — one theme FAMILY file carrying both variants
@@ -4251,6 +4510,7 @@ write('stylus/vikunja.user.css', stylusVikunjaTheme());
 const hermesTheme = () => {
   const mono = "'JetBrains Mono', 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace";
   const chrome = "'Recursive', 'Source Sans 3', system-ui, -apple-system, sans-serif";
+  const title = "'Bricolage Grotesque', 'Source Sans 3', system-ui, -apple-system, sans-serif";
   const colors = {
     card: D.bgRaised, cardForeground: D.fg,
     popover: D.bgOverlay, popoverForeground: D.fg,
@@ -4278,11 +4538,11 @@ const hermesTheme = () => {
       foreground: { hex: D.accent, alpha: 0 },
       warmGlow: D.brandPurpleBright, noiseOpacity: 0,
     },
-    // Artificer tool body, canonical interface face for headings/controls.
+    // ADR 0048: body face for titles, interface face for labels, mono for data.
     // Local stacks deliberately avoid an external font stylesheet request.
-    typography: { fontSans: mono, fontMono: mono, fontDisplay: chrome,
+    typography: { fontSans: chrome, fontMono: mono, fontDisplay: title,
       baseSize: '100%', lineHeight: '1.6', letterSpacing: '0' },
-    layout: { radius: '8px', density: 'comfortable' },
+    layout: { radius: '4px', density: 'comfortable' },
     layoutVariant: 'standard', colorOverrides: colors,
     componentStyles: { card: { background: D.bgRaised } },
     customCSS: `/* Generated from Artificer tokens. Hermes removes this on theme switch. */
@@ -4318,6 +4578,183 @@ ${aliases.join('\n')}
   };
 };
 write('hermes/artificer-dark.yaml', JSON.stringify(hermesTheme(), null, 2) + '\n');
+
+// ─────────────────────────────────────────────────────────────────────
+// forgectl — role palette JSON, BOTH modes in one file
+// ─────────────────────────────────────────────────────────────────────
+//
+// forgectl (cameronsjo/forgectl) is a Go CLI. It does not read a theme file at
+// run time: it vendors palette JSON from this repo and generates Go source from
+// it, so the colors are compiled in. Today it vendors _palette.json; this file
+// is made to replace that, already resolved to forgectl's own role names (#474).
+//
+// The top-level shape ($version, dark, light) is the part of _palette.json that
+// forgectl's vendor script and generator already parse. To switch, forgectl
+// changes the path it fetches and looks colors up by role name instead of palette
+// key. forgectl requires $version to equal the
+// @cameronsjo/artificer version it vendors, which is why it comes from
+// package.json. That makes this file go stale on a version bump until
+// `npm run build:themes` runs; check:themes catches it, as it does for stylus/.
+//
+// Two roles share `attention`. `danger` is urgentText and not `urgent`, because
+// it is drawn as text. There is no onAccent or onUrgent key in the palette; the
+// inks are `ink` and `ivory` ($notes.onAccentLight, $notes.onUrgent).
+const FORGECTL_ROLES = [
+  ['accent',        'accent'],
+  ['ok',            'success'],
+  ['danger',        'urgentText'],
+  ['warn',          'attention'],
+  ['active',        'attention'],
+  ['muted',         'fgMuted'],
+  ['meta',          'fgSecondary'],
+  ['dim',           'fgDisabled'],
+  ['fg',            'fg'],
+  ['steel',         'steel'],
+  ['brand',         'brandPurpleBright'],
+  ['surfaceraised', 'bgRaised'],
+  ['accentfill',    'accentFill'],
+  ['onaccent',      'ink'],
+  ['urgentfill',    'urgent'],
+  ['onurgent',      'ivory'],
+  ['bg',            'bg'],
+];
+
+const forgectlTheme = () => {
+  // A missing token would be dropped by JSON.stringify without a word, so check
+  // here rather than ship a role that forgectl then fails on.
+  const roles = (P) => Object.fromEntries(FORGECTL_ROLES.map(([role, token]) => {
+    if (!/^#[0-9a-fA-F]{6}$/.test(P[token] ?? '')) {
+      throw new Error(`forgectlTheme: ${role} → "${token}" is ${JSON.stringify(P[token])}, not a six-digit hex color`);
+    }
+    return [role, P[token]];
+  }));
+  return { $version: version, dark: roles(D), light: roles(L) };
+};
+write('forgectl/artificer.json', JSON.stringify(forgectlTheme(), null, 2) + '\n');
+
+// ─────────────────────────────────────────────────────────────────────
+// diagram-design — color and font tables for a style profile, both modes
+// ─────────────────────────────────────────────────────────────────────
+//
+// The diagram-design skill reads a markdown profile of its own role names
+// (paper, ink, muted, soft, link, …). A consumer mapped ours by hand (#596);
+// this emits that mapping, with every ratio measured here instead of copied.
+//
+// Roles follow the --dia-* mapping in src/artificer.css where one exists. Two
+// do not have an obvious token:
+//
+//   · link  Dark `steel` is nearly the color of `muted` (OKLab distance 0.023),
+//           so an external arrow looked like any other arrow. `steelBright` is
+//           the same hue three times further away (0.074), and clears 4.5:1.
+//   · soft  Meant to sit between `muted` and the 4.5:1 floor. The light tokens
+//           that do are all accent, status, brand or link hues. Dark has a
+//           neutral one, `ansiBrightBlack`, but it reads 4.43:1 on
+//           accent-tint. So `soft` takes the `muted` value until the owner
+//           rules on a new one. The mono 9px
+//           sublabel style is what sets it apart for now.
+const DIAGRAM_ROLES = [
+  // [role, purpose, light token, dark token]
+  ['paper',       'Page background, default node fill',          'bg',           'bg'],
+  ['paper-2',     'Diagram container bg, secondary fill',        'bgRaised',     'bgRaised'],
+  ['ink',         'Primary text, primary stroke',                'fg',           'fg'],
+  ['ink-strong',  'Text on a solid `accent-fill`',               'ink',          'ink'],
+  ['muted',       'Secondary text, default arrow stroke',        'fgSecondary',  'fgSecondary'],
+  ['soft',        'Sublabels, boundary labels',                  'fgSecondary',  'fgSecondary'],
+  ['rule',        'Hairline borders (decorative only)',          'border',       'border'],
+  ['rule-solid',  'Stronger borders (decorative only)',          'borderLifted', 'borderLifted'],
+  ['accent',      'Focal, 1–2 max per diagram',                  'accent',       'accent'],
+  ['accent-fill', 'Solid focal fill, labelled with `ink-strong`', 'accentFill',  'accentFill'],
+  ['link',        'HTTP/API calls, external arrows',             'steel',        'steelBright'],
+];
+// Opacity of the accent-bordered box fill, from the profile in #596.
+const DIAGRAM_TINT = { light: 0.08, dark: 0.10 };
+const DIAGRAM_TEXT_ROLES = ['ink', 'muted', 'soft', 'accent', 'link'];
+
+const contrastRatio = (a, b) => {
+  const luminance = (hex) => [1, 3, 5]
+    .map((i) => srgbToLinear(parseInt(hex.slice(i, i + 2), 16) / 255))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+// One color painted over another at an opacity, as the browser composites it.
+const compositeHex = (over, under, alpha) => '#' + [1, 3, 5].map((i) => {
+  const channel = (hex) => parseInt(hex.slice(i, i + 2), 16);
+  return Math.round(channel(over) * alpha + channel(under) * (1 - alpha)).toString(16).padStart(2, '0');
+}).join('');
+
+const diagramDesignProfile = () => {
+  const modes = { light: L, dark: D };
+  const color = (role, mode) => {
+    const row = DIAGRAM_ROLES.find(([name]) => name === role);
+    const token = row[mode === 'light' ? 2 : 3];
+    const value = modes[mode][token];
+    if (!/^#[0-9a-fA-F]{6}$/.test(value ?? '')) {
+      throw new Error(`diagramDesignProfile: ${role} → "${token}" is ${JSON.stringify(value)} in ${mode}, not a six-digit hex color`);
+    }
+    return value;
+  };
+
+  const tint = (mode) => `\`rgba(${rgb(color('accent', mode)).replaceAll(' ', '')},${DIAGRAM_TINT[mode].toFixed(2)})\``;
+  const roleRows = DIAGRAM_ROLES.flatMap(([role, purpose, light, dark]) => {
+    const source = light === dark ? `\`${light}\`` : `\`${light}\` / \`${dark}\``;
+    const row = `| \`${role}\` | ${purpose} | \`${color(role, 'light')}\` | \`${color(role, 'dark')}\` | ${source} |`;
+    return role === 'accent'
+      ? [row, `| \`accent-tint\` | Fill for accent-bordered boxes | ${tint('light')} | ${tint('dark')} | \`accent\` at opacity |`]
+      : [row];
+  });
+
+  const ratios = (role, mode) => {
+    const paper = color('paper', mode);
+    return [paper, color('paper-2', mode), compositeHex(color('accent', mode), paper, DIAGRAM_TINT[mode])]
+      .map((surface) => contrastRatio(color(role, mode), surface).toFixed(2))
+      .join(' / ');
+  };
+  const onFill = (mode) => contrastRatio(color('ink-strong', mode), color('accent-fill', mode)).toFixed(2);
+  const ratioRows = [...DIAGRAM_TEXT_ROLES, 'rule', 'rule-solid']
+    .map((role) => `| \`${role}\` | ${ratios(role, 'light')} | ${ratios(role, 'dark')} |`);
+
+  return `<!-- Artificer v${version} · color and font tables for a diagram-design profile.
+Generated from themes/_palette.json — edit there + re-run build.mjs.
+Paste these sections over the same ones in your profile. The rest of the
+profile (strokes, node treatments, status marks) stays yours. -->
+
+### Semantic roles
+
+| Role | Purpose | Default (light) | Default (dark) | Artificer token |
+|---|---|---|---|---|
+${roleRows.join('\n')}
+
+- \`soft\` has the same value as \`muted\`: Artificer has no quieter neutral that
+  still clears 4.5:1 on all three surfaces. Tell the two apart by size and face, not color.
+- Dark \`link\` is \`steelBright\`, not \`steel\`, which is too close to \`muted\` to
+  read as a different arrow.
+- \`rule\` and \`rule-solid\` are under 3:1. A line that carries meaning (a timeline
+  axis, a trust boundary) uses \`muted\`.
+
+### Contrast
+
+On \`paper\` / \`paper-2\` / \`accent-tint\` over \`paper\`. Text needs 4.5:1.
+
+| Role | Light | Dark |
+|---|---|---|
+${ratioRows.join('\n')}
+| \`ink-strong\` on \`accent-fill\` | ${onFill('light')} | ${onFill('dark')} |
+
+### Font stacks
+
+\`\`\`text
+title, callout: 'Bricolage Grotesque', 'Source Sans 3', system-ui, -apple-system, sans-serif
+node-name:      'Recursive', 'Source Sans 3', system-ui, -apple-system, sans-serif
+mono roles:     'JetBrains Mono', 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace
+\`\`\`
+
+A locally installed Recursive can draw its monospaced form. Set
+\`font-variation-settings: 'MONO' 0, 'CASL' 0\` on \`node-name\` text to prevent it.
+`;
+};
+write('diagram-design/artificer.md', diagramDesignProfile());
 
 // ─────────────────────────────────────────────────────────────────────
 // Browsers — Chrome / Edge (Chromium) + Firefox

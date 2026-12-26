@@ -93,3 +93,47 @@ test('Tree renders APG tree/treeitem/group roles with expanded children', () => 
   assert.match(html, /role="group"/);
   assert.match(html, /aria-selected="true"/);
 });
+
+// ─── forwardRef (#605) ──────────────────────────────────────────────────
+//
+// No DOM in this suite (SSR only), so React never attaches the ref. Instead
+// we run each component's forwardRef render inside a real SSR render (hooks
+// need a dispatcher), unwrap any forwardRef layers (Menu → Listbox), and
+// assert the host element it returns as its ROOT carries the caller's ref.
+
+const FORWARD_REF = Symbol.for('react.forward_ref');
+
+function rootElementFor(Comp, props, ref) {
+  let root;
+  function Probe() {
+    let el = h(Comp, props);
+    let r = ref;
+    while (typeof el.type === 'object' && el.type?.$$typeof === FORWARD_REF) {
+      const { ref: inner, ...rest } = el.props;
+      el = el.type.render(rest, inner ?? r);
+      r = undefined;
+    }
+    root = el;
+    return el;
+  }
+  const html = renderToStaticMarkup(h(Probe));
+  return { root, html };
+}
+
+const refFixtures = [
+  ['Tabs', Tabs, { label: 'Views', items: [{ id: 'a', label: 'A', content: 'a' }], className: 'tabs-root' }, 'div', /^<div class="tabs-root"><div class="tabs" role="tablist"/],
+  ['Listbox', Listbox, { label: 'Envs', items: [{ id: 'dev', label: 'Dev' }] }, 'div', /^<div role="listbox"/],
+  ['Menu', Menu, { label: 'Actions', items: [{ id: 'x', label: 'Delete' }] }, 'div', /^<div role="menu"/],
+  ['Tree', Tree, { label: 'Files', nodes: [{ id: 'f', label: 'file.txt' }] }, 'ul', /^<ul role="tree"/],
+];
+
+for (const [name, Comp, props, tag, rootMarkup] of refFixtures) {
+  test(`${name} forwards its ref to the root <${tag}> (#605)`, () => {
+    assert.equal(Comp.$$typeof, FORWARD_REF, `${name} should use React.forwardRef`);
+    const ref = React.createRef();
+    const { root, html } = rootElementFor(Comp, props, ref);
+    assert.equal(root.type, tag, `${name} root element should be <${tag}>`);
+    assert.equal(root.props.ref, ref, `${name} should attach the forwarded ref to its root <${tag}>`);
+    assert.match(html, rootMarkup);
+  });
+}

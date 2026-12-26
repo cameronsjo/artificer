@@ -3,7 +3,7 @@
 // Claude Code's theme loader requires strict JSON, so this .jsonc is a
 // READING copy with alternates as comments. To experiment:
 //   1. Edit a hex below.
-//   2. Strip comments + save as artificer-dark.json (or run `jq . file.jsonc`).
+//   2. Strip comments + save as artificer-dark.json (jq can't: it rejects comments).
 //   3. Save into ~/.claude/themes/ — Claude Code hot-reloads.
 //
 // Contrast targets (on bg #292c33):
@@ -15,7 +15,7 @@
 // purple replaces lilac, indigo ink replaces navy, gold warmed to #dbbb6f.
 //
 {
-  "$schema": "./theme.schema.json",
+  "$schema": "./reference/theme.schema.json",
   "name": "Artificer Dark",
   "base": "dark-ansi",
   "overrides": {
@@ -49,11 +49,11 @@
     "background": "#292c33",
     // alts: 1d1f21 (Ghostty default-dark) | 222530 (navy-leaning)
 
-    // ── The periwinkle trio (steel + purple) ────────────────────────
-    "permission": "#b8cad4",
-    // alts: 9fb6c4 (muted) | a4c2d5 (bluer)
+    // ── Prompts, inline code + purple ───────────────────────────────
+    "permission": "#d9a6ae",
+    // also inline code; must match terminal palette slot 12
 
-    "permissionShimmer": "#9fb6c4",
+    "permissionShimmer": "#c4808a",
     "remember": "#5a3a9a",
     // alts: 7050b8 (lifted) | 4a25a0 (deeper) | 331567 (deepest royal)
 
@@ -82,10 +82,13 @@
     // alts: b8cad4 (steel) | dbbb6f (gold)
 
     "autoAccept": "#4a8a5e",
+    "autoAcceptShimmer": "#7ab88c",
     "bashBorder": "#dbbb6f",
     "ide": "#b8cad4",
     "fastMode": "#c4808a",
     "fastModeShimmer": "#d49ba4",
+    "effortUltra": "#b095e0",
+    "skill": "#7da6a4",
 
     // ── Diff (background tints — keep low chroma) ───────────────────
     "diffAdded": "#1f3a28",
@@ -94,16 +97,18 @@
     // alts: 4a2520 (lifted) | 2e1614 (deeper)
     "diffAddedDimmed": "#1a2a20",
     "diffRemovedDimmed": "#2a1816",
-    "diffAddedWord": "#2d5a3a",
-    // alts: 3d6a4a (lighter) — word-level, can be more saturated
-    "diffRemovedWord": "#5a2e2a",
+    // Word tokens double as the +N / -N count color in tool summaries,
+    // so they balance ~3:1 as text on terminalBg (#313540) and ~3.3:1 for fg drawn on them.
+    "diffAddedWord": "#4b8c5d",
+    "diffRemovedWord": "#b86660",
 
     // ── Fullscreen mode backgrounds ─────────────────────────────────
     // v0.21.0 (#332): band = bgFloat, hover = bgFloatHover — the old
     // canvas-adjacent values sat at ≤1.20:1 separation and vanished
     "userMessageBackground": "#474d60",
     "userMessageBackgroundHover": "#525a70",
-    "messageActionsBackground": "#2a2d36",
+    // The /diff panel. Must be set: an unset background falls through to a text color.
+    "composerSidebarBackground": "#3c4150",
     "bashMessageBackgroundColor": "#2e2b25",
     "memoryBackgroundColor": "#252a30",
     "selectionBg": "#c4932a",

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   ARTIFICER · Whimsy helper · v0.29.1
+   ARTIFICER · Whimsy helper · v2.0.0
    ─────────────────────────────────────────────────────────────────────────
    Tiny, dependency-free. Pairs with artificer-whimsy.css. Exposes window.Whimsy.
 
@@ -28,10 +28,15 @@
                                     seasonal footer line — June → "happy pride"
                                     + vivid flow; off-season → the inline text
                                     + glacial flow. Graceful without JS.
+                                    data-whimsy-greeting-counter="…" adds a
+                                    second line, off-season only: the greeting
+                                    becomes a button, and a press or a mouse
+                                    over it reveals the line for good.
      Whimsy.greetingFor(date?, opts) PURE — the greeting spec for a date
                                     (date defaults to today when omitted):
-                                    { season, text, classes }. opts =
-                                    { default?, defaultClass? }. Unit-tested.
+                                    { season, text, classes, counter? }. opts =
+                                    { default?, defaultClass?, counter? }.
+                                    Unit-tested.
      Whimsy.run(el, opts)           ignite el, then settle after opts.loops
                                     hue-cycles. For long "thinking" states.
                                     opts = { loops?, settle? }
@@ -44,6 +49,8 @@
                                              loops?, settle? }
      Whimsy.starPositions(seed, opts?)  PURE — the star placement behind
                                     starfield(). Deterministic per seed.
+     Whimsy.SKY_SEED                the fleet seed: the sky a site gets when it
+                                    names no seed of its own.
      Whimsy.mulberry32(seed)        PURE — the seeded PRNG starPositions draws.
      Whimsy.settle(el, mode) / .unsettle(el)   manual rest / wake.
                                     mode: "static" (default) | "glacial".
@@ -182,6 +189,9 @@
   var SPARKLE_RADIUS = 11;
   var MAX_ATTEMPTS = 5000;
   var MAX_SPARKLE_PICKS = 100;
+  // The fleet seed: every Artificer sky draws from it unless it passes its
+  // own seed, and so does the app-icon recipe. Changing it changes the sky on every site (#539).
+  var SKY_SEED = 20260925;
   var SKY_DEFAULTS = {
     count: 48,
     sparkles: 4,
@@ -288,13 +298,14 @@
      mode, so a theme toggle needs no re-render. Idempotent: the same options
      on an already-rendered sky do nothing; different options replace the
      field. opts = { seed?, count?, sparkles?, clear?, loops?, settle? } —
-     omitted values read data-whimsy-seed / -stars / -loops / -settle.
+     omitted values read data-whimsy-seed / -stars / -loops / -settle, and
+     the seed falls back to SKY_SEED.
      settle: "glacial" (default) | "static" | "none". */
   function starfield(el, opts) {
     if (!el) return;
     opts = opts || {};
     var d = el.dataset;
-    var seed = opts.seed != null ? opts.seed : (d.whimsySeed || 1);
+    var seed = opts.seed != null ? opts.seed : (d.whimsySeed || SKY_SEED);
     var placement = {
       count: opts.count != null ? opts.count : readInt(d.whimsyStars, SKY_DEFAULTS.count),
       sparkles: opts.sparkles,
@@ -314,7 +325,7 @@
       // Bad data-* on a decorative layer must not break the page: say what
       // was wrong and render the default field instead.
       console.warn("Whimsy.starfield: " + err.message + " — rendering the default field.");
-      stars = starPositions(1);
+      stars = starPositions(SKY_SEED);
     }
 
     el.classList.add("whimsy-sky");
@@ -550,7 +561,9 @@
      that does NOT settle, the single logged exception to Whimsy doctrine #7
      ("whimsy rests"); every other long-lived whimsy still settles. Off-season
      returns the caller's own line + class so every consumer keeps its voice.
-     opts = { default?, defaultClass? }. */
+     opts.counter is the optional second line; the spec carries it off-season
+     only, so June drops it.
+     opts = { default?, defaultClass?, counter? }. */
   function greetingFor(date, opts) {
     opts = opts || {};
     var month = (date || new Date()).getMonth(); // 5 === June
@@ -574,9 +587,52 @@
     var defaultClass = WHIMSY_CLASS_RE.test(opts.defaultClass || "")
       ? opts.defaultClass
       : "whimsy--glacial";
-    return { season: "default",
-             text: opts.default || "kindness is a choice",
-             classes: ["whimsy", defaultClass] };
+    var spec = { season: "default",
+                 text: opts.default || "kindness is a choice",
+                 classes: ["whimsy", defaultClass] };
+    var counter = String(opts.counter || "").trim();
+    if (counter) spec.counter = counter;
+    return spec;
+  }
+
+  function addClasses(el, classes) {
+    for (var i = 0; i < classes.length; i++) el.classList.add(classes[i]);
+  }
+
+  /* The greeting with a counter-line (#343): one real <button> holding both
+     lines, so its accessible name is always the whole sentence. A press or a
+     mouse over it adds .is-finished, which never comes off. Touch also sends
+     pointerenter while a finger scrolls past, so touch waits for the click.
+     Each line wears the whimsy classes itself: a gradient clipped on the host
+     would not follow the second line's opacity. So the host drops "whimsy", and
+     clearEl() keeps a data-whimsy host from being lit again. Modifiers the page
+     put on the host (whimsy--no-flow) come along. */
+  function renderCounter(el, spec) {
+    var classes = spec.classes.concat(Array.prototype.filter.call(el.classList, function (c) {
+      return WHIMSY_CLASS_RE.test(c);
+    }));
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "whimsy-counter";
+    var line = document.createElement("span");
+    line.textContent = spec.text;
+    addClasses(line, classes);
+    var counter = document.createElement("span");
+    counter.className = "whimsy-counter__line";
+    counter.textContent = spec.counter;
+    addClasses(counter, classes);
+    button.appendChild(line);
+    button.appendChild(document.createTextNode(" "));
+    button.appendChild(counter);
+
+    function finish() { button.classList.add("is-finished"); }
+    button.addEventListener("click", finish);
+    button.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "touch") finish();
+    });
+    clearEl(el);
+    el.textContent = "";
+    el.appendChild(button);
   }
 
   /* DOM — scan [data-whimsy-greeting]; the element's inline text IS the
@@ -591,10 +647,18 @@
       if (el.dataset.whimsyGreetingDone === "1") continue;
       var spec = greetingFor(new Date(), {
         default: el.textContent.trim(),
-        defaultClass: el.dataset.whimsyGreetingClass
+        defaultClass: el.dataset.whimsyGreetingClass,
+        counter: el.dataset.whimsyGreetingCounter
       });
+      // A button inside a link or another button is invalid, so there the
+      // greeting stays one plain line.
+      if (spec.counter && !el.closest("a, button, summary, label")) {
+        renderCounter(el, spec);
+        el.dataset.whimsyGreetingDone = "1";
+        continue;
+      }
       el.textContent = spec.text;
-      for (var c = 0; c < spec.classes.length; c++) el.classList.add(spec.classes[c]);
+      addClasses(el, spec.classes);
       // A --wave spec needs its text shattered into staggered .whimsy-char
       // cells (per-char faceted gradient) — same hydration data-whimsy="wave"
       // gets. Run AFTER the text is set so splitWave reads the seasonal line.
@@ -641,6 +705,7 @@
     starPositions: starPositions,
     mulberry32: mulberry32,
     STAR_TINTS: STAR_TINTS.slice(),
+    SKY_SEED: SKY_SEED,
     ignite: igniteEl,
     clear: clearEl
   };

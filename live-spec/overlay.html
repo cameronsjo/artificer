@@ -1,7 +1,25 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8"/><title>Artificer · Overlays</title>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Overlays</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
 <link rel="stylesheet" href="artificer.css"/>
@@ -14,10 +32,9 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main id="main" class="container container--md container--page">
   <p class="crumb"><a href="README.html">Artificer</a> · Patterns · Overlays</p>
-  <h1 class="t-headline-lg">overlays.</h1>
+  <h1 class="t-display">overlays.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:60ch">Six z-index rungs, two component shapes, one focus-trap helper. Anything that floats over content lives here.</p>
 
   <h2 class="section-title">Z-index scale</h2>
@@ -27,7 +44,7 @@
     <tbody>
       <tr><td><code>--z-base</code></td><td>1</td><td>In-flow content. Default.</td></tr>
       <tr><td><code>--z-raised</code></td><td>10</td><td>Sticky elements, dropdown triggers.</td></tr>
-      <tr><td><code>--z-overlay</code></td><td>100</td><td>Sidebars, theme toggle, sticky page header.</td></tr>
+      <tr><td><code>--z-overlay</code></td><td>100</td><td>Sidebars, sticky page header.</td></tr>
       <tr><td><code>--z-popover</code></td><td>1000</td><td>Tooltips, popovers, dropdown menus.</td></tr>
       <tr><td><code>--z-modal</code></td><td>2000</td><td>Modal dialogs (scrim + content).</td></tr>
       <tr><td><code>--z-toast</code></td><td>3000</td><td>Always-on-top notifications, skip-link.</td></tr>
@@ -72,16 +89,16 @@
   <div class="figure">
     <div class="cluster" style="gap:var(--s-xl);flex-wrap:wrap;padding:var(--s-xl) 0">
       <span class="has-tooltip">
+        <button class="btn btn--secondary">Right</button>
+        <span class="tooltip tooltip--right">To the right</span>
+      </span>
+      <span class="has-tooltip">
         <button class="btn btn--secondary">Top</button>
         <span class="tooltip tooltip--top">Above the trigger</span>
       </span>
       <span class="has-tooltip">
         <button class="btn btn--secondary">Bottom</button>
         <span class="tooltip tooltip--bottom">Below the trigger</span>
-      </span>
-      <span class="has-tooltip">
-        <button class="btn btn--secondary">Right</button>
-        <span class="tooltip tooltip--right">To the right</span>
       </span>
     </div>
     <figcaption class="meta" style="font-size:12px;margin-top:var(--s-sm)">Tab through the buttons — each tooltip appears on focus and dismisses on blur; arrow color tracks the bubble across themes.</figcaption>
@@ -107,6 +124,8 @@
     <li><b class="anchor">Use <code>aria-modal="true"</code></b> and <code>role="dialog"</code> on the modal box.</li>
     <li><b class="anchor">Label every dialog</b> via <code>aria-labelledby</code> pointing to the title id.</li>
   </ol>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
 <script>
@@ -152,5 +171,7 @@ window.addEventListener('load', () => {
   });
 });
 </script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

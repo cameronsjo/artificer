@@ -18,8 +18,11 @@
             data-sploot-helmet     fishbowl space helmet over the head
             data-sploot-decorative aria-hidden (another element carries the meaning)
             class="sploot--sm"     size (--mini / --sm / default / --lg)
-   API:   window.ArtificerSploot = { POSES, SCARF, toGlyphs, markup, build,
-                                     hydrate, observe, season }
+   API:   window.ArtificerSploot = { POSES, SCARF, TONES, toGlyphs, rects,
+                                     markup, build, hydrate, observe, season }
+
+   Brand art only: TONES + rects() draw a multi-tone Sploot for a static image
+   (a wallpaper, a social card). A live surface stays single-tone.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 (function () {
@@ -95,6 +98,33 @@
     '..............................',
   ];
 
+  // Tone maps for the illustration cut — STATIC BRAND ART ONLY (a wallpaper,
+  // a social card), never a live surface, which stays single-tone. Each grid
+  // pixel of the pose is split into two stacked squares (a quadrant pixel
+  // renders about twice as tall as wide) and each square names a tone:
+  //   b body · s saddle · d shade · c cream · p inner ear · e eye · n nose
+  // '.' is empty. The silhouette must equal the pose's; sploot.test.mjs holds it.
+  var TONES = {
+    sleep: [
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '....................b...b.....',
+      '....................b...b.....',
+      '...................bbb.bbb....',
+      '...................bbb.bpb....',
+      '...bbssssssssssbbbbbbbbbbbb...',
+      '...bssssssssssssbbbbbbbbbbb...',
+      '..bbbbbbbbbbbbbbbbbbbbbebccn..',
+      '..bbbbbbbbbbbbbbbbbbbbbbcccc..',
+      '..dbbbbbbbbbbbbbbbbbbcccccc...',
+      '..dbbbbbbbbbbbbbbbbbbcccccc...',
+      'ccdbbbbbbbbbbbbbbbbbcccccccc..',
+      'ccdbbbbbbbbbbbbbbbbbcccccccc..',
+    ],
+  };
+
   // Text overlays, already in glyph rows (they're characters, not pixels).
   var TEXT_OVERLAYS = {
     sleep: { cls: 'sploot__zzz', rows: ['              z', '                z'] },
@@ -138,6 +168,33 @@
   }
 
   // Northern-hemisphere meteorological seasons, from a Date (default: now).
+  // A tone map as SVG <rect> markup, one rect per horizontal run of a tone.
+  // `coat` maps each tone letter to a fill; `x`/`y` is the top-left corner and
+  // `px` one square's side. Each run is drawn a hair past its edge so no seam
+  // shows between rows. Pure: no DOM. A letter the coat lacks throws.
+  function rects(tones, coat, opts) {
+    var x = (opts && opts.x) || 0, y = (opts && opts.y) || 0;
+    var px = (opts && opts.px) || 1;
+    var num = function (v) { return String(Math.round(v * 100) / 100); };
+    var out = [];
+    tones.forEach(function (row, ry) {
+      var cx = 0;
+      while (cx < row.length) {
+        var tone = row.charAt(cx), end = cx;
+        while (end < row.length && row.charAt(end) === tone) end++;
+        if (tone !== '.') {
+          var fill = coat && coat[tone];
+          if (!fill) throw new Error('Sploot tone "' + tone + '" has no color in the coat');
+          out.push('<rect x="' + num(x + cx * px) + '" y="' + num(y + ry * px) +
+            '" width="' + num((end - cx) * px + 0.4) + '" height="' + num(px + 0.4) +
+            '" fill="' + escapeHtml(fill) + '"/>');
+        }
+        cx = end;
+      }
+    });
+    return out.join('\n');
+  }
+
   function season(date) {
     var m = (date || new Date()).getMonth();
     if (m === 11 || m <= 1) return 'winter';
@@ -274,7 +331,9 @@
   var api = {
     POSES: POSES,
     SCARF: SCARF,
+    TONES: TONES,
     toGlyphs: toGlyphs,
+    rects: rects,
     markup: markup,
     build: build,
     hydrate: hydrate,

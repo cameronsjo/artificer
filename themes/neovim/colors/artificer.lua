@@ -106,8 +106,7 @@ local P = palette[vim.o.background == 'light' and 'light' or 'dark']
 
 -- ADR 0038's escape hatch. Default is transparent: the terminal canvas
 -- (Ghostty's terminalBg) shows through, where comment and operator measure 2.68
--- against the repo's 3.0 floor — the same pre-existing terminal-wide condition
--- Ghostty's ANSI 9/10 already ship. Want the floors back?
+-- against the repo's 3.0 floor. Want the floors back?
 --
 --     vim.g.artificer_opaque = true
 --     vim.cmd.colorscheme('artificer')
@@ -280,9 +279,9 @@ hi('@markup.link.label', { fg = P.accent })
 hi('@markup.quote', { fg = P.fgSecondary, italic = true })
 
 -- ── Diagnostics ──────────────────────────────────────────────────────
--- info=cyan / hint=fgMuted follows Helix rather than VS Code's steel pair:
--- Neovim is a terminal editor on the same canvas, and cross-editor agreement
--- there is the point.
+-- info=cyan / hint=fgMuted follows Helix's roles rather than VS Code's steel
+-- pair: both are terminal editors on the same canvas. Helix's dark hint has since
+-- moved to ansiBrightBlack (ADR 0047); this file has not.
 hi('DiagnosticError', { fg = P.urgent })
 hi('DiagnosticWarn', { fg = P.attention })
 hi('DiagnosticInfo', { fg = P.cyan })

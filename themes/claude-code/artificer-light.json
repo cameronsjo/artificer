@@ -1,5 +1,5 @@
 {
-  "$schema": "./theme.schema.json",
+  "$schema": "./reference/theme.schema.json",
   "name": "Artificer Light",
   "base": "light-ansi",
   "overrides": {
@@ -13,8 +13,8 @@
     "inactiveShimmer": "#6a5a3f",
     "subtle": "#8a8070",
     "background": "#3a6a68",
-    "permission": "#2e4a5a",
-    "permissionShimmer": "#406278",
+    "permission": "#74303c",
+    "permissionShimmer": "#924753",
     "remember": "#4a25a0",
     "suggestion": "#4a25a0",
     "success": "#2a5a3a",
@@ -37,8 +37,8 @@
     "diffRemoved": "#ecd6d4",
     "diffAddedDimmed": "#e4ecdc",
     "diffRemovedDimmed": "#f0dedc",
-    "diffAddedWord": "#b0c8a0",
-    "diffRemovedWord": "#d8a8a4",
+    "diffAddedWord": "#6f9462",
+    "diffRemovedWord": "#b87a74",
     "userMessageBackground": "#dbcca0",
     "userMessageBackgroundHover": "#d0bd8c",
     "composerSidebarBackground": "#eddcc0",

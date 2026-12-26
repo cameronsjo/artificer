@@ -1,7 +1,7 @@
-import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 /**
  * App chrome — the shared shell every Artificer tool-SPA composes: appbar,
- * nav drawer, sidenav (flat or collapsible sections), and the theme toggle.
+ * nav drawer, sidenav (flat or collapsible sections), and the theme switch.
  *
  * One implementation, canonical markup, behavior from the shipped vanilla
  * modules (artificer-theme.js, artificer-focus.js) — never re-implemented
@@ -11,12 +11,17 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from 'react';
 import { cx, safeHref } from './primitives.js';
 import { defaultSectionOpen, onNavigationActivates, onUserToggle, onViewportChange, } from './sidenav-sections.js';
-// ─── ThemeToggle ─────────────────────────────────────────────────────────
+// ─── ThemeSwitch ─────────────────────────────────────────────────────────
 //
-// The canonical control is an EMPTY button — artificer-theme.js observes the
-// DOM (v0.19.0+), injects the half-circle glyph, narrates state on
-// aria-label/title, and keeps every instance on the page in sync. React must
-// render it childless and never manage its state.
+// The canonical control is an EMPTY host. artificer-theme.js observes the DOM,
+// fills it with three buttons (Dark, Light, Auto), and keeps every instance on
+// the page in sync. React must render it childless and never manage its state.
+// It goes last: in SideNavFooter, or at the foot of the page.
+export function ThemeSwitch({ className, ...rest }) {
+    return _jsx("div", { "data-theme-switch": "", ...rest, className: cx('theme-switch', className) });
+}
+/** The older one-button control. The module writes the current mode in it as a
+ *  word. New code uses ThemeSwitch. */
 export function ThemeToggle({ inline = false, className, ...rest }) {
     return (_jsx("button", { type: "button", "data-theme-toggle": true, "aria-label": "Toggle theme", ...rest, className: cx('theme-toggle', inline && 'theme-toggle--inline', className) }));
 }
@@ -165,7 +170,8 @@ export function SideNav({ groups, sections = false, sticky = false, footer, clas
                     });
                 }, children: [_jsx("summary", { children: g.label }), g.items.map((item) => (_jsx(SideNavRow, { item: item }, item.key)))] }, g.key)) : (_jsxs(React.Fragment, { children: [_jsx("div", { className: "sidenav__group", children: g.label }), g.items.map((item) => (_jsx(SideNavRow, { item: item }, item.key)))] }, g.key))), footer] }));
 }
-/** Bottom-anchored settings row — the theme toggle's drawer seat. */
-export function SideNavFooter({ label = 'Theme', className, children, ...rest }) {
-    return (_jsxs("div", { ...rest, className: cx('sidenav__footer', className), children: [_jsx("span", { children: label }), children ?? _jsx(ThemeToggle, { inline: true })] }));
+/** Last row of the side menu, home of the theme switch. The switch names its own
+ *  modes, so there is no label unless you pass one. */
+export function SideNavFooter({ label, className, children, ...rest }) {
+    return (_jsxs("div", { ...rest, className: cx('sidenav__footer', className), children: [label != null && _jsx("span", { children: label }), children ?? _jsx(ThemeSwitch, {})] }));
 }

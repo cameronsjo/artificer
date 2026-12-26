@@ -19,15 +19,15 @@
     "noiseOpacity": 0
   },
   "typography": {
-    "fontSans": "'JetBrains Mono', 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace",
+    "fontSans": "'Recursive', 'Source Sans 3', system-ui, -apple-system, sans-serif",
     "fontMono": "'JetBrains Mono', 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace",
-    "fontDisplay": "'Recursive', 'Source Sans 3', system-ui, -apple-system, sans-serif",
+    "fontDisplay": "'Bricolage Grotesque', 'Source Sans 3', system-ui, -apple-system, sans-serif",
     "baseSize": "100%",
     "lineHeight": "1.6",
     "letterSpacing": "0"
   },
   "layout": {
-    "radius": "8px",
+    "radius": "4px",
     "density": "comfortable"
   },
   "layoutVariant": "standard",

@@ -27,9 +27,10 @@ export {
 export type { AlertTier } from './primitives.js';
 
 export { Tabs, Listbox, Menu, Tree } from './interactive.js';
-export type { TabItem, OptionItem, TreeNode } from './interactive.js';
+export type { TabItem, OptionItem, TreeNode, TabsProps, ListboxProps, MenuProps, TreeProps } from './interactive.js';
 
 export {
+  ThemeSwitch,
   ThemeToggle,
   useThemeMode,
   AppShell,

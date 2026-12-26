@@ -21,10 +21,13 @@ export interface WhimsyApi {
   dissolveTimeline(opts?: Record<string, unknown>, reducedMotion?: boolean): unknown;
   /** Pure: parse a CSS duration string to milliseconds (NaN for invalid input). */
   parseMs(value: string | null | undefined): number;
-  /** Swap [data-whimsy-greeting] elements under `root` to their seasonal line (idempotent). */
+  /**
+   * Swap [data-whimsy-greeting] elements under `root` to their seasonal line (idempotent).
+   * `data-whimsy-greeting-counter` adds a second line that a press or a mouse reveals, off-season only.
+   */
   greeting(root?: ParentNode): void;
   /** Pure: the greeting line + class set for a date. */
-  greetingFor(date?: Date | null, opts?: { default?: string; defaultClass?: string }): unknown;
+  greetingFor(date?: Date | null, opts?: { default?: string; defaultClass?: string; counter?: string }): unknown;
   /** Ignite, then settle after N hue-cycles. Returns a cancel fn. */
   run(el: Element | null, opts?: { loops?: number; settle?: 'static' | 'glacial' }): () => void;
   /** Freeze long-lived whimsy: 'static' (motion off) or 'glacial' (one slow drift). */
@@ -33,6 +36,8 @@ export interface WhimsyApi {
   unsettle(el: Element | null): void;
   /** Arrange a settle after `loops` hue-cycles. */
   scheduleSettle(el: Element | null, loops?: number, mode?: 'static' | 'glacial'): void;
+  /** The fleet starfield seed: the default sky, shared by every site. */
+  readonly SKY_SEED: number;
   /** Manually add the flowing-gradient state. */
   ignite(el: Element | null): void;
   /** Manually remove the flowing-gradient state. */

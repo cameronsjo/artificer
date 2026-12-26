@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Status</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-focus.js" defer></script>
+<script src="artificer-copy.js" defer></script>
+<script src="artificer-log.js" defer></script>
+</head>
+<body>
+<div id="page">
+<a href="#main" class="skip-link">Skip to content</a>
+<main id="main" class="container container--md container--page">
+  <p class="crumb"><a href="README.html">Artificer</a> · Status</p>
+  <h1 class="t-display">status<span style="color:var(--accent)">.</span></h1>
+  <p class="t-body-lg meta">Pieces for a console that tracks work: <b class="anchor">where</b>
+    each item is, <b class="anchor">how long</b> it has been there, and
+    <b class="anchor">who acts next</b>. Each one reads without color.</p>
+
+  <h2 class="section-title" id="board">Stage board</h2>
+  <p class="meta">One column per stage, stacked below 800px. Columns keep a
+    180px minimum (<code>--board-col</code>), so put a board of many stages in a
+    <code>.scroll-x</code>. Age is plain text.
+    Past the stage's threshold it becomes a <code>.badge--attention</code> with a
+    dot and the word <b class="anchor">slow</b>.</p>
+  <div class="board" id="demoBoard">
+    <section class="board__col" aria-labelledby="col-draft">
+      <h3 class="board__head" id="col-draft">Draft <span class="board__count">1</span></h3>
+      <ul class="board__list">
+        <li class="board__item stack stack--xs">
+          <span>Rotate the signing key</span>
+          <span><span class="note num">12m</span></span>
+        </li>
+      </ul>
+    </section>
+    <section class="board__col" aria-labelledby="col-review">
+      <h3 class="board__head" id="col-review">Review <span class="board__count">2</span></h3>
+      <ul class="board__list">
+        <li class="board__item stack stack--xs">
+          <span>Add retry to the uploader</span>
+          <span><span class="badge badge--attention"><span class="dot"></span>3h · slow</span></span>
+        </li>
+        <li class="board__item stack stack--xs">
+          <span>Drop the legacy endpoint</span>
+          <span><span class="note num">40m</span></span>
+        </li>
+      </ul>
+    </section>
+    <section class="board__col" aria-labelledby="col-done">
+      <h3 class="board__head" id="col-done">Done <span class="board__count">0</span></h3>
+      <p class="board__empty">No finished orders</p>
+    </section>
+  </div>
+
+  <h2 class="section-title" id="lifecycle">Lifecycle</h2>
+  <p class="meta">Stages passed are <b class="anchor">filled</b>, the current one
+    is a <b class="anchor">thick ring</b>, the rest are hollow. Use
+    <code>.pips</code> in a row or a card, and the <code>.lifecycle</code> SVG
+    where the names, a side loop, or an off-ramp matter. Both need
+    <code>role="img"</code> and a label that says the stage.</p>
+  <div class="figure stack">
+    <div class="cluster">
+      <span class="pips" id="demoPips" role="img" aria-label="Stage 3 of 5: Review">
+        <span class="is-done"></span><span class="is-done"></span><span class="is-current"></span><span></span><span></span>
+      </span>
+      <span class="note">Review</span>
+    </div>
+    <div class="scroll-x" tabindex="0" role="group" aria-label="Lifecycle track">
+      <svg class="lifecycle" width="560" height="120" viewBox="0 0 560 120" role="img"
+           aria-label="Stage 3 of 5: Review. Can go back to Build, or out to Cancelled.">
+        <path class="lifecycle__line" d="M48 48H152M168 48H270M290 48H392M408 48H512"/>
+        <path class="lifecycle__line lifecycle__line--side" d="M274 38C262 12 172 12 162 40M280 58V92H392"/>
+        <circle class="lifecycle__node is-done" cx="40" cy="48" r="8"/>
+        <circle class="lifecycle__node is-done" cx="160" cy="48" r="8"/>
+        <circle class="lifecycle__node is-current" cx="280" cy="48" r="9"/>
+        <circle class="lifecycle__node" cx="400" cy="48" r="8"/>
+        <circle class="lifecycle__node" cx="520" cy="48" r="8"/>
+        <circle class="lifecycle__node" cx="400" cy="92" r="8"/>
+        <text class="lifecycle__label" x="40" y="78">Draft</text>
+        <text class="lifecycle__label" x="160" y="78">Build</text>
+        <text class="lifecycle__label is-current" x="312" y="78">Review</text>
+        <text class="lifecycle__label" x="400" y="74">Release</text>
+        <text class="lifecycle__label" x="520" y="78">Done</text>
+        <text class="lifecycle__label" x="400" y="116">Cancelled</text>
+      </svg>
+    </div>
+  </div>
+<pre class="code-block" style="margin-top:var(--s-md)">&lt;span class="pips" role="img" aria-label="Stage 3 of 5: Review"&gt;
+  &lt;span class="is-done"&gt;&lt;/span&gt;&lt;span class="is-done"&gt;&lt;/span&gt;
+  &lt;span class="is-current"&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;
+&lt;/span&gt;</pre>
+
+  <h2 class="section-title" id="command">Command row</h2>
+  <p class="meta">A command and a copy button. <code>artificer-copy.js</code>
+    writes the clipboard and <b class="anchor">names what was copied</b>. If the
+    browser refuses, it selects the command and says so.</p>
+  <div class="figure">
+    <div class="cmd-row" data-copy-row id="demoCopy">
+      <code class="cmd-row__text">npm run release -- --order 1284 --approve</code>
+      <button class="btn btn--secondary btn--sm" type="button">Copy command</button>
+      <span class="cmd-row__status" role="status"></span>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="log">Log tail</h2>
+  <p class="meta"><code>artificer-log.js</code> follows the newest line until the
+    reader <b class="anchor">scrolls up</b>, then holds still and counts what
+    arrived. Append one <code>.log__line</code> per line. Set the height with
+    <code>--log-height</code>.</p>
+  <div class="figure stack">
+    <div class="log" data-log id="demoLog" style="--log-height:160px">
+      <div class="log__body" role="log" aria-label="Worker log" tabindex="0">
+        <div class="log__line"><span class="log__time">14:28:01</span> order 1284 opened</div>
+        <div class="log__line"><span class="log__time">14:28:04</span> spec checked</div>
+        <div class="log__line"><span class="log__time">14:29:10</span> worker started</div>
+        <div class="log__line"><span class="log__time">14:29:48</span> build complete (38.2 s)</div>
+        <div class="log__line"><span class="log__time">14:30:12</span> tests started</div>
+        <div class="log__line"><span class="log__time">14:31:54</span> tests passed, 248 of 248</div>
+        <div class="log__line"><span class="log__time">14:32:08</span> deployed to canary</div>
+        <div class="log__line"><span class="log__time">14:32:30</span> waiting for review</div>
+      </div>
+      <button class="btn btn--secondary btn--sm log__new" type="button" hidden></button>
+    </div>
+    <div class="cluster">
+      <button class="btn btn--ghost" type="button" id="addLine">Add a line</button>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="inspector">Slide-over inspector</h2>
+  <p class="meta"><code>.modal--side</code> in a <code>.scrim--flush</code>: the
+    detail of one item over the page. Trap focus with
+    <code>ArtificerFocus.trap()</code> and put <code>inert</code> on the page, so
+    its button is the <b class="anchor">only primary</b> in reach. For a detail
+    pane that stays beside the list, use <code>.split-pane--inspector</code>.</p>
+  <div class="figure">
+    <button class="btn btn--secondary" type="button" id="openInspector">Open order 1284</button>
+  </div>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
+</main>
+</div>
+
+<div class="scrim scrim--flush" id="inspectorScrim" hidden>
+  <div class="modal modal--side" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle" id="inspector-panel">
+    <h2 class="modal__title" id="inspectorTitle">Order 1284</h2>
+    <div class="modal__body">
+      <p>Add retry to the uploader. In review for 3 hours; it needs your approval to release.</p>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--ghost" type="button" data-close>Close</button>
+      <button class="btn btn--primary" type="button" data-close>Approve release</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    ArtificerCopy.observe(document);
+    ArtificerLog.observe(document);
+
+    var body = document.querySelector('#demoLog .log__body');
+    var n = 1;
+    document.getElementById('addLine').addEventListener('click', function () {
+      var line = document.createElement('div');
+      line.className = 'log__line';
+      line.textContent = 'demo line ' + n++;
+      body.append(line);
+    });
+
+    var page = document.getElementById('page');
+    var scrim = document.getElementById('inspectorScrim');
+    var trap = null;
+    function close() {
+      scrim.hidden = true;
+      page.inert = false;           // before release(), or focus cannot return
+      trap.release();
+    }
+    document.getElementById('openInspector').addEventListener('click', function () {
+      scrim.hidden = false;
+      trap = ArtificerFocus.trap(document.getElementById('inspector-panel'), { onEscape: close });
+      page.inert = true;            // after trap(), so it records this button
+    });
+    scrim.addEventListener('click', function (e) {
+      if (e.target === scrim || e.target.closest('[data-close]')) close();
+    });
+  });
+</script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
+</body>
+</html>

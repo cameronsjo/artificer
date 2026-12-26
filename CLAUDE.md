@@ -76,7 +76,7 @@ var(--bg-overlay) /* modals, palette */
 var(--bg-inactive) /* unfocused panes */
 var(--fg) /* primary text */
 var(--fg-secondary) /* secondary text — meta, hints */
-var(--fg-muted) /* muted meta/comment — steel-blue, between secondary and disabled */
+var(--fg-muted) /* steel-blue — code comments and marks, never text a reader needs: 3.05:1 dark, 3.83:1 light on --bg. Meta text is --fg-secondary */
 var(--fg-disabled) /* disabled text */
 var(--accent) /* primary interactive — gold (dark) / sienna (light) */
 var(--accent-bright) /* hover/focus accent */
@@ -108,21 +108,29 @@ var(--font-interface) /* Recursive — labels, controls, badges, form
                           fields, nav. Chrome, not prose — on BOTH tool and
                           document surfaces. --font-sans is a legacy alias of
                           --font-body, kept resolvable for public-API back-compat. */
-/* Sizes via classes: .t-headline-lg/md, .t-body-lg/md, .t-label-md/sm */
+/* Sizes via classes: .t-display (the page title, 44px), .t-headline-lg/md, .t-body-lg/md, .t-label-md/sm */
 /* Type utilities set size + line-height only; compose vertical rhythm
                           with .stack (gap-owned), not margins. */
 /* Prose / doc-chrome utilities: .meta (--font-body, body-md, fg-secondary,
                           max-width 66ch), .note (sister of .meta — label-sm
-                          fg-secondary; INHERITS the body face, so it's mono on
-                          tool surfaces and --font-body on document surfaces), .num
-                          (tabular-nums), .section-title (mono 500 22px/--t-headline-md-size mixed case
+                          fg-secondary; interface face on a tool surface, body
+                          face on a document), .num
+                          (tabular-nums), .section-title (--font-body 500 22px/--t-headline-md-size mixed case
                           --fg border-bottom — doc-page h2 chrome). */
 
 /* Radius */
-var(--radius-sm) /* 4 — inputs, badges */
-var(--radius-md) /* 8 — cards, popovers */
-var(--radius-lg) /* 12 — modals */
+var(--radius-sm) /* 3 — inputs, badges */
+var(--radius-md) /* 4 — cards, popovers */
+var(--radius-lg) /* 6 — modals */
 var(--radius-pill) /* 999 — fully-rounded pills: toggle track, chip */
+
+/* Line and depth: lines carry structure, depth has three jobs (§ Line and depth) */
+var(--bg-plate) + var(--shadow-lift) /* a step up: the banner, the thing that needs you */
+var(--bg-sheet) + var(--shadow-overlay) /* floats: modal, palette (popovers use --shadow-popover) */
+var(--bg-well) + var(--shadow-sink) /* a step down: inputs, search, code */
+var(--bg-rail) /* side navigation */
+var(--border-control) /* edge of a control, at least 3:1 */
+var(--fg-placeholder) /* placeholder text, at least 4.5:1 on a well */
 
 /* Motion */
 var(--dur-instant) /* 80ms — hover/focus */
@@ -136,6 +144,11 @@ var(--focus-width) /* 2px */
 var(--focus-offset) /* 2px — outside the box (default) */
 var(--focus-offset-loose) /* 4px — sliders/thumbs */
 var(--focus-offset-inset) /* -2px — nav items, table rows, tabs */
+
+/* Stroke weights — drawn marks (diagrams, charts, linework) pick a rung */
+var(--stroke-hair) /* 1px — outlines, rails, leaders */
+var(--stroke-fine) /* 1.5px — the emphasized line */
+var(--stroke-bold) /* 3px — the one heavy rule in a drawing; no shipped class reads it yet */
 
 /* z-index — six rungs, no improvising */
 var(--z-base) var(--z-raised) var(--z-overlay) var(--z-popover) var(--z-modal) var(--z-toast)
@@ -179,17 +192,59 @@ padding stay px. Fluid `clamp()` type is allowed **only** on editorial hero
 titles (an editorial-hero carve) — never the
 core scale or tool UI.
 
+## Line and depth
+
+**Lines carry structure.** Group with space and a hairline, not a filled box. A
+double rule in gold marks the one thing that needs a person, or closes a page
+title.
+
+**Depth has three jobs, and no others:**
+
+| Job | Looks like | Use |
+|---|---|---|
+| What needs you, and what floats | A step up | `.banner`; `.modal`, `.palette`, `.popover` |
+| What you type into, and code | A step down | `.input`, `.search`, `.workbench`, `.code-block`, `.log` |
+| What you press | Moves down 1px | `.btn--primary`, `.btn--destructive` |
+
+A stat, a table, a chart, a filter bar or a list never gets a shadow or a fill.
+
+**Mono marks data:** ids, code, commands, numbers in cells. Titles use the body
+face (`.t-display` for the page title); labels, hints and navigation use the
+interface face.
+
+**In a table a status is a dot and a word**, not a filled pill, so finished rows
+stay quiet. The same `.badge` outside a table keeps its fill.
+
+## The short checklist (owner-picked 2026-12-24)
+
+Hold every screen to these nine before it ships.
+
+1. **No colored left borders.** Mark a tier with a line above and below, or in
+   the title. Mark the current item with a gold line under its label.
+2. **Delete extra text.** If the screen works without a sentence, cut it.
+3. **Never open a modal from a modal.** Change the first one, or use a page.
+4. **Write plain copy.** Short, common words.
+5. **Critique it, then delete more.**
+6. **Badges are for exceptions.** Passed, running and on time are plain words.
+   Failed, waiting and slow get the badge.
+7. **No layout shift.** A state change never changes weight, border width or
+   padding. Loading takes the same space as the loaded content.
+8. **Make the full row clickable.** A list row is one `<a>` or `<button>`. A table
+   row gets one `.row-link` in its name cell.
+9. **Use one skeleton.** One per view, in the shape of what replaces it.
+
 ## Recipe — when asked to build…
 
 | Ask | Use |
 |---|---|
+| "A whole screen to start from" | Copy a room from `live-spec/`: `room-console.html`, `room-workbench.html`, `room-comparison.html`, `room-settings.html`, `room-reader.html`. Keep the classes, swap the data. |
 | "App shell / full-viewport layout" | `.app-shell` + `.app-shell__content` — appbar + sidenav + content skeleton for tool surfaces; collapses to the drawer under `--bp-tablet`. Tune with knobs, never redefine the grid: `--shell-rail` (rail width), `--shell-gap` (rail↔content gap). Sticky rail: `.sidenav--sticky` (+ `--sidenav-sticky-top` to clear sticky chrome). |
 | "Top app bar" | `.appbar` + `__brand`/`__search`/`__actions`/`__menu-btn`/`__spacer` — sticky tool chrome; clears the notch via `safe-area-inset`. |
 | "Side navigation" | `.sidenav` + `.sidenav__group` (+ `.label`/`.count` slots) — the section spine; one level deep, `.tree` for deeper. |
 | "Mobile nav drawer" | `.nav-drawer` + `.nav-scrim` — takes over below `--bp-tablet`. |
 | "Collapsible drawer groups / dense drawer nav" | `<details class="sidenav__section">` wrapping each group — `<summary>` takes the group-label treatment + twisty, rows keep full sidenav styling. The section holding `[aria-current="page"]` MUST be rendered `open` (consumer JS owns the attribute). Drawer/full-width only — never compose with `.sidenav--rail`. |
-| "Theme toggle in the drawer (mobile)" | `.sidenav__footer` — bottom-anchored settings row (label + canonical `.theme-toggle--inline` `[data-theme-toggle]` button). On mobile the toggle moves INTO the drawer; a fixed `.theme-toggle` sits below the drawer's z-index. |
-| "Add a settings page" | `.page-shell` + `.container--md` + `<fieldset>` + `.field` blocks, 3–5 fields per group |
+| "Theme switch in the drawer (mobile)" | `.sidenav__footer` holding `<div class="theme-switch" data-theme-switch></div>` — the last row of the side menu, on desktop and in the drawer. |
+| "Add a settings page" | `.page-shell` + `.container--md` + `<fieldset class="card">` (a `.stack` that starts with an `h2`) + `.field` blocks, 3–5 fields per group. From 720px the group name sits beside its fields. |
 | "Breadcrumb" | `.crumb` + `.crumb__sep` — where-am-I; nav's first rung. |
 | "Button" | `.btn` + `--primary`/`--secondary`/`--ghost`/`--icon` — one primary per view (Hard rule #3). |
 | "Search input" | `.search` — the icon-slotted search box; `.appbar__search` in the bar. |
@@ -201,23 +256,32 @@ core scale or tool UI.
 | "Dense table status / ✓✗~– cells" | `.glyph--{success\|muted\|attention\|na}` — the themeable anti-emoji for comparison grids (✓ `--success`, ✗ `--fg-muted`, ~ `--attention`, – `--fg-secondary`). Emoji are OS-rendered and ignore the theme; glyphs are real text tinted by a token. They're graphical objects (WCAG SC 1.4.11, 3:1 floor): each pairs with `role="img"` + `aria-label`, never the mark alone. Sparse/labeled status stays `.badge`+`.dot`. |
 | "Loading state" | Pick by duration: <100ms nothing · 100–500ms disabled label · 500ms–2s `.skeleton` · >2s `.progress` with concrete copy · >10s background. Long wait with nothing to count: `.progress--indeterminate` + concrete copy ("Deploying to us-east-1…", never bare "Deploying…"). |
 | "Horizontal bar / meter / usage bar" | `.bar` (row) + `.bar__track` + `.bar__fill` (width inline; fill background is any semantic token — `--accent-fill`, a `--series-*`, or a `--diverge-*`). The fill bakes `display:block; height:100%` so it never collapses to zero. Determinate progress with a % → `.progress`; a static magnitude/usage bar → `.bar`. |
+| "Scale under a quota bar / tick gauge" | `.tick-scale` under a `.progress` (+ `.tick-scale--threshold` with `style="--tick-at: 80%"`, + `.tick-scale__labels`) — `aria-hidden`; name the limit in the bar's text. Tick spacing on `--tick-step` (5%). |
 | "Refreshing a value in place" | `.live-value[data-refreshing]` recedes the stale value + `.live-value__dot` pulses; fresh value fades in on `.live-value`'s transition. NOT `.skeleton` (would blank it). |
 | "Live data indicator" | `.live-tick` (pulsing dot) + `.last-updated` (timestamp) — auto-updating regions still need an in-UI pause (a11y #13). |
+| "Stage board / kanban" | `.board` > `.board__col` (`.board__head` + `.board__count`, `.board__list` of `.board__item`, `.board__empty`); stacks below 800px, many stages go in a `.scroll-x`. Demo: `status.html#board`. |
+| "Lifecycle / where in the process is it" | `.pips` (one line) or `.lifecycle` on inline SVG (names, side loop, off-ramp); `.is-done` is filled, `.is-current` is a ring, the rest are hollow, so it reads without color. `role="img"` + a label naming the stage. Demo: `status.html#lifecycle`. |
+| "Command to copy" | `.cmd-row` + `.cmd-row__text`/`.cmd-row__status` with `data-copy-row` + `artificer-copy.js`; the status names what was copied. Demo: `status.html#command`. |
+| "Log tail / live output" | `.log` + `.log__body`/`.log__line`/`.log__time`/`.log__new` with `data-log` + `artificer-log.js`; follows the end until the reader scrolls up, then counts new lines. Demo: `status.html#log`. |
+| "Slide-over inspector / detail drawer" | `.modal.modal--side` in a `.scrim.scrim--flush`, `ArtificerFocus.trap()`, and `inert` on the page behind; a pane that stays beside the list is `.split-pane--inspector`. Demo: `status.html#inspector`. |
+| "Age / time in stage" | Plain `.num` text on time; `.badge--attention` + `.dot` + the word "slow" past the threshold. Demo: `status.html#board`. |
 | "Empty state" | `.empty-state` — title + body + ONE primary action |
 | "Table" | `.table`, right-align numerics with `.num`, em-dash for empty cells. `.table--responsive` + `data-label` to reflow to cards <640px (a `<th scope="row">` becomes the card header; unlabeled `<td>`s span the card) |
 | "Wide table / diff / anything wider than the phone" | `<div class="scroll-x" tabindex="0">` — the content scrolls inside it, never the page; the `tabindex="0"` is load-bearing (axe `scrollable-region-focusable`). Add `.scroll-x--fade` for "there's more" edge shadows that self-hide at scroll end. |
 | "Wide comparison matrix (tools × features)" | Two treatments, never both below 640px. Row-per-item matrices (glyph/text cells): `.table--responsive` + `data-label` + `<th scope="row">` card headers. Interactive or score grids (cell buttons, heatmaps — the grid gestalt is the point): stay a table inside `.scroll-x.scroll-x--fade` + `.table--sticky-col` (covers `tbody th:first-child` row headers too). |
+| "Table row that opens something" | One `<a class="row-link">` in the row's name cell; the whole row becomes the link. Other controls in the row stay clickable. |
 | "Key-value list" | `.kv` — mono `<dl>` grid for metadata pairs; `.table` for real data. |
-| "Properties / metadata block" | `.kv.kv--props` — bordered raised `<dl>`, one divider per row, optional `<i data-icon>` on each key, `.badge--steel` tag values. |
+| "Properties / metadata block" | `.kv.kv--props` — bordered raised `<dl>`, one divider per row, optional `<i data-icon>` on each key, tags as plain words. |
 | "Embedded diagram / media card" | `.figure.figure--frame` + `.figure__bar` (`.eyebrow` kind label, optional `.btn--ghost.btn--icon` reset with `aria-label`) + `.figure__body` (centered content). |
 | "Tabs / view switcher" | `.tabs` + `role=tablist`/`tab`/`tabpanel` + `aria-controls`; then `ArtificerTabs.enhance(el)` (or `data-tabs` + `observe()`) for the APG keyboard model — the CSS alone is style-only. NOT `.timerange`. |
 | "Segmented control / view-param switch" | `.timerange` (time window, density) — NOT `.tabs` (tabs switch the whole view) |
 | "Filter bar" | `.filter-bar` + `.grow` — ALL filters in one top bar, never sprinkled into panels. |
-| "Blog / editorial / document top nav / masthead" | `.masthead` (artificer-editorial.css) + `.masthead__brand`/`__nav`/`__meta` — non-sticky document counterpart to `.appbar`; compose brand with `.wordmark`, toggle with `.theme-toggle--inline`; `[aria-current="page"]` marks the page. |
+| "Blog / editorial / document top nav / masthead" | `.masthead` (artificer-editorial.css) + `.masthead__brand`/`__nav`/`__meta` — non-sticky document counterpart to `.appbar`; compose brand with `.wordmark`; the theme switch goes at the foot of the page, not here; `[aria-current="page"]` marks the page. |
+| "Reading progress bar on an article" | `.reading-progress` (`artificer-editorial.css`) + `data-reading-progress="<article id>"` + `aria-hidden="true"` with `artificer-reading.js`, then call `ArtificerReading.observe(document)`; a fixed 3px `--accent` bar, separate from the masthead. Opt-in, long articles only, one per page, never on a tool surface. Demo: `navigation.html#reading-progress`. |
 | "Brand wordmark" | `.wordmark` (renders `artificer.` — § Brand). |
 | "Brand critter / mascot / Sploot" | `<span data-sploot="stand">` + `artificer-sploot.js` — Sploot the corgi, drawn in block glyphs; poses `stand`/`droopy`/`sleep`/`sniff`/`mini`, sizes `.sploot--mini`/`--sm`/`--lg`, `data-sploot-helmet`; `ArtificerSploot.markup()` for static builds. One per view (§ Brand). |
-| "Theme toggle" | empty `<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">` — the module injects the glyph. |
-| "Stat card" | `.stat` (core) — `.stat__label` (mono small caps) + `.stat__value` (mono large tabular) + `.stat__row` + `.stat__delta`(`.down`). The cell of a `.kpi-strip`. |
+| "Theme switch" | `<div class="theme-switch" data-theme-switch></div>` — the module fills it with Dark, Light and Auto as words, a gold line under the one in use. **Always last:** the foot of the side menu, or the foot of the page. Never in a header, never floating, never an icon. `ThemeSwitch` in React. The older `[data-theme-toggle]` button still works and shows the mode as a word. |
+| "Stat card" | `.stat` (core) — `.stat__label` + `.stat__value` (interface face, large and light, tabular) + `.stat__row` + `.stat__delta`(`.down`). Optional `.stat__scale` (`--at`, `--limit` from 0 to 1, `aria-hidden`) shows the value against its limit; say the limit in a `.note` too. The cell of a `.kpi-strip`: no box, a hairline between cells. |
 | "KPI strip" | `.kpi-strip` of `.stat` cells over a chart — the KPI dashboard recipe's top band. |
 | "Form field" | `<div class="field">` with label, input, and EITHER hint OR error (with `aria-describedby`) |
 | "Avatar" | `.avatar` (image or initials) + `--sm`/`--lg`/`--xl`/`--square`. Not `.dot` (8px status) or `.badge` (pill). |
@@ -226,32 +290,40 @@ core scale or tool UI.
 | "Command palette / ⌘K" | `.palette` (= `.palette__search` header + a `.listbox` body) on a `.scrim`, focus-trapped via `ArtificerFocus.trap()`; Esc closes. Cursor + Enter dispatch: `ArtificerOptions.combobox(input, list, {onSelect})`. A recipe over the option-popover — see `components-extended.html`. |
 | "Tree / file explorer / nested nav" | `.tree` > `.tree__group` > `.tree__row` (+ `.tree__twisty`, `.tree__leaf`); `role=tree`/`treeitem`/`group`. Nested disclosure beyond `.accordion` (flat) + `.sidenav` (one level). `artificer-tree.js` ships expand/collapse + arrow-key roving (`data-tree` / `ArtificerTree.enhance()`). |
 | "Static / no-JS tree (SSR, docs)" | `.tree--static` — nested `<details><summary class="tree__row">`; disclosure semantics, no JS. Deliberately not `role="tree"`; `ArtificerTree.enhance()` is inert on it. |
+| "Dense file tree / long docs tree" | `.tree--dense` on any `.tree` (composes with `.tree--static`) — 24px rows for a mouse, also for links inside a `.sidenav`; touch rows keep their normal height. Trailing `.count` in a `.tree__row` sits at the row's end. |
 | "Split pane / master-detail" | `.split-pane` + `.pane--active`/`.pane--inactive` — Rule #6 recession marks the unfocused pane. |
 | "Text workbench / editor panes / paste target" | `.workbench` + `.workbench__pane` (`.workbench__header` + `.workbench__editor`) — a row of equal-width `.textarea` panes for text-in/text-out surfaces; the label lives in `.workbench__header` as a real `<label for>`, never a placeholder. A `.dash` BODY, not a sixth dash recipe — the five-recipe ceiling (§ Dashboards) stands. |
 | "Pagination" | `.pagination` + `.pagination__gap`; `[aria-current=page]` marks the page; prev/next disable at ends. Counted, jumpable ranges only — unbounded sets use "load more". |
-| "Persistent page banner" | `.banner` + `--info/attention/urgent/success` + `.banner__body`/`.banner__actions`. A standing layout band (read-only mode, degraded nodes), NOT the transient toast-tier `.notif`. Color encodes tier; texture never does. |
+| "Persistent page banner" | `.banner` + `--info/attention/urgent/success` + `.banner__body`/`.banner__actions`. A standing layout band (read-only mode, degraded nodes), NOT the transient toast-tier `.notif`. The one raised plate on the page, closed by a double rule in the tier color; `--attention` is gold. |
 | "Footer / colophon / fine print / attribution" | **Three zones, in order — 1 and 3 optional, the spine always present.** (1) a `.grid-auto` of `.colophon__label` sections; (2) `.colophon__spine` — three POSITIONAL slots, **identity · sign-off · links** (first child starts, last ends, middle centres *on the page*, so a long identity can't shove the sign-off off-centre); (3) `.colophon__fine` for the legal tier. Every site uses the same primitive and differs only in which zones it fills. Any slot may be empty — keep the element to hold its column. In the links slot use `<a>` to navigate and `<button class="btn btn--link">` for a control that *acts* — never an `<a>` carrying a click handler, which makes the a11y tree announce a link that doesn't link. Prose auto-flips to `--font-body` even inside `.surface-tool`; `.surface-document` flips a prose island elsewhere back to `--font-body`. |
 | "Selected card / selected row / active choice" | Mark it on the edge, not as a fill: `.card--active` (`background: var(--bg)` + a full 1px accent ring — never a `border-left` on a rounded box) for a card, the option-list `.is-active` treatment (`background: var(--bg-raised)`) for a row. NEVER `--accent-fill` as a large surface background — its only rated text color is `--on-accent`, so default body text on it fails contrast. |
+| "Bracket corners on the selection" | `.brackets` beside `.card--active`, or on the selected `<tr>` of a `.table` — opt-in, one selection per group; still say it in markup (`aria-selected`, `aria-current` or `.sr-only`). |
 | "File upload / dropzone" | `.file-field` (click-to-browse) → add `.file-field--drop` for a drag well; toggle `.is-dragover` on drag events. Color marks the drag state, not texture. |
 | "Animation" | Only animate state changes. `transition: prop var(--dur-fast) var(--ease)`. Never invent durations. |
 | "Live-spec / doc-page example container" | `<figure class="figure">` + `<figcaption class="meta">…</figcaption>`. Modifiers: `.figure--frame` (relative-positioned, padding 0), `.figure--flush` (padding 0, edge-to-edge). Captions reuse canonical `.meta`. |
-| "Doc-page section header" | `<h2 class="section-title">` — mono 500, `--t-headline-md-size` (22px), mixed case, `--fg`, border-bottom rule (uppercase tracking is for small labels only). Doc/spec chrome; on tool surfaces prefer the structural `h2` already styled. |
+| "Doc-page section header" | `<h2 class="section-title">` — body face 500, `--t-headline-md-size` (22px), mixed case, `--fg`, border-bottom rule. Doc/spec chrome; on tool surfaces prefer the structural `h2` already styled. |
+| "Divider / horizontal rule" | `<hr>` between sections, `<hr class="divider--end">` (double) at the end of a sheet, `<hr class="divider--aside">` (dotted) before an aside. Three styles, no more. |
 | "Syntax-highlighted code block" | `.code-block` + the `.tok-*` roles. |
 | "Tabular number" | `.num` utility — sets `font-variant-numeric: tabular-nums`. Drop on the cell, or on the parent for a whole table. |
-| "Short hint paragraph under a figure or field" | `.note` — sister of `.meta`, smaller (label-sm). Inherits the body face — **mono on tool surfaces, sans on document surfaces** — so each surface's character carries through. Use for one-sentence asides; escalate to `.meta` when it grows past a sentence. |
-| "Eyebrow / overline label" | `.eyebrow` (+ `.eyebrow--accent`) — interface face, `--t-label-xs-size`, uppercase, `.08em` tracking, `--fg-secondary`. A label over a heading, block, or demo; never body copy. |
-| "Doc-page subsection header" | `<h3 class="subsection-title">` — mono 700 at `--t-body-md-size`, `--fg`; the sibling under a `.section-title`. |
-| "Callout / standing note" | `.callout` + `.callout__title` (compose with `.eyebrow`) — raised note with an accent edge; `--steel` / `--attention` / `--urgent` recolor the edge. The title names the tier in text. Not a toast or banner: no action, no dismissal. |
+| "Short hint paragraph under a figure or field" | `.note` — sister of `.meta`, smaller (label-sm). Interface face on a tool surface, body face on a document. Use for one-sentence asides; escalate to `.meta` when it grows past a sentence. |
+| "Eyebrow / overline label" | `.eyebrow` (+ `.eyebrow--accent`) — interface face, `--t-label-md-size`, `--fg-secondary`. No label in the system is uppercase. A label over a heading, block, or demo; never body copy. |
+| "Numbered section head / index label" | `<h2 class="index-label"><span class="index-label__n">03</span> queue</h2>` renders `03 / queue.` — section heads only; the class draws the slash and the gold stop. |
+| "Doc-page subsection header" | `<h3 class="subsection-title">` — body face 600 at `--t-body-lg-size`, `--fg`; the sibling under a `.section-title`. |
+| "Callout / standing note" | `.callout` + `.callout__title` (compose with `.eyebrow`) — a note between two hairlines in the tier color; `--steel` / `--attention` / `--urgent` recolor the lines and the title. The title names the tier in text. Not a toast or banner: no action, no dismissal. |
 | "Inline static alert inside a card or form" | `.alert` + `.alert__body` / `.alert__title` / `.alert__msg` (+ `--urgent`/`--attention`/`--info`/`--success`) — static in-flow notice inside a card or form (`Alert` in React). |
 | "Joined/segmented button row" | `.btn-group` wrapping `.btn` siblings (`ButtonGroup` in React) — collapses interior radii and lifts focused buttons onto `--z-raised`. |
 | "Bordered vertical stack of rows" | `.list-group` + `.list-group__item` (+ `--active`) (`ListGroup`/`ListGroupItem` in React) — bordered stack of static or interactive rows. |
 | "Dashboard shell" | `.dash` + `.dash__topbar` (`.dash__title` + `.dash__actions`) — one frame, five recipes (§ Composition). |
 | "Chart / sparkline / gauge" | `.chart` scaffold, `.sparkline`/`.sparkbars` (in tables, no axes), `.gauge`; series via `--series-1..5` (§ Charts). |
+| "Glyph sparkline / segmented progress (copies as text)" | `.glyph-spark` (`role="img"` + `aria-label`, block eighths `▁` to `█`) in a table cell; `.glyph-meter` (`role="progressbar"`, `██ ██ ` then `░░` in `.glyph-meter__rest`) for a few countable steps. Block glyphs only. For a smooth percentage keep `.progress`. |
+| "Stats card / chart / badge as a static SVG (README image)" | No script or outside file loads inside `<img>`. Paste `artificer inline` into the SVG's own `<style>`; template, bar scale, and rules in `docs/recipes/static-svg.md`. |
+| "Text art / block glyphs / box drawing" | Real text in JetBrains Mono at a whole-pixel size (20px on a 26px line), spacing reset, a thin stroke to close seams, `role="img"` + `aria-label`. Faint decoration goes in `content: attr(data-art)`. Sizes and CSS: `docs/recipes/block-glyph-art.md`. |
 | "Architecture / flow diagram" | `.dia-node`/`.dia-edge` on inline SVG (§ Diagrams). |
 | "User-defined fun element / celebration / long 'thinking' state / brand wordmark" | `.whimsy` + `artificer-whimsy.css` & `.js` — the ONE sanctioned exception to the motion + raw-color rules. **See § Whimsy.** Never reach for it on chrome, status, data, or errors. |
 | "Make it fun / playful / celebratory / rainbow" | The **Whimsy** layer — see § Whimsy. `.whimsy` / `data-whimsy="wave"` / `Whimsy.celebrate()`. Don't hand-roll a one-off. |
 | "Make it feel like paper / give it grain / material / texture / depth" | The **Texture** layer (`artificer-texture.css`) — see § Texture. `.tex-grain` / `.tex-dots` / `.tex-line--hatch` / `.tex-grid` / `.tex-ruled` / `.tex-perf` / `.tex-paper` / `.tex-raised`. Hueless + motionless; never on data/status/errors. |
-| "HTML diagram node / React Flow node / boxes-and-arrows in DOM" | `.dia-box` — the HTML/CSS twin of the SVG `.dia-node`, reading the same `--dia-*` tokens. `--accent` (one per diagram), `--ghost` (planned/optional, dashed), `--tab` + `style="--dia-tab: var(--series-3)"` (any series token) for a colored type-edge. Inline SVG diagrams stay on `.dia-node`. |
+| "Skipped row / disabled control hatching" | `.tex-off` (`artificer-texture.css`) on the skipped `<tr>` or a disabled button (not a `.select`) — a second channel; the word ("Skipped") still carries the state. |
+| "HTML diagram node / React Flow node / boxes-and-arrows in DOM" | `.dia-box` — the HTML/CSS twin of the SVG `.dia-node`, reading the same `--dia-*` tokens. `--accent` (one per diagram), `--ghost` (planned/optional, dashed), `--tab` + `style="--dia-tab: var(--series-3)"` (any series token) for a colored top edge. Inline SVG diagrams stay on `.dia-node`. |
 | "Flow / pipeline / horizontal step-chain" | `.flow` (row) + `.flow__step` (each IS a `.dia-box`) + `.flow__link` (connector, mirrors `.dia-edge`; `--dashed` for async/return) + `.flow-frame` (dashed, labeled phase-group). Left-to-right chain — for a vertical numbered timeline of grouped steps use `.spine`/`.phase`. |
 | "Phased timeline / numbered stages where each step is a set" | `.spine` (rail down the marker gutter) + `.phase` (`.phase__marker` numbered badge + `.phase__body` holding a `.stack` of `.dia-box` nodes) + `.phase--accent` (the pivotal station, accent marker + ring, one per timeline). Vertical + grouped — for a horizontal single-node chain use `.flow`. |
 
@@ -271,7 +343,7 @@ When you're past primitives and assembling product surfaces, three more rule-set
 - **No new chart libraries without forwarding tokens.** ECharts, Recharts, Chart.js, vanilla SVG — all read `--chart-grid`, `--chart-axis`, `--series-1..5`. Snippets in `charts.html`.
 - **Five series max.** If you need more, you have two charts or you have a sequential ramp problem. Use `--ramp-1..5` (single-hue sequential) for magnitude. *(The token is `--ramp-*`, not `--series-ramp-*`.)*
 - **No pies/donuts above 3 slices.** Bar chart instead. Hard rule.
-- **Sparklines have no axes** and use `.sparkline` / `.sparkbars`. They live in tables, not standalone.
+- **Sparklines have no axes** and use `.sparkline` / `.sparkbars`. They live in tables, not standalone. *(A static SVG card may carry one bar strip: `docs/recipes/static-svg.md`.)*
 - **Two gridlines max** — baseline and one mid. Bars start at zero; lines may use a fitted Y range.
 - **Don't animate chart entry by default.** Honor `prefers-reduced-motion`. The data is the point, not the reveal.
 - **The muted series palette is a stance, not an oversight.** Series slots stay aliases of semantic tokens — the system deliberately fails color-alone chroma/CVD validators. A **second channel** (direct label, shape, line style, or position) is mandatory on every multi-series categorical chart; color never carries series identity alone.
@@ -371,7 +443,7 @@ noun; the *mark* is lowercase-with-stop.
 unifies the wordmark with the display page titles: a title that takes the
 burnished full stop ("navigation.", "accessibility.", "data display.") is a
 mark, so it's set lowercase. Section headers and labels that *don't* take the
-stop are ordinary sentence-case/uppercase and stay as they are — the period
+stop are ordinary sentence case and stay as they are — the period
 is the tell.
 
 ### Sploot — the critter
@@ -417,6 +489,12 @@ copy-pasteable into a terminal. `artificer-sploot.js` hydrates a host;
    variant. Keep the side view and its five cues: body about 3× longer than
    tall, wide-based triangle ears, pointed snout, one-row legs, rounded rump.
 
+**Static brand art is the one multi-tone home.** `ArtificerSploot.TONES` (a
+tone map per pose) and `ArtificerSploot.rects(tones, coat, {x, y, px})` draw a
+Sploot with a coat as SVG rects, for a rendered image such as a wallpaper or
+a social card. The coat colors come from tokens. Rule 3 still governs every
+live surface: no multi-tone Sploot in a page or an app.
+
 ## Whimsy — the sanctioned exception
 
 Whimsy is the **one** place Artificer relaxes "no looping decoration" and "no raw color": a flowing, burnished rainbow on text — the feeling of Claude Code's `ultrathink` shimmer. It exists for **user-defined fun elements** and **whimsical operations** — and nowhere else. Lives in `artificer-whimsy.css` + `artificer-whimsy.js` (in both `src/` and `live-spec/`); full interactive reference + playground at `live-spec/whimsy.html`.
@@ -453,7 +531,10 @@ animation — point it here.
 | Flowing rainbow underline under a `.whimsy` link/wordmark | `.whimsy-underline` — tiling sine draws in on hover/focus, in lockstep with the mark's flow (the sanctioned replacement for a flat underline) |
 | Brushed-metal gold fill (cousin of silver) | `.whimsy--gold` — slow (16s) near-static metal; add `.whimsy--no-flow` for a still gold fill |
 | Just the personal pair — gold + purple (wordmark, footer) | `.whimsy--signature` |
-| Night sky behind a hero or header band (flowing field + seeded stars) | `data-whimsy="sky"` (`data-whimsy-seed` picks the sky) or `.whimsy-sky` + `Whimsy.starfield(el)` — dark only, the backdrop form of whimsy; the wordmark inside rests with it |
+| Night sky behind a hero or header band (flowing field + seeded stars) | `data-whimsy="sky"` (every site shares one sky by default; `data-whimsy-seed` picks another) or `.whimsy-sky` + `Whimsy.starfield(el)` — dark only, the backdrop form of whimsy; the wordmark inside rests with it |
+| Sunrise on that sky's horizon (a launch or landing hero) | `.whimsy-sky--dawn` beside `data-whimsy="sky"` — a still half sun and rays in `--accent` on the band's bottom edge; `--whimsy-dawn-r` sizes it, `--whimsy-dawn-x` places it; **dark only**, needs the starfield (`live-spec/whimsy.html` pattern 10) |
+| Aurora in that sky | `.whimsy-sky--aurora` beside `data-whimsy="sky"` — the field drifts `--success` → `--steel` → `--brand-purple` instead of the brand cycle; same rules and same one moment |
+| A footer greeting the reader can finish | `data-whimsy-greeting-counter="so is cruelty"` beside `data-whimsy-greeting` — the greeting becomes a button; a press or a mouse over it shows the second line once, for good. One extra tab stop, so each page opts in; June ignores it |
 | Your own palette | override `--whimsy-gradient` in one line |
 | Maximum saturation (rare) | `.whimsy--vivid` |
 | Whimsy in a static SVG (README card, OG image, email) | No DOM, no JS — `.whimsy--brand`'s CSS+JS mechanism doesn't port. See `docs/recipes/whimsy-static-svg.md` for the `<linearGradient>` + keyframed `stop-color` recipe. |
@@ -490,6 +571,7 @@ Whimsy.run(el, {loops, settle})  // ignite, then settle after N loops
 Whimsy.settle(el, mode) / .unsettle(el)   // mode: "static" | "glacial"
 Whimsy.starfield(el, opts?)      // seeded stars in a night sky; one settle timer for sky + wordmark
 Whimsy.starPositions(seed, opts?)  // PURE — the same seed always gives the same stars
+Whimsy.SKY_SEED                  // the fleet seed: the default sky, the same for everyone
 Whimsy.ignite(el) / .clear(el)   // manual toggle
 ```
 
@@ -497,9 +579,9 @@ Whimsy.ignite(el) / .clear(el)   // manual toggle
 
 1. **Opt-in only.** Never on chrome, nav, or anything automatic.
 2. **One whimsy moment per view.** Like one-primary-CTA. Whimsy everywhere is wallpaper. The API doesn't coordinate flowing slots for you — exclusivity is the caller's responsibility, same as one-primary-CTA. A **night sky and the wordmark it frames are one moment**, and they rest on one timer. The **seasonal footer greeting** (`[data-whimsy-greeting]` in the colophon) is a **fleet fixture**, not a moment: every Artificer site carries it, and it does not count against the one. Off-season it is the glacial line; in June it is the "happy pride" wave.
-3. **Never on load-bearing UI.** No whimsy on errors, destructive actions, status, or data. **One sanctioned exception:** the `.whimsy-focus` ring (artificer-whimsy.css) — a burnished ring that *augments* a control's standard `:focus-visible` outline on **hover or focus**, never replacing it (the outline still carries the WCAG focus signal). Opt-in, on explicit request only, one per view, reduced-motion holds it still-but-visible. The **night sky** sits only behind a header or hero band — never behind data, status, errors, or body copy — and the text on it stays on solid ground.
+3. **Never on load-bearing UI.** No whimsy on errors, destructive actions, status, or data. **One sanctioned exception:** the `.whimsy-focus` ring (artificer-whimsy.css) — a burnished ring that *augments* a control's standard `:focus-visible` outline on **hover or focus**, never replacing it (the outline still carries the WCAG focus signal). Opt-in, on explicit request only, one per view, reduced-motion holds it still-but-visible. The **night sky** sits only behind a header or hero band — never behind data, status, errors, or body copy, and never inside a small mark (at icon size stars and glow turn to noise beside flat chrome) — and the text on it stays on solid ground.
 4. **Burnished by default.** `.whimsy--vivid` is a conscious choice, not a reflex.
-5. **Display + bold only.** Gradient text drops contrast — keep it large. Never body copy. This governs gradient *text*. The night sky (`.whimsy-sky`) is a non-text backdrop: `aria-hidden` stars, **dark only** (light mode shows plain `--bg`), and never stacked with a texture. It is still whimsy, not a fourth carve.
+5. **Display + bold only.** Gradient text drops contrast — keep it large. Never body copy. This governs gradient *text*. The night sky (`.whimsy-sky`) is a non-text backdrop: `aria-hidden` stars, **dark only** (light mode shows plain `--bg`), and never stacked with a texture. The one drawn mark a sky may carry is its own **dawn** (`.whimsy-sky--dawn`): a still sunburst in `--accent` on the bottom edge, one per sky, never `.tex-line--ray` laid over it. It is still whimsy, not a fourth carve.
 6. **Reduced-motion is sacred.** Flow stops, burnish stays. Already wired — don't undo it.
 7. **Whimsy rests.** Anything long-lived settles. A rainbow that never stops is just noise. The **night sky rests** too: after N sky cycles (default 3 × 40s) the drift goes glacial (or static) and the stars stop twinkling, together with the wordmark inside.
 
@@ -507,8 +589,9 @@ Whimsy.ignite(el) / .clear(el)   // manual toggle
 
 ## Texture — the third (and ceiling) carve
 
-Artificer's surfaces are **flat solid fills by doctrine**. Texture is the one
-bounded place that relaxes that — **material honesty, not decoration**. It is the
+Artificer's surfaces are **flat solid fills by doctrine** (the small shadows in
+§ Line and depth mark a job, not a material). Texture is the one bounded place
+that relaxes that — **material honesty, not decoration**. It is the
 **third carve** (after Whimsy and Editorial) and the system's **ceiling: no
 fourth carve.** Lives in `src/artificer-texture.css` (+ `live-spec/` mirror);
 full interactive reference at `live-spec/texture.html`.
@@ -531,7 +614,7 @@ until you reach for a texture.
 | Engineered dot lattice for a **tool** surface | `.tex-dots` (pitch on `--tex-dot-gap`) |
 | Irregular paper tooth for a **document** surface | `.tex-grain` (strength on `--tex-fiber-strength`) |
 | Whole-page "printed on something" substrate | `.tex-paper` on the page wrapper (+ `.tex-paper--whisper` — the loudest that ships) |
-| Deco line-texture (ink only, no color) | `.tex-line` + `--hatch` / `--cross` / `--flute` / `--pinstripe` / `--arc` (compass arcs, empty states) / `--ray` (sunburst — one launch moment only) |
+| Deco line-texture (ink only, no color) | `.tex-line` + `--hatch` / `--cross` / `--flute` / `--pinstripe` / `--arc` (compass arcs, empty states) / `--dial` (graduated instrument dial from the top-left corner, empty states; size on `--tex-dial-r`) / `--ray` (sunburst — one launch moment only) |
 | Raised tile (outer-glow depth, flat face, lit from above) | `.tex-raised` |
 | Engineering paper for a **tool** canvas | `.tex-grid` (`--tex-grid-minor` 8px / `--tex-grid-major` 40px) |
 | Notebook rules locked to the text (notes, journals) | `.tex-ruled` on the text element (`--tex-ruled-lh`) |
@@ -541,6 +624,9 @@ until you reach for a texture.
 ### Bounds — do not break
 
 1. **Never on data, status, or errors** — the same load-bearing exclusion as Whimsy.
+   **One sanctioned exception:** `.tex-off`, the hatch for *skipped* and
+   *disabled*. It is a second channel only: the word still carries the state,
+   and it never marks a failure or a live status.
 2. **One texture per surface.** Don't stack grain + line + depth.
 3. **Heroes stay flat + type-led.** The flowing wordmark IS the hero's texture; a
    grain/plate field behind a full-bleed hero fights it. (Page-grain is the one
@@ -601,7 +687,9 @@ Design for the most-constrained user first — that constraint anchors the best 
 3. **Three jobs for an error:** what broke · why · how to fix.
 4. **No emoji** in product copy. (Wordmarks and avatars are fine.)
 5. **No metaphor in failures.** "Gremlins" / "magic" / "sideways" are confusing under stress.
-6. **Don't celebrate.** A success message is a receipt, not a parade.
+6. **Don't celebrate.** A success message is a receipt, not a parade: facts
+   first. A receipt or an empty state may then end on one warm clause ("Run 0411
+   finished, tests pass. Good run."). Never in an error.
 7. **Read it back at 1.5× speed.** If anything feels like filler, cut it.
 
 ---

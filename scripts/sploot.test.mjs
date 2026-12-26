@@ -17,6 +17,9 @@ import assert from 'node:assert/strict';
 //   [x] markup(): role/label by default, aria-hidden when decorative, helmet
 //       and pose overlays present, unknown pose falls back to stand, label escaped
 //   [x] season(): meteorological month boundaries
+//   [x] TONES: each map keeps its pose's silhouette, two rows per grid row
+//   [x] rects(): one rect per run, offsets and scale applied, unknown tone throws,
+//       a fill is escaped
 
 import '../src/artificer-sploot.js';
 const S = globalThis.ArtificerSploot;
@@ -99,4 +102,36 @@ test('season(): meteorological month boundaries', () => {
   assert.deepEqual([0, 1, 2, 4, 5, 7, 8, 10, 11].map(at), [
     'winter', 'winter', 'spring', 'spring', 'summer', 'summer', 'autumn', 'autumn', 'winter',
   ]);
+});
+
+test('TONES: each tone map keeps its pose silhouette', () => {
+  assert.ok(Object.keys(S.TONES).length > 0);
+  for (const [name, tones] of Object.entries(S.TONES)) {
+    const pose = S.POSES[name];
+    assert.ok(pose, `TONES.${name} has no pose`);
+    assert.equal(tones.length, pose.length * 2, name);
+    tones.forEach((row, y) => {
+      assert.match(row, /^[.bsdcpen]+$/, `${name} row ${y}`);
+      const want = pose[Math.floor(y / 2)].replace(/[^#]/g, '.');
+      assert.equal(row.replace(/[^.]/g, '#'), want, `${name} row ${y}`);
+    });
+  }
+});
+
+test('rects(): one rect per run of a tone, placed and scaled', () => {
+  const out = S.rects(['.bbc', 'b..b'], { b: 'gold', c: 'cream' }, { x: 10, y: 20, px: 2 });
+  assert.deepEqual(out.split('\n'), [
+    '<rect x="12" y="20" width="4.4" height="2.4" fill="gold"/>',
+    '<rect x="16" y="20" width="2.4" height="2.4" fill="cream"/>',
+    '<rect x="10" y="22" width="2.4" height="2.4" fill="gold"/>',
+    '<rect x="16" y="22" width="2.4" height="2.4" fill="gold"/>',
+  ]);
+  assert.equal(S.rects(['b'], { b: 'gold' }), '<rect x="0" y="0" width="1.4" height="1.4" fill="gold"/>');
+  assert.equal(S.rects(['...'], {}), '');
+});
+
+test('rects(): an unknown tone throws and a fill is escaped', () => {
+  assert.throws(() => S.rects(['x'], { b: 'gold' }), /has no color in the coat/);
+  assert.throws(() => S.rects(['b'], undefined), /has no color in the coat/);
+  assert.match(S.rects(['b'], { b: '"><script>' }), /fill="&quot;&gt;&lt;script&gt;"/);
 });

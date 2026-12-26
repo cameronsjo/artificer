@@ -12,7 +12,7 @@ export interface TabItem {
     content: React.ReactNode;
     disabled?: boolean;
 }
-export declare function Tabs({ items, selectedId, defaultSelectedId, onSelect, orientation, label, className, }: {
+export interface TabsProps {
     items: TabItem[];
     selectedId?: string;
     defaultSelectedId?: string;
@@ -20,33 +20,41 @@ export declare function Tabs({ items, selectedId, defaultSelectedId, onSelect, o
     orientation?: 'horizontal' | 'vertical';
     label: string;
     className?: string;
-}): React.JSX.Element;
+}
+/** The ref points at the root wrapper `<div>` (tablist + panels). */
+export declare const Tabs: React.ForwardRefExoticComponent<TabsProps & React.RefAttributes<HTMLDivElement>>;
 export interface OptionItem {
     id: string;
     label: string;
     disabled?: boolean;
     danger?: boolean;
 }
-export declare function Listbox({ items, selectedId, onSelect, variant, label, className, }: {
+export interface ListboxProps {
     items: OptionItem[];
     selectedId?: string;
     onSelect?: (item: OptionItem) => void;
     variant?: 'listbox' | 'menu';
     label: string;
     className?: string;
-}): React.JSX.Element;
-export declare function Menu(props: Omit<React.ComponentProps<typeof Listbox>, 'variant'>): React.JSX.Element;
+}
+/** The ref points at the root `role="listbox"` (or `role="menu"`) `<div>`. */
+export declare const Listbox: React.ForwardRefExoticComponent<ListboxProps & React.RefAttributes<HTMLDivElement>>;
+export type MenuProps = Omit<ListboxProps, 'variant'>;
+/** The ref points at the root `role="menu"` `<div>`. */
+export declare const Menu: React.ForwardRefExoticComponent<MenuProps & React.RefAttributes<HTMLDivElement>>;
 export interface TreeNode {
     id: string;
     label: string;
     children?: TreeNode[];
 }
-export declare function Tree({ nodes, selectedId, defaultExpandedIds, onSelect, label, className, }: {
+export interface TreeProps {
     nodes: TreeNode[];
     selectedId?: string;
     defaultExpandedIds?: string[];
     onSelect?: (node: TreeNode) => void;
     label: string;
     className?: string;
-}): React.JSX.Element;
+}
+/** The ref points at the root `role="tree"` `<ul>`. */
+export declare const Tree: React.ForwardRefExoticComponent<TreeProps & React.RefAttributes<HTMLUListElement>>;
 //# sourceMappingURL=interactive.d.ts.map

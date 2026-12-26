@@ -1,7 +1,7 @@
 # Artificer · Design System Handoff
 
 Cameron's personal design system, packaged for use in real codebases.
-**v0.29.1 · 2026** — Tailwind v4-safe `@layer components` cascade scoping and `@cameronsjo/artificer/tailwind.css` `@theme inline` export, primary hover and steel badge contrast fixes, offline `artificer search`/`lookup`/`scan` CLI commands, inline `.alert` / `.btn-group` / `.list-group` primitives, React `Tabs`/`Listbox`/`Menu`/`Tree` wrappers, and modern-web fixes. See `CHANGELOG.md` for what changed.
+**v2.0.0 · 2026** — a new look: thin lines in place of boxes, a little depth, titles in Bricolage Grotesque and mono kept for data. The theme control is three words, Dark, Light and Auto. New pieces for consoles: a stage board, progress pips, a log tail and a command row. A page that upgrades looks different, so read `docs/UPGRADE.md` first. See `CHANGELOG.md` for what changed.
 
 ---
 
@@ -12,7 +12,7 @@ A complete, self-contained design system you can drop into any project. Five fil
 | File | What it gives you |
 |---|---|
 | `src/artificer.css` | All tokens (color, type, space, radius, motion, z) + every component class. **Just add this stylesheet and you have the system.** |
-| `src/artificer-theme.js` | Persistent theme control — three modes (`dark` / `light` / `auto`), `auto` follows `prefers-color-scheme` live. Hydrates the empty canonical `.theme-toggle` button with the half-circle glyph. |
+| `src/artificer-theme.js` | Persistent theme control — three modes (`dark` / `light` / `auto`), `auto` follows `prefers-color-scheme` live. Fills an empty `[data-theme-switch]` with Dark, Light and Auto. |
 | `src/artificer-focus.js` | `ArtificerFocus.trap(el, {onEscape})` — focus-trap helper for modals, dialogs, command palettes. |
 | `src/artificer-icons.js` | Lucide-rooted icon set, keyed by Lucide's canonical names (legacy names alias). Hydrates `<i data-icon="search">` placeholders into inline SVG; unknown names render a dashed placeholder box. |
 | `src/tokens.json` | Machine-readable token export. For Tailwind, Figma, Style Dictionary, anything non-CSS. |
@@ -53,8 +53,10 @@ Copy the `src/` folder into your project, then:
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
-  <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
-  <main id="main" class="container container--md">…</main>
+  <main id="main" class="container container--md">
+    …
+    <div class="theme-switch" data-theme-switch></div>
+  </main>
 </body>
 </html>
 ```
@@ -83,8 +85,28 @@ never removes — if a version bump relocates a file, delete the dest and re-run
 for a clean tree. Bundler consumers on **Path B** don't need this — they import
 from `node_modules` directly.
 
+**Is it current? — `vendor --check`.** Compares the version stamped in
+`provenance.json` with npm's latest and writes nothing:
+
+```bash
+npx @cameronsjo/artificer vendor --check --dest static/artificer
+# artificer vendor: behind: static/artificer is v0.25.0, npm latest is v2.0.0
+```
+
+It is advisory: `current`, `behind`, `ahead`, and `unknown` (npm could not be
+read) all exit 0. A dest with no usable `provenance.json` exits 10, so a wrong
+`--dest` never passes for a clean check.
+
 > The bin vendors the published `src/`. A minified `dist/` channel
 > (`--channel=min`) is a documented extension point, not yet shipped.
+
+**One HTML file that can load nothing — `artificer inline`.** For a page locked
+down by a CSP, print every page-wide token as one version-stamped CSS block and paste it
+into the page's `<style>`. It has no component classes and no `@font-face`:
+
+```bash
+npx @cameronsjo/artificer inline > artificer-tokens.css
+```
 
 **Keep your own CSS honest — `artificer lint`.** The same bin lints Hard rule #1
 (raw hex, on-scale spacing/radius px, near-scale `font-size` px that map to a
@@ -136,6 +158,9 @@ import 'artificer/artificer-icons.js' // only if using <i data-icon>
 import 'artificer/artificer-tabs.js'  // only if using .tabs (ships the APG keyboard model)
 import 'artificer/artificer-options.js' // only if using .menu/.listbox/.palette (option navigation)
 import 'artificer/artificer-tree.js'  // only if using .tree (ships the APG tree keyboard)
+import 'artificer/artificer-log.js'   // only if using .log (follow the end, count new lines)
+import 'artificer/artificer-copy.js'  // only if using .cmd-row (copy a command)
+import 'artificer/artificer-reading.js' // only if using .reading-progress (needs artificer-editorial.css)
 import 'artificer/artificer-sploot.js' // only if drawing Sploot (<span data-sploot>)
 ```
 
@@ -299,6 +324,7 @@ lives — same palette, every surface. The editors and agent CLIs:
 - **VS Code / Cursor** — `themes/vscode/` (sideload or `vsce package`)
 - **Helix** — `themes/helix/artificer-{dark,light}.toml` (+ `-opaque` twins)
 - **Neovim** — `themes/neovim/colors/artificer.lua` (one file, both modes)
+- **Vim** — `themes/vim/colors/artificer-{dark,light}.vim`
 - **Zed** — `themes/zed/artificer.json` (one theme family, both variants)
 - **JetBrains IDEs** — `themes/jetbrains/` (IntelliJ Platform theme plugin; `npm run pack:jetbrains` → install the jar from disk)
 - **Codex CLI** — `themes/codex/artificer-{dark,light}.tmTheme`
@@ -346,7 +372,7 @@ npm test               # unit tests (node --test scripts/*.test.mjs)
 npm run check:contrast # WCAG floors on $roles.syntax
 npm run lint:palette   # every CSS hex is a palette value
 npm run check:version  # all version stamps agree
-npm run check:livespec # src/ <-> live-spec/ mirror parity
+npm run check:livespec # src/ <-> live-spec/ mirror parity + pre-paint theme bootstrap
 
 # Lane 2 · browser trust layer — Playwright (devDependencies only)
 npm install                             # once; then:

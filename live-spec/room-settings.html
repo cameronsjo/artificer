@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Room · Settings page</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-icons.js" defer></script>
+</head>
+<body class="surface-tool">
+<!-- ROOM: settings page. "Change one thing and know it was saved."
+     Copy the whole file and keep the class names. It uses shipped primitives only:
+     no <style> block, no new class, no raw value. Swap the fields; keep 3 to 5 in a group. -->
+<a href="#content" class="skip-link">Skip to content</a>
+
+<div class="page-shell">
+  <header class="appbar">
+    <a class="appbar__brand wordmark" href="#">artificer</a>
+  </header>
+
+  <main class="container container--md container--page" id="content">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="README.html#rooms">Rooms</a><span class="crumb__sep">·</span><span aria-current="page">Settings page</span></nav>
+    <h1 class="t-display">Project settings</h1>
+
+    <form class="stack stack--lg" id="settings" novalidate>
+      <!-- Says what to fix, and links to each field. Filled in on a failed save. -->
+      <div class="alert alert--urgent" id="problems" role="alert" tabindex="-1" hidden>
+        <div class="alert__body">
+          <p class="alert__title" id="problems-title"></p>
+          <div class="stack stack--xs" id="problems-list"></div>
+        </div>
+      </div>
+
+      <fieldset class="card" style="margin:0" aria-labelledby="project-title">
+        <div class="stack">
+          <h2 class="dash__title" id="project-title">Project</h2>
+            <div class="field">
+              <label for="name">Name</label>
+              <input class="input" id="name" name="name" type="text" value="atlas" autocomplete="off" required aria-describedby="name-hint"/>
+              <span class="hint" id="name-hint">2 to 32 characters: lowercase letters, digits, hyphens</span>
+              <span class="error" id="name-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="email">Contact email</label>
+              <input class="input" id="email" name="email" type="email" value="team@example.com" autocomplete="email" required aria-describedby="email-hint"/>
+              <span class="hint" id="email-hint">Where the emails below are sent</span>
+              <span class="error" id="email-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="region">Region</label>
+              <select class="select" id="region" name="region" aria-describedby="region-hint">
+                <option>US East</option>
+                <option>US West</option>
+                <option>EU West</option>
+              </select>
+              <span class="hint" id="region-hint">New runs only. Running ones stay where they are.</span>
+            </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card" style="margin:0" aria-labelledby="runs-title">
+        <div class="stack">
+          <h2 class="dash__title" id="runs-title">Runs</h2>
+            <div class="field">
+              <label for="timeout">Stop a run after (minutes)</label>
+              <input class="input num" id="timeout" name="timeout" type="number" inputmode="numeric" min="1" max="360" value="30" required aria-describedby="timeout-hint"/>
+              <span class="hint" id="timeout-hint">1 to 360</span>
+              <span class="error" id="timeout-error" hidden></span>
+            </div>
+          <label class="toggle"><input type="checkbox" name="cancel" checked/> Cancel older runs of the same branch</label>
+            <div class="field">
+              <label for="keep">Keep logs for (days)</label>
+              <input class="input num" id="keep" name="keep" type="number" inputmode="numeric" min="1" max="365" value="30" required aria-describedby="keep-hint"/>
+              <span class="hint" id="keep-hint">1 to 365</span>
+              <span class="error" id="keep-error" hidden></span>
+            </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card" style="margin:0" aria-labelledby="notify-title">
+        <div class="stack">
+          <h2 class="dash__title" id="notify-title">Send an email when</h2>
+          <label class="checkbox"><input type="checkbox" name="notify" value="fail" checked/> A run fails</label>
+          <label class="checkbox"><input type="checkbox" name="notify" value="slow"/> A run takes twice its usual time</label>
+          <label class="checkbox"><input type="checkbox" name="notify" value="ask" checked/> A run needs approval</label>
+        </div>
+      </fieldset>
+
+      <div class="cluster">
+        <button class="btn btn--primary" type="submit">Save settings</button>
+        <button class="btn btn--ghost" type="reset">Discard changes</button>
+        <span class="note" id="saved" role="status"></span>
+      </div>
+      <!-- Below the buttons on purpose: it appears as Save is pressed, and above them it would push Save out from under the pointer -->
+      <div role="status">
+        <div class="alert alert--attention" id="keep-warning" hidden>
+          <div class="alert__body">
+            <p class="alert__title">Older logs will be deleted</p>
+            <p class="alert__msg">Saving removes logs older than <span id="keep-days"></span>. This cannot be undone.</p>
+          </div>
+        </div>
+      </div>
+    </form>
+    <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('settings');
+  var savedKeep = Number($('keep').value);
+  var confirmedKeep = null; // the shorter period the person has been warned about
+
+  function range(input) {
+    var n = Number(input.value);
+    if (input.value === '' || !Number.isInteger(n) || n < Number(input.min) || n > Number(input.max)) {
+      return 'Enter a whole number from ' + input.min + ' to ' + input.max;
+    }
+    return '';
+  }
+  // Each check returns what to do, or '' when the field is fine
+  var checks = {
+    name: function (input) {
+      return /^[a-z0-9-]{2,32}$/.test(input.value) ? '' : 'Use 2 to 32 lowercase letters, digits, or hyphens';
+    },
+    email: function (input) {
+      return input.value && input.validity.valid ? '' : 'Enter a full address, like team@example.com';
+    },
+    timeout: range,
+    keep: range
+  };
+
+  // One message at a time: the error replaces the hint
+  function check(id) {
+    var input = $(id), message = checks[id](input);
+    $(id + '-error').textContent = message;
+    $(id + '-error').hidden = !message;
+    $(id + '-hint').hidden = !!message;
+    input.setAttribute('aria-describedby', id + (message ? '-error' : '-hint'));
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else {
+      input.removeAttribute('aria-invalid');
+      settle(id);
+    }
+    return message;
+  }
+  function count(n) {
+    $('problems-title').textContent = 'Not saved. Fix ' + n + (n === 1 ? ' field:' : ' fields:');
+    $('problems').hidden = !n;
+  }
+  // A fixed field leaves the summary
+  function settle(id) {
+    var link = $('problems-list').querySelector('[href="#' + id + '"]');
+    if (!link) return;
+    link.remove();
+    count($('problems-list').children.length);
+  }
+  function warn() {
+    var days = Number($('keep').value);
+    $('keep-days').textContent = days + (days === 1 ? ' day' : ' days');
+    $('keep-warning').hidden = !!range($('keep')) || days >= savedKeep;
+  }
+
+  // Check on leaving a field, never while typing. A field already marked
+  // wrong is checked as it changes, so the error clears once it is fixed.
+  Object.keys(checks).forEach(function (id) {
+    $(id).addEventListener('blur', function () { check(id); });
+    $(id).addEventListener('input', function () { if ($(id).hasAttribute('aria-invalid')) check(id); });
+  });
+  $('keep').addEventListener('change', warn);
+  // Once shown, the warning follows the typing, so it never hides as Save is pressed
+  $('keep').addEventListener('input', function () { if (!$('keep-warning').hidden) warn(); });
+  form.addEventListener('input', function () { $('saved').textContent = 'Not saved yet'; });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var wrong = Object.keys(checks).filter(check);
+    $('problems-list').replaceChildren();
+    count(wrong.length);
+    if (wrong.length) {
+      wrong.forEach(function (id) {
+        var link = document.createElement('a');
+        link.href = '#' + id;
+        link.textContent = document.querySelector('label[for="' + id + '"]').textContent;
+        link.addEventListener('click', function (event) { event.preventDefault(); $(id).focus(); });
+        $('problems-list').append(link);
+      });
+      $('saved').textContent = '';
+      $('problems').focus();
+      return;
+    }
+    // Deleting logs cannot be undone, so the first press only shows the warning
+    var days = Number($('keep').value);
+    if (days < savedKeep && confirmedKeep !== days) {
+      confirmedKeep = days;
+      warn();
+      $('saved').textContent = 'Not saved. Older logs will be deleted. Save again to confirm.';
+      return;
+    }
+    confirmedKeep = null;
+    // Send the form here; run the rest when the server accepts it.
+    Array.from(form.elements).forEach(function (el) { // what Discard returns to
+      if (el.type === 'checkbox') el.defaultChecked = el.checked;
+      else if (el.options) Array.from(el.options).forEach(function (o) { o.defaultSelected = o.selected; });
+      else if ('defaultValue' in el) el.defaultValue = el.value;
+    });
+    savedKeep = Number($('keep').value);
+    warn();
+    $('saved').textContent = 'Settings saved';
+  });
+  form.addEventListener('reset', function () {
+    confirmedKeep = null;
+    setTimeout(function () { // values change after this event
+      Object.keys(checks).forEach(check);
+      warn();
+      $('problems').hidden = true;
+      $('saved').textContent = 'Changes discarded';
+    });
+  });
+})();
+</script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
+</body>
+</html>

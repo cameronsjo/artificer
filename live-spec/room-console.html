@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Room · Tool console</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-icons.js" defer></script>
+<script src="artificer-focus.js" defer></script>
+</head>
+<body class="surface-tool">
+<!-- ROOM: tool console. "What is running, what is stuck, and what needs me?"
+     Copy the whole file and keep the class names. It uses shipped primitives only:
+     no <style> block, no new class, no raw value. Swap the data and the links. -->
+<a href="#content" class="skip-link">Skip to content</a>
+
+<div class="app-shell" id="app">
+  <header class="appbar">
+    <button class="btn btn--ghost btn--icon btn--icon-prominent appbar__menu-btn" id="menu-btn" type="button"
+            aria-label="Open navigation" aria-expanded="false" aria-controls="drawer"><i data-icon="menu"></i></button>
+    <a class="appbar__brand wordmark" href="#">artificer</a>
+  </header>
+
+  <nav class="sidenav sidenav--sticky" aria-label="Sections">
+    <div class="sidenav__group">Workspace</div>
+    <a href="#" aria-current="page"><i data-icon="square-terminal"></i><span class="label">Runs</span></a>
+    <a href="#"><i data-icon="folder"></i><span class="label">Projects</span></a>
+    <a href="#"><i data-icon="activity"></i><span class="label">Metrics</span></a>
+    <div class="sidenav__group">Account</div>
+    <a href="#"><i data-icon="settings"></i><span class="label">Settings</span></a>
+    <div class="sidenav__footer"><div class="theme-switch" data-theme-switch></div></div>
+  </nav>
+
+  <main class="app-shell__content density-compact" id="content">
+    <div>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="README.html#rooms">Rooms</a><span class="crumb__sep">·</span><span aria-current="page">Tool console</span></nav>
+      <div class="dash__topbar">
+        <h1 class="dash__title">Runs</h1>
+        <!-- Data that updates by itself also needs .live-tick here and a visible Pause button. -->
+        <span class="last-updated">Updated 14:32 UTC</span>
+      </div>
+    </div>
+
+    <!-- The one thing that needs a person comes first, with the only primary button. -->
+    <div class="banner banner--attention" id="ask" tabindex="-1">
+      <div class="banner__body"><b class="anchor">1 run needs you.</b> <span id="ask-text">deploy-1287 is ready for production.</span></div>
+      <div class="banner__actions" id="ask-actions"><button class="btn btn--primary" id="review-btn" type="button">Review</button></div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Last 24 hours">
+      <div class="stat"><div class="stat__label">Runs, 24h</div><div class="stat__value">8</div><div class="note">11 the day before</div><div class="stat__scale" style="--at:.6;--limit:.83" aria-hidden="true"></div></div>
+      <div class="stat"><div class="stat__label">Passed</div><div class="stat__value">75%</div><div class="note">3 of 4 finished, target 95%</div><div class="stat__scale" style="--at:.75;--limit:.95" aria-hidden="true"></div></div>
+      <div class="stat"><div class="stat__label">P95 duration</div><div class="stat__value">9m</div><div class="note">limit 10m</div><div class="stat__scale" style="--at:.75;--limit:.83" aria-hidden="true"></div></div>
+      <div class="stat"><div class="stat__label">Queue wait</div><div class="stat__value">8s</div><div class="note">limit 60s</div><div class="stat__scale" style="--at:.11;--limit:.83" aria-hidden="true"></div></div>
+    </section>
+
+    <section class="stack" aria-label="Recent runs">
+      <div class="filter-bar">
+        <div class="search grow">
+          <i data-icon="search"></i>
+          <label class="sr-only" for="run-search">Search runs</label>
+          <input id="run-search" type="search" autocomplete="off"/>
+        </div>
+        <div class="cluster cluster--sm" role="group" aria-label="Status" id="status-filter">
+          <button class="chip" type="button" data-value="all" aria-pressed="true">All <span class="chip__count">8</span></button>
+          <button class="chip" type="button" data-value="waiting" aria-pressed="false">Waiting <span class="chip__count">1</span></button>
+          <button class="chip" type="button" data-value="running" aria-pressed="false">Running <span class="chip__count">3</span></button>
+          <button class="chip" type="button" data-value="failed" aria-pressed="false">Failed <span class="chip__count">1</span></button>
+          <button class="chip" type="button" data-value="passed" aria-pressed="false">Passed <span class="chip__count">3</span></button>
+        </div>
+        <div class="timerange" role="group" aria-label="Time range" id="time-filter">
+          <button type="button" data-value="15" aria-pressed="false">15m</button>
+          <button type="button" data-value="60" aria-pressed="false">1h</button>
+          <button type="button" data-value="1440" aria-pressed="true">24h</button>
+        </div>
+      </div>
+      <p class="note" id="run-count" role="status" style="margin:0">Showing 8 of 8 runs</p>
+
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Runs table">
+        <table class="table table--responsive" id="runs">
+          <thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">Stage</th><th scope="col">Acts next</th><th scope="col" class="num">Age</th></tr></thead>
+          <tbody>
+            <tr data-status="waiting" data-min="12">
+              <th scope="row"><a class="row-link" href="#runs">deploy-1287</a></th>
+              <td data-label="Status"><span class="badge badge--attention"><span class="dot"></span>Waiting</span></td>
+              <td data-label="Stage">approve (4 of 5)</td>
+              <td data-label="Acts next">You</td>
+              <td data-label="Age" class="num">12m</td>
+            </tr>
+            <tr data-status="running" data-min="4">
+              <th scope="row"><a class="row-link" href="#runs">build-1286</a></th>
+              <td data-label="Status">Running</td>
+              <td data-label="Stage">test (3 of 5)</td>
+              <td data-label="Acts next">Runner</td>
+              <td data-label="Age" class="num">4m</td>
+            </tr>
+            <tr data-status="failed" data-min="9">
+              <th scope="row"><a class="row-link" href="#runs">build-1285</a></th>
+              <td data-label="Status"><span class="badge badge--urgent"><span class="dot"></span>Failed</span></td>
+              <td data-label="Stage">test (3 of 5)</td>
+              <td data-label="Acts next">ana</td>
+              <td data-label="Age" class="num">9m</td>
+            </tr>
+            <tr data-status="running" data-min="41">
+              <th scope="row"><a class="row-link" href="#runs">build-1284</a></th>
+              <td data-label="Status">Running</td>
+              <td data-label="Stage">build (2 of 5)</td>
+              <td data-label="Acts next">Runner</td>
+              <td data-label="Age" class="num"><span>41m <span class="badge badge--attention">slow</span></span></td>
+            </tr>
+            <tr data-status="passed" data-min="52">
+              <th scope="row"><a class="row-link" href="#runs">deploy-1283</a></th>
+              <td data-label="Status">Passed</td>
+              <td data-label="Stage">done (5 of 5)</td>
+              <td data-label="Acts next">—</td>
+              <td data-label="Age" class="num">52m</td>
+            </tr>
+            <tr data-status="passed" data-min="120">
+              <th scope="row"><a class="row-link" href="#runs">build-1282</a></th>
+              <td data-label="Status">Passed</td>
+              <td data-label="Stage">done (5 of 5)</td>
+              <td data-label="Acts next">—</td>
+              <td data-label="Age" class="num">2h</td>
+            </tr>
+            <tr data-status="running" data-min="1">
+              <th scope="row"><a class="row-link" href="#runs">build-1281</a></th>
+              <td data-label="Status">Running</td>
+              <td data-label="Stage">fetch (1 of 5)</td>
+              <td data-label="Acts next">Runner</td>
+              <td data-label="Age" class="num">1m</td>
+            </tr>
+            <tr data-status="passed" data-min="360">
+              <th scope="row"><a class="row-link" href="#runs">deploy-1280</a></th>
+              <td data-label="Status">Passed</td>
+              <td data-label="Stage">done (5 of 5)</td>
+              <td data-label="Acts next">—</td>
+              <td data-label="Age" class="num">6h</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin:0">Slow means still running after 20 minutes.</p>
+      <div class="empty-state" id="no-runs" hidden>
+        <p class="empty-state__title">No runs match</p>
+        <p class="empty-state__body">No run fits this search, status, and time range together.</p>
+        <button class="btn btn--secondary" id="clear-filters" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="failure-title">
+      <h2 class="dash__title" id="failure-title">Last failure: build-1285</h2>
+      <div class="grid-2">
+        <dl class="kv kv--props" style="margin:0">
+          <dt>Failed at</dt><dd>14:23 UTC</dd>
+          <dt>Stage</dt><dd>test (3 of 5)</dd>
+          <dt>Cause</dt><dd>1 of 412 tests failed</dd>
+          <dt>Acts next</dt><dd>ana</dd>
+        </dl>
+        <pre class="code-block" tabindex="0" role="region" aria-label="End of the build-1285 log">14:22:51 test  411 passed
+14:22:58 test  1 failed: retries.test
+14:22:58 test  want 3 tries, got 4
+14:23:01 run   stopped at test</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- The same links again for phones; closed, the drawer is inert. -->
+<div class="nav-scrim" id="nav-scrim"></div>
+<aside class="nav-drawer" id="drawer" tabindex="-1" aria-label="Navigation" aria-hidden="true" inert>
+  <nav class="sidenav" aria-label="Sections, mobile">
+    <div class="sidenav__group">Workspace</div>
+    <a href="#" aria-current="page"><i data-icon="square-terminal"></i><span class="label">Runs</span></a>
+    <a href="#"><i data-icon="folder"></i><span class="label">Projects</span></a>
+    <a href="#"><i data-icon="activity"></i><span class="label">Metrics</span></a>
+    <div class="sidenav__group">Account</div>
+    <a href="#"><i data-icon="settings"></i><span class="label">Settings</span></a>
+    <div class="sidenav__footer"><div class="theme-switch" data-theme-switch></div></div>
+  </nav>
+</aside>
+
+<!-- Open, the page behind is inert, so this holds the only primary button in reach.
+     tabindex="-1" keeps focus inside after a click on plain text, so Escape still works. -->
+<div class="scrim" id="review" tabindex="-1" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <h2 class="modal__title" id="review-title">Deploy 1287 to production?</h2>
+    <div class="stack">
+      <dl class="kv" style="margin:0">
+        <dt>Change</dt><dd>Retry limit goes from 4 to 3</dd>
+        <dt>Checks</dt><dd>412 of 412 passed</dd>
+        <dt>To undo</dt><dd>Deploy 1283 again</dd>
+      </dl>
+      <div class="cluster cluster--sm cluster--between">
+        <span class="eyebrow" id="cmd-label">Command to run</span>
+        <button class="btn btn--ghost btn--sm" id="copy-btn" type="button">Copy command</button>
+      </div>
+      <pre class="code-block" id="cmd" tabindex="0" role="region" aria-labelledby="cmd-label">deploy --run 1287 --env prod</pre>
+      <div class="note" id="copy-status" role="status"></div>
+      <div class="modal__footer">
+        <button class="btn btn--ghost" id="review-close" type="button">Not now</button>
+        <button class="btn btn--primary" id="approve-btn" type="button">Approve deploy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app'), trap = null;
+
+  // Navigation drawer
+  function setNav(open) {
+    document.body.toggleAttribute('data-nav-open', open);
+    $('menu-btn').setAttribute('aria-expanded', String(open));
+    $('drawer').toggleAttribute('inert', !open);
+    $('drawer').setAttribute('aria-hidden', String(!open));
+    app.inert = open;
+    if (open) trap = ArtificerFocus.trap($('drawer'), { onEscape: function () { setNav(false); } });
+    else if (trap) { trap.release(); trap = null; }
+  }
+  $('menu-btn').addEventListener('click', function () { setNav(true); });
+  $('nav-scrim').addEventListener('click', function () { setNav(false); });
+
+  // Filters: search, status and time range apply together
+  var rows = Array.from(document.querySelectorAll('#runs tbody tr'));
+  function pressed(group) { return $(group).querySelector('[aria-pressed="true"]').dataset.value; }
+  function press(group, value) {
+    $(group).querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === value));
+    });
+  }
+  function filter() {
+    var text = $('run-search').value.trim().toLowerCase();
+    var status = pressed('status-filter'), minutes = Number(pressed('time-filter')), shown = 0;
+    rows.forEach(function (row) {
+      var match = (status === 'all' || row.dataset.status === status) &&
+        Number(row.dataset.min) <= minutes && row.textContent.toLowerCase().includes(text);
+      row.hidden = !match;
+      if (match) shown++;
+    });
+    $('run-count').textContent = 'Showing ' + shown + ' of ' + rows.length + ' runs';
+    $('runs').parentNode.hidden = shown === 0;
+    $('no-runs').hidden = shown > 0;
+  }
+  $('run-search').addEventListener('input', filter);
+  ['status-filter', 'time-filter'].forEach(function (group) {
+    $(group).addEventListener('click', function (e) {
+      var button = e.target.closest('button');
+      if (button) { press(group, button.dataset.value); filter(); }
+    });
+  });
+  $('clear-filters').addEventListener('click', function () {
+    $('run-search').value = '';
+    press('status-filter', 'all');
+    press('time-filter', '1440');
+    filter();
+    $('run-search').focus();
+  });
+
+  // Review dialog
+  function setReview(open) {
+    $('review').hidden = !open;
+    app.inert = open;
+    if (open) trap = ArtificerFocus.trap($('review'), { onEscape: function () { setReview(false); } });
+    else if (trap) { trap.release(); trap = null; }
+  }
+  $('review-btn').addEventListener('click', function () { $('copy-status').textContent = ''; setReview(true); });
+  $('review-close').addEventListener('click', function () { setReview(false); });
+  $('copy-btn').addEventListener('click', function () {
+    var say = function (text) { $('copy-status').textContent = text; };
+    var failed = function () { say('Copy failed. Select the command and copy it yourself.'); };
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText($('cmd').textContent).then(function () { say('Command copied'); }, failed);
+  });
+  $('approve-btn').addEventListener('click', function () {
+    // Send the approval here; run the rest when the server accepts it.
+    var row = rows.find(function (r) { return r.dataset.status === 'waiting'; });
+    row.dataset.status = 'running';
+    row.cells[1].innerHTML = 'Running';
+    row.cells[2].textContent = 'deploy (5 of 5)';
+    row.cells[3].textContent = 'Runner';
+    ['waiting', 'running'].forEach(function (s) {
+      $('status-filter').querySelector('[data-value="' + s + '"] .chip__count').textContent =
+        rows.filter(function (r) { return r.dataset.status === s; }).length;
+    });
+    filter();
+    setReview(false);
+    $('ask').className = 'banner banner--success';
+    $('ask').querySelector('.anchor').textContent = 'Nothing needs you.';
+    $('ask-text').textContent = 'deploy-1287 is approved and running.';
+    $('ask-actions').hidden = true;
+    $('ask').focus(); // the button that opened the dialog is gone
+  });
+})();
+</script>
+</body>
+</html>

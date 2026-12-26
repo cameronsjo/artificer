@@ -1,7 +1,25 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8"/><title>Artificer · Motion</title>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Motion</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
 <link rel="stylesheet" href="artificer.css"/>
@@ -16,10 +34,9 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main id="main" class="container container--md container--page">
   <p class="crumb"><a href="README.html">Artificer</a> · Foundations · Motion</p>
-  <h1 class="t-headline-lg">motion.</h1>
+  <h1 class="t-display">motion.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:60ch">Three durations, one easing. Motion exists to <b class="anchor">communicate state change</b>, not to delight. Everything collapses to 0ms when <code>prefers-reduced-motion: reduce</code>.</p>
 
   <h2 class="section-title">Tokens</h2>
@@ -37,26 +54,26 @@
 
   <h2 class="section-title">Patterns</h2>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">01 · State change (160ms)</h3>
+  <h3 class="subsection-title">01 · State change (160ms)</h3>
   <p class="meta">Hover, focus, theme toggle. Use the default <code>--dur-fast</code>.</p>
   <div class="figure">
     <button class="btn btn--primary">Hover me</button>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">02 · Continuous translation</h3>
+  <h3 class="subsection-title">02 · Continuous translation</h3>
   <p class="meta">For loading bars, scrubbers. Linear easing OK here; default ease for everything else.</p>
   <div class="figure runner">
     <div class="dot-box run"></div>
     <div class="meta">animation: shift 1.6s var(--ease) infinite alternate</div>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">03 · Attention pulse (urgent only)</h3>
+  <h3 class="subsection-title">03 · Attention pulse (urgent only)</h3>
   <p class="meta">Reserved for blocking errors. Slow (1.6s), low contrast, suppressed under reduced-motion. Apply <code>.pulse</code>.</p>
   <div class="figure">
     <span class="badge badge--urgent pulse"><span class="dot dot--urgent"></span>Build failed</span>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">04 · Skeleton shimmer</h3>
+  <h3 class="subsection-title">04 · Skeleton shimmer</h3>
   <p class="meta">For wait states &gt; 1s. Subtle horizontal sweep at 1.4s. See <a href="states.html">states.html</a>.</p>
   <div class="figure stack stack--sm" style="max-width:320px">
     <div class="skeleton skeleton--title"></div>
@@ -64,7 +81,7 @@
     <div class="skeleton skeleton--text" style="width:80%"></div>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">05 · Modal entry</h3>
+  <h3 class="subsection-title">05 · Modal entry</h3>
   <p class="meta">Slide-up 8px + fade, 160ms. Already wired into <code>.modal</code>; see <a href="overlay.html">overlay.html</a>.</p>
 
   <h2 class="section-title">Rules</h2>
@@ -82,6 +99,10 @@ transition: <span class="tok-fn">background</span> <span class="tok-keyword">var
 <span class="tok-comment">/* Reduced-motion is automatic via the CSS:
    :root { --dur-instant: 0ms; --dur-fast: 0ms; --dur-max: 0ms; }
    …so transition: ... var(--dur-fast) ... becomes 0ms. */</span></pre>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

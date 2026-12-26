@@ -1,7 +1,25 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8"/><title>Artificer · Data display</title>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Data display</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
 <link rel="stylesheet" href="artificer.css"/>
@@ -14,10 +32,9 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main id="main" class="container container--lg container--page">
   <p class="crumb"><a href="README.html">Artificer</a> · Patterns · Data display</p>
-  <h1 class="t-headline-lg">data display.</h1>
+  <h1 class="t-display">data display.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:60ch">Tables for rows, key-value lists for records, stat cards for headlines. <b class="anchor">Always tabular-nums</b> for numbers — alignment is information.</p>
 
   <h2 class="section-title">Table</h2>
@@ -26,15 +43,15 @@
     <table class="table table--responsive">
       <thead><tr><th>Run</th><th>Status</th><th style="text-align:center">Cached</th><th>Duration</th><th class="num" style="text-align:right">Cost</th></tr></thead>
       <tbody>
-        <tr><th scope="row">build-1284</th><td data-label="Status"><span class="badge badge--success"><span class="dot dot--success"></span>passed</span></td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td><td class="num" data-label="Duration">2m 14s</td><td class="num" data-label="Cost" style="text-align:right">$0.42</td></tr>
-        <tr><th scope="row">build-1283</th><td data-label="Status"><span class="badge badge--success"><span class="dot dot--success"></span>passed</span></td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td><td class="num" data-label="Duration">2m 09s</td><td class="num" data-label="Cost" style="text-align:right">$0.41</td></tr>
+        <tr><th scope="row">build-1284</th><td data-label="Status">passed</td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td><td class="num" data-label="Duration">2m 14s</td><td class="num" data-label="Cost" style="text-align:right">$0.42</td></tr>
+        <tr><th scope="row">build-1283</th><td data-label="Status">passed</td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td><td class="num" data-label="Duration">2m 09s</td><td class="num" data-label="Cost" style="text-align:right">$0.41</td></tr>
         <tr><th scope="row">build-1282</th><td data-label="Status"><span class="badge badge--urgent"><span class="dot dot--urgent"></span>failed</span></td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--na" role="img" aria-label="Not applicable">–</span></td><td data-label="Duration">—</td><td class="num" data-label="Cost" style="text-align:right">$0.08</td></tr>
-        <tr><th scope="row">build-1281</th><td data-label="Status"><span class="badge badge--success"><span class="dot dot--success"></span>passed</span></td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td><td class="num" data-label="Duration">2m 21s</td><td class="num" data-label="Cost" style="text-align:right">$0.44</td></tr>
+        <tr><th scope="row">build-1281</th><td data-label="Status">passed</td><td data-label="Cached" style="text-align:center"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td><td class="num" data-label="Duration">2m 21s</td><td class="num" data-label="Cost" style="text-align:right">$0.44</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">Zebra variant</h3>
+  <h3 class="subsection-title">Zebra variant</h3>
   <div class="figure">
     <table class="table table--zebra">
       <thead><tr><th>Pkg</th><th>Version</th><th class="num" style="text-align:right">Size</th></tr></thead>
@@ -79,10 +96,10 @@
 <span class="tok-keyword">&lt;/dl&gt;</span></pre>
 
   <h3 class="subsection-title" id="props">Properties block — .kv--props</h3>
-  <p class="meta">A note or document's metadata: an icon per key, a divider per row, tag values as <code>.badge--steel</code>. It is a <code>.kv</code> modifier, so the markup stays a <code>&lt;dl&gt;</code>.</p>
+  <p class="meta">A note or document's metadata: an icon per key, a divider per row, tags as plain words. It is a <code>.kv</code> modifier, so the markup stays a <code>&lt;dl&gt;</code>.</p>
   <dl class="kv kv--props">
     <dt><i data-icon="clock" aria-hidden="true"></i>Created</dt><dd class="num">2026-09-26</dd>
-    <dt><i data-icon="list" aria-hidden="true"></i>Tags</dt><dd><span class="badge badge--steel">design</span><span class="badge badge--steel">tokens</span></dd>
+    <dt><i data-icon="list" aria-hidden="true"></i>Tags</dt><dd>design, tokens</dd>
     <dt><i data-icon="folder" aria-hidden="true"></i>Path</dt><dd>docs/plans/audit.md</dd>
     <dt><i data-icon="user" aria-hidden="true"></i>Owner</dt><dd>cameron</dd>
   </dl>
@@ -145,6 +162,10 @@
     <li><b class="anchor">Status uses badge + dot</b>, not color alone — color-blind users.</li>
     <li><b class="anchor">Dense grids use cell glyphs</b>, not emoji — <code>.glyph--{success|muted|attention|na}</code> tints ✓✗~– with a theme token. Each is graphical: pair it with <code>aria-label</code>, never the mark alone. Sparse, labeled status stays <code>.badge</code> + <code>.dot</code>.</li>
   </ol>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

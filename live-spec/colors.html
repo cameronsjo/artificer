@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Colors</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -11,7 +28,7 @@
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
 
-  h2 { font-family: var(--font-mono); font-weight: 700; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
+  h2 { font-family: var(--font-body); font-weight: 500; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
   h2 .sec-num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
 
   .grid { display: grid; gap: var(--s-md); }
@@ -36,7 +53,7 @@
 
   .squint-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-md); }
   .squint { padding: var(--s-lg); border-radius: var(--radius-md); min-height: 140px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
-  .squint.active { border-left: 2px solid var(--accent); }
+  .squint.active { border: 1px solid var(--accent); }
   .squint.inactive { opacity: 0.55; background: var(--bg-inactive); filter: saturate(0.6); }
 
   .onbg { padding: 10px 14px; border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
@@ -44,11 +61,10 @@
 </head>
 <body>
 
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Colors</span></nav>
-  <h1 class="t-mono-headline-lg">colors<span class="amp">.</span></h1>
+  <h1 class="t-display">colors<span class="amp">.</span></h1>
   <p class="meta">Ghostty dark grey as the foundation. Jazz-Age-Deco accents on top. <span class="anchor">Color reserved for meaning</span> — if it doesn't signal <em>act here</em>, <em>look here</em>, or <em>this is wrong</em>, it isn't allowed.</p>
 
   <section>
@@ -143,12 +159,12 @@
     <p style="font-family:var(--font-mono);font-size:13px;color:var(--fg-secondary);line-height:1.6;max-width:62ch;margin-bottom:var(--s-md)">Squint at these two panes. The active one must be <span class="anchor">instantly obvious</span> from peripheral vision. If you have to compare to tell, contrast is too low.</p>
     <div class="squint-pair">
       <div class="squint active">
-        <span style="font-family:var(--font-sans);font-size: var(--t-label-xs-size);letter-spacing:0.12em;text-transform:uppercase;color:var(--accent)">Active pane</span>
+        <span style="font-family:var(--font-sans);font-size: var(--t-label-xs-size);color:var(--accent)">Active pane</span>
         <span style="font-family:var(--font-mono);font-weight:700;font-size:16px">agents/writer.md</span>
         <span class="meta" style="font-family:var(--font-mono);font-size:13px">Full brightness · accent border · 100% saturation.</span>
       </div>
       <div class="squint inactive">
-        <span style="font-family:var(--font-sans);font-size: var(--t-label-xs-size);letter-spacing:0.12em;text-transform:uppercase;color:var(--fg-secondary)">Inactive pane</span>
+        <span style="font-family:var(--font-sans);font-size: var(--t-label-xs-size);color:var(--fg-secondary)">Inactive pane</span>
         <span style="font-family:var(--font-mono);font-weight:700;font-size:16px;color:var(--fg-secondary)">agents/editor.md</span>
         <span style="font-family:var(--font-mono);font-size:13px;color:var(--fg-secondary)">55% opacity · desaturated · darker ground.</span>
       </div>
@@ -169,7 +185,11 @@
       </div>
     </div>
   </section>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

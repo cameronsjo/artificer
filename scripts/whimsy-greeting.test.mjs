@@ -124,3 +124,12 @@ test('whimsy schedule helper falls back to setTimeout with window as receiver', 
   assert.equal(called, true, 'callback was invoked');
   assert.equal(receivedThis, fakeWindow, 'setTimeout received the window object as this');
 });
+
+test('greetingFor — opts.counter rides off-season, and June ignores it (#343)', () => {
+  const opts = { counter: '  so is cruelty ' };
+  assert.equal(greetingFor(new Date(2026, 0, 9), opts).counter, 'so is cruelty');
+  assert.equal('counter' in greetingFor(new Date(2026, 5, 15), opts), false);
+  for (const counter of [undefined, null, '', '   ']) {
+    assert.equal('counter' in greetingFor(new Date(2026, 0, 9), { counter }), false);
+  }
+});

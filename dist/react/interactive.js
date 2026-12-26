@@ -8,7 +8,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  */
 import * as React from 'react';
 import { cx } from './primitives.js';
-export function Tabs({ items, selectedId, defaultSelectedId, onSelect, orientation = 'horizontal', label, className = '', }) {
+/** The ref points at the root wrapper `<div>` (tablist + panels). */
+export const Tabs = React.forwardRef(function Tabs({ items, selectedId, defaultSelectedId, onSelect, orientation = 'horizontal', label, className = '', }, ref) {
     const baseId = React.useId();
     const [uncontrolled, setUncontrolled] = React.useState(() => defaultSelectedId ?? items[0]?.id ?? '');
     const activeId = selectedId ?? uncontrolled;
@@ -31,7 +32,7 @@ export function Tabs({ items, selectedId, defaultSelectedId, onSelect, orientati
         e.preventDefault();
         selectIndex(next);
     };
-    return (_jsxs("div", { className: className || undefined, children: [_jsx("div", { className: "tabs", role: "tablist", "aria-label": label, "aria-orientation": orientation, onKeyDown: onKeyDown, children: items.map((item, i) => {
+    return (_jsxs("div", { ref: ref, className: className || undefined, children: [_jsx("div", { className: "tabs", role: "tablist", "aria-label": label, "aria-orientation": orientation, onKeyDown: onKeyDown, children: items.map((item, i) => {
                     const selected = i === activeIndex;
                     const tabId = `${baseId}-tab-${item.id}`;
                     const panelId = `${baseId}-panel-${item.id}`;
@@ -42,7 +43,7 @@ export function Tabs({ items, selectedId, defaultSelectedId, onSelect, orientati
                 const panelId = `${baseId}-panel-${item.id}`;
                 return (_jsx("div", { id: panelId, role: "tabpanel", "aria-labelledby": tabId, hidden: !selected, children: item.content }, item.id));
             })] }));
-}
+});
 function fallbackNextIndex(key, current, count, orientation) {
     if (count <= 0)
         return null;
@@ -58,7 +59,8 @@ function fallbackNextIndex(key, current, count, orientation) {
         return count - 1;
     return null;
 }
-export function Listbox({ items, selectedId, onSelect, variant = 'listbox', label, className = '', }) {
+/** The ref points at the root `role="listbox"` (or `role="menu"`) `<div>`. */
+export const Listbox = React.forwardRef(function Listbox({ items, selectedId, onSelect, variant = 'listbox', label, className = '', }, ref) {
     const isMenu = variant === 'menu';
     const [cursor, setCursor] = React.useState(() => Math.max(0, items.findIndex((it) => it.id === selectedId)));
     const refs = React.useRef([]);
@@ -97,15 +99,16 @@ export function Listbox({ items, selectedId, onSelect, variant = 'listbox', labe
         }
     };
     const optCls = isMenu ? 'menu__option' : 'listbox__option';
-    return (_jsx("div", { role: isMenu ? 'menu' : 'listbox', "aria-label": label, className: cx(isMenu ? 'menu' : 'listbox', className), onKeyDown: onKeyDown, children: items.map((item, i) => (_jsx("button", { ref: (el) => { refs.current[i] = el; }, type: "button", role: isMenu ? 'menuitem' : 'option', "aria-selected": isMenu ? undefined : item.id === selectedId, "aria-disabled": item.disabled || undefined, tabIndex: i === cursor ? 0 : -1, className: cx(optCls, item.danger && isMenu && 'menu__option--danger'), onClick: () => {
+    return (_jsx("div", { ref: ref, role: isMenu ? 'menu' : 'listbox', "aria-label": label, className: cx(isMenu ? 'menu' : 'listbox', className), onKeyDown: onKeyDown, children: items.map((item, i) => (_jsx("button", { ref: (el) => { refs.current[i] = el; }, type: "button", role: isMenu ? 'menuitem' : 'option', "aria-selected": isMenu ? undefined : item.id === selectedId, "aria-disabled": item.disabled || undefined, tabIndex: i === cursor ? 0 : -1, className: cx(optCls, item.danger && isMenu && 'menu__option--danger'), onClick: () => {
                 setCursor(i);
                 if (!item.disabled)
                     onSelect?.(item);
             }, children: item.label }, item.id))) }));
-}
-export function Menu(props) {
-    return _jsx(Listbox, { ...props, variant: "menu" });
-}
+});
+/** The ref points at the root `role="menu"` `<div>`. */
+export const Menu = React.forwardRef(function Menu(props, ref) {
+    return _jsx(Listbox, { ...props, ref: ref, variant: "menu" });
+});
 function fallbackNextOption(key, current, count, wrap) {
     if (count <= 0)
         return null;
@@ -119,7 +122,8 @@ function fallbackNextOption(key, current, count, wrap) {
         return count - 1;
     return null;
 }
-export function Tree({ nodes, selectedId, defaultExpandedIds = [], onSelect, label, className = '', }) {
+/** The ref points at the root `role="tree"` `<ul>`. */
+export const Tree = React.forwardRef(function Tree({ nodes, selectedId, defaultExpandedIds = [], onSelect, label, className = '', }, ref) {
     const [expanded, setExpanded] = React.useState(() => new Set(defaultExpandedIds));
     const [focusedId, setFocusedId] = React.useState(() => selectedId ?? nodes[0]?.id ?? '');
     const refs = React.useRef(new Map());
@@ -197,8 +201,8 @@ export function Tree({ nodes, selectedId, defaultExpandedIds = [], onSelect, lab
                     onSelect?.(node);
             }, children: [_jsxs("span", { className: "tree__row", children: [isParent && _jsx("span", { className: "tree__twisty", "aria-hidden": "true" }), _jsx("span", { children: node.label })] }), isParent && isExpanded && (_jsx("ul", { role: "group", children: renderNodes(node.children) }))] }, node.id));
     });
-    return (_jsx("ul", { role: "tree", "aria-label": label, className: cx('tree', className), onKeyDown: onKeyDown, children: renderNodes(nodes) }));
-}
+    return (_jsx("ul", { ref: ref, role: "tree", "aria-label": label, className: cx('tree', className), onKeyDown: onKeyDown, children: renderNodes(nodes) }));
+});
 function fallbackTreeAction(key, expanded, isParent) {
     if (key === 'ArrowRight')
         return isParent ? (expanded ? 'first-child' : 'expand') : null;

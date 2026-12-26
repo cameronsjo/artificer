@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Typography</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -10,7 +27,7 @@
   .page { max-width: 960px; margin: 0 auto; padding: var(--s-2xl) var(--s-lg) var(--s-3xl); }
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
-  h2 { font-family: var(--font-mono); font-weight: 700; font-size: 22px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
+  h2 { font-family: var(--font-body); font-weight: 500; font-size: 22px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
   h2 .num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
   h2 .sub { font-family: var(--font-sans); font-size: 12px; font-weight: 400; color: var(--fg-secondary); letter-spacing: 0; text-transform: none; }
   .section-intro { font-family: var(--font-sans); font-size: 14px; color: var(--fg-secondary); line-height: 1.6; max-width: 62ch; margin: 0 0 var(--s-md); }
@@ -18,13 +35,13 @@
   /* ── Typeface cards ── */
   .face { padding: var(--s-lg) var(--s-xl); margin-bottom: var(--s-md); }
   .face__header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s-sm); margin-bottom: var(--s-md); }
-  .face__name { font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase; }
+  .face__name { font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--accent); }
   .face__role { font-family: var(--font-sans); font-size: 12px; color: var(--fg-secondary); }
   .face__sample { font-size: 44px; line-height: 1.1; letter-spacing: -0.01em; margin-bottom: var(--s-md); color: var(--fg); }
   .face__pangram { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; color: var(--fg-secondary); max-width: 60ch; margin: 0 0 var(--s-md); }
   .face__weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-md); }
   .face__weight { display: flex; flex-direction: column; gap: 4px; }
-  .face__weight .label { font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-disabled); }
+  .face__weight .label { font-family: var(--font-sans); font-size: 10px; color: var(--fg-disabled); }
   .face__weight .specimen { font-size: 20px; line-height: 1.25; color: var(--fg); }
   .face__numerals { font-size: 22px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--accent); }
   .face__numerals.prop { font-variant-numeric: normal; }
@@ -99,11 +116,10 @@
 </head>
 <body>
 
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Typography</span></nav>
-  <h1 class="t-mono-headline-lg">typography<span class="amp">.</span></h1>
+  <h1 class="t-display">typography<span class="amp">.</span></h1>
   <p class="meta">Three families, two surfaces. <span class="anchor" style="font-family:var(--font-mono)">JetBrains Mono</span> for tools — terminals, dashboards, configuration. <span class="anchor">Bricolage Grotesque</span> for document prose, <span class="anchor">Recursive</span> for interface chrome. Pick by <span class="anchor">surface kind</span> before you pick by element.</p>
 
   <section>
@@ -384,6 +400,14 @@
     <p class="eyebrow">Eyebrow · default</p>
     <p class="eyebrow eyebrow--accent">Eyebrow · accent</p>
     <h3 class="subsection-title">Subsection title</h3>
+    <p class="meta"><code>.index-label</code> numbers a section head. The class draws the slash and the gold stop.
+      Section heads only.</p>
+    <h3 class="index-label"><span class="index-label__n">03</span> queue</h3>
+    <p class="meta">Three rules, one per kind of break: a plain <code>&lt;hr&gt;</code> between sections,
+      <code>.divider--aside</code> before an aside, <code>.divider--end</code> at the end of a sheet.</p>
+    <hr>
+    <hr class="divider--aside">
+    <hr class="divider--end">
     <div class="stack">
       <div class="callout">
         <p class="callout__title eyebrow eyebrow--accent">Note</p>
@@ -407,7 +431,11 @@
   &lt;p&gt;…&lt;/p&gt;
 &lt;/div&gt;</pre>
   </section>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

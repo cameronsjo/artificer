@@ -21,11 +21,28 @@ export interface SplootOptions {
   className?: string;
 }
 
+/** Tone letters of the illustration cut: body, saddle, shade, cream, inner ear, eye, nose. */
+export type SplootTone = 'b' | 's' | 'd' | 'c' | 'p' | 'e' | 'n';
+
 export interface ArtificerSplootApi {
   /** Pixel grids per pose — `#` is a pixel. The one source for every rendering. */
   readonly POSES: Readonly<Record<SplootPose, readonly string[]>>;
   /** Winter scarf overlay grid for `stand`. */
   readonly SCARF: readonly string[];
+  /**
+   * Tone maps for static brand art only — never a live surface, which stays
+   * single-tone. Two rows per grid row; `.` is empty, letters are `SplootTone`.
+   */
+  readonly TONES: Readonly<Partial<Record<SplootPose, readonly string[]>>>;
+  /**
+   * A tone map as SVG `<rect>` markup, one per run of a tone. No DOM needed.
+   * Throws when the map uses a letter `coat` does not define.
+   */
+  rects(
+    tones: readonly string[],
+    coat: Readonly<Partial<Record<SplootTone, string>>>,
+    opts?: { x?: number; y?: number; px?: number },
+  ): string;
   /** Pixel grid → rows of quadrant block glyphs (2×2 px per character). */
   toGlyphs(grid: readonly string[]): string[];
   /** HTML string for server-side/build-time rendering; no DOM needed. */

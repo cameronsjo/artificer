@@ -11,7 +11,7 @@ A complete reference for the `~/.claude/themes/*.json` schema, including all 72 
 ```jsonc
 // ~/.claude/themes/my-theme.json
 {
-  "$schema": "./theme.schema.json",
+  "$schema": "./reference/theme.schema.json",
   "name": "My Theme",
   "base": "dark",
   "overrides": {
@@ -108,7 +108,7 @@ Badges:
 | :--- | :--- | :--- |
 | `promptBorder` | Documented | Input box border (default mode) |
 | `promptBorderShimmer` | Documented | Shimmer paired with `promptBorder` |
-| `permission` | Documented | Dialog borders, including permission prompts and pickers. Also colors inline code (codespan markdown — see [Methodology](#methodology)) |
+| `permission` | Documented | Dialog borders, including permission prompts and pickers. Also colors inline code (codespan markdown — see [Methodology](#methodology)). Before Claude Code 2.1.353, inline code in replies ignored this override and, under a `dark-ansi` base, drew from terminal palette slot 12, so give this token that slot's color |
 | `permissionShimmer` | Documented | Shimmer paired with `permission` |
 | `planMode` | Documented | Plan mode accent — official docs describe it as an accent/border color; we observe it used in spinner/status line context, not input border |
 | `autoAccept` | Documented | Accept-edits mode accent — official docs describe it as an accent/border color; we observe it used in spinner/status line context, not input border |
@@ -214,7 +214,7 @@ grep -oE '\{[^{}]*claudeShimmer:"[^"]+",[^{}]*\}' /tmp/cc-strings.txt \
 
 # Diff against the schema for new/removed tokens
 jq -r '.properties.overrides.properties | keys[]' \
-  themes/claude-code/theme.schema.json | sort -u > /tmp/schema-tokens.txt
+  themes/claude-code/reference/theme.schema.json | sort -u > /tmp/schema-tokens.txt
 
 comm -23 /tmp/preset-tokens.txt /tmp/schema-tokens.txt  # new in binary
 comm -13 /tmp/preset-tokens.txt /tmp/schema-tokens.txt  # gone from binary
@@ -308,6 +308,6 @@ Reversing this order triggers the lavender state with no in-app recovery path.
 ## See also
 
 - [`theme.schema.json`](./theme.schema.json) — JSON Schema for editor validation
-- [`artificer-dark.json`](./artificer-dark.json) / [`artificer-light.json`](./artificer-light.json) — example custom themes
+- [`artificer-dark.json`](../artificer-dark.json) / [`artificer-light.json`](../artificer-light.json) — example custom themes
 - [Official theme docs](https://code.claude.com/docs/en/terminal-config#color-token-reference)
 - [Plugins reference: themes](https://code.claude.com/docs/en/plugins-reference#themes) — for shipping themes via plugins

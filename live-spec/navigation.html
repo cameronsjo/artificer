@@ -1,7 +1,25 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8"/><title>Artificer · Navigation</title>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Navigation</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
 <link rel="stylesheet" href="artificer.css"/>
@@ -20,15 +38,15 @@
   .figure--drawer .nav-scrim  { position: absolute; }
   .figure--drawer .nav-drawer { position: absolute; }
   .demo-detail { padding: var(--s-lg); }
-  .demo-detail h4 { font-family: var(--font-mono); font-size: 14px; margin: 0 0 var(--s-xs); color: var(--fg); }
+  .demo-detail h4 { font-family: var(--font-body); font-weight: 600; font-size: 16px; margin: 0 0 var(--s-xs); color: var(--fg); }
 </style>
 </head>
 <body>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main id="main" class="container container--lg container--page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span>Patterns<span class="crumb__sep">·</span><span aria-current="page">Navigation</span></nav>
-  <h1 class="t-headline-lg">navigation.</h1>
+  <h1 class="t-display">navigation.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:64ch">The spine. Four surfaces, four jobs — <b class="anchor">breadcrumb</b> for location, <b class="anchor">sidebar</b> for the between-section spine, <b class="anchor">app bar</b> for global chrome, <b class="anchor">tabs</b> for switching the view inside one surface. One spine per page: a sidebar <em>or</em> a top nav, never both.</p>
 
   <!-- ── Breadcrumb ─────────────────────────────────────────────── -->
@@ -81,7 +99,7 @@
 
   <!-- ── Masthead ────────────────────────────────────────────────── -->
   <h2 class="section-title">Masthead · <span style="color:var(--fg-disabled);font-weight:400">document-surface top nav</span></h2>
-  <p class="meta">The document-surface counterpart to <code>.appbar</code> — non-sticky, no border, no chrome. A quiet single-row header for reading surfaces (blog, essays, release notes): brand, a few links, optional meta. It scrolls with the page rather than pinning, and carries no background or border of its own — it belongs to <code>artificer-editorial.css</code>, not the core tool-chrome file. Compose the brand with <code>.wordmark--stop-none</code> for a period-bearing mark, and a theme toggle with <code>.theme-toggle--inline</code> to opt it out of the fixed corner slot. On narrow viewports the brand holds row one; nav and meta wrap below it — no hamburger, that's <code>.appbar</code>'s tool territory.</p>
+  <p class="meta">The document-surface counterpart to <code>.appbar</code> — non-sticky, no border, no chrome. A quiet single-row header for reading surfaces (blog, essays, release notes): brand, a few links, optional meta. It scrolls with the page rather than pinning, and carries no background or border of its own — it belongs to <code>artificer-editorial.css</code>, not the core tool-chrome file. Compose the brand with <code>.wordmark--stop-none</code> for a period-bearing mark. The theme switch goes at the foot of the page, not here. On narrow viewports the brand holds row one; nav and meta wrap below it — no hamburger, that's <code>.appbar</code>'s tool territory.</p>
   <div class="figure">
     <header class="masthead surface-editorial">
       <a class="masthead__brand wordmark wordmark--stop-none" href="#">blog.</a>
@@ -90,13 +108,6 @@
         <a href="#">Archive</a>
         <a href="#">About</a>
       </nav>
-      <div class="masthead__meta">
-        <button
-          class="theme-toggle theme-toggle--inline"
-          data-theme-toggle
-          aria-label="Toggle theme"
-        ></button>
-      </div>
     </header>
   </div>
   <pre class="code-block">&lt;header class="masthead surface-editorial"&gt;
@@ -106,18 +117,22 @@
     &lt;a href="/archive/"&gt;Archive&lt;/a&gt;
     &lt;a href="/about/"&gt;About&lt;/a&gt;
   &lt;/nav&gt;
-  &lt;div class="masthead__meta"&gt;
-    &lt;button
-      class="theme-toggle theme-toggle--inline"
-      data-theme-toggle
-      aria-label="Toggle theme"
-    &gt;&lt;/button&gt;
-  &lt;/div&gt;
 &lt;/header&gt;</pre>
+
+  <h3 class="subsection-title" id="reading-progress">Reading progress</h3>
+  <p class="meta">A <b class="anchor">3px accent bar</b> on the top edge that fills as you read. It is live on this page, so scroll and look up. Use it on a <b class="anchor">long article</b>, one per page, never on a tool surface. It is separate from the masthead, which still scrolls away. <code>artificer-reading.js</code> does the tracking once you call <code>ArtificerReading.observe()</code>; until then nothing shows. Name the article's <code>id</code> in the attribute, or leave it empty to track the <b class="anchor">whole page</b>.</p>
+  <pre class="code-block">&lt;div class="reading-progress" data-reading-progress="post"
+     aria-hidden="true"&gt;&lt;/div&gt;
+&lt;article id="post" class="prose"&gt;…&lt;/article&gt;
+
+&lt;script src="artificer-reading.js" defer&gt;&lt;/script&gt;
+&lt;script type="module"&gt;
+  ArtificerReading.observe(document);
+&lt;/script&gt;</pre>
 
   <!-- ── Sidebar nav ─────────────────────────────────────────────── -->
   <h2 class="section-title">Sidebar nav · <span style="color:var(--fg-disabled);font-weight:400">the spine</span></h2>
-  <p class="meta">Sections of one product. Grouped with <code>.sidenav__group</code>; the active item carries <code>aria-current="page"</code> and an accent rail (inset shadow — no layout shift). Optional leading icon and trailing <code>.count</code>. Links are 44px tall (nav touch-target floor).</p>
+  <p class="meta">Sections of one product. Grouped with <code>.sidenav__group</code>; the active item carries <code>aria-current="page"</code> and a gold line under the label. Optional leading icon and trailing <code>.count</code>. Links are 44px tall (nav touch-target floor).</p>
   <div class="figure figure--frame">
     <div class="split-pane" style="gap:0;min-height:360px">
       <nav class="sidenav" aria-label="Console sections" style="border-radius:0;border-top:0;border-bottom:0;border-left:0">
@@ -232,13 +247,12 @@
           <a href="#"><i data-icon="settings"></i><span class="label">Settings</span></a>
         </details>
         <div class="sidenav__footer">
-          <span>Theme</span>
-          <button class="theme-toggle theme-toggle--inline" data-theme-toggle aria-label="Toggle theme"></button>
+          <div class="theme-switch" data-theme-switch></div>
         </div>
       </nav>
     </aside>
   </div>
-  <p class="meta"><b class="anchor">Collapsible groups</b> — past ~15 rows a flat drawer reads as a wall. Wrap each group in <code>&lt;details class="sidenav__section"&gt;</code>; the <code>&lt;summary&gt;</code> takes the group-label treatment plus a twisty, and the rows inside keep the full sidenav styling. <b class="anchor">The active section must be open</b>: <code>open</code> is an HTML attribute, so the consumer's router sets it on the section holding <code>aria-current="page"</code> — a deep link must never land on a hidden active row. <b class="anchor">The footer row</b> (<code>.sidenav__footer</code>) is the bottom-anchored settings seat — the theme toggle's drawer home. A fixed <code>.theme-toggle</code> sits below the drawer's z-index, so on mobile the toggle moves <em>into</em> the drawer.</p>
+  <p class="meta"><b class="anchor">Collapsible groups</b> — past ~15 rows a flat drawer reads as a wall. Wrap each group in <code>&lt;details class="sidenav__section"&gt;</code>; the <code>&lt;summary&gt;</code> takes the group-label treatment plus a twisty, and the rows inside keep the full sidenav styling. <b class="anchor">The active section must be open</b>: <code>open</code> is an HTML attribute, so the consumer's router sets it on the section holding <code>aria-current="page"</code> — a deep link must never land on a hidden active row. <b class="anchor">The footer row</b> (<code>.sidenav__footer</code>) is the last row of the menu and holds the theme switch: <code>&lt;div class="theme-switch" data-theme-switch&gt;&lt;/div&gt;</code>. The switch always goes last, here or at the foot of the page. It never goes in a header.</p>
 
   <!-- ── Tabs ────────────────────────────────────────────────────── -->
   <h2 class="section-title">Tabs · <span style="color:var(--fg-disabled);font-weight:400">switch the view</span></h2>
@@ -292,6 +306,8 @@
     <li><b class="anchor">Collapse to a rail, not to nothing.</b> When space is tight, <code>.sidenav--rail</code> keeps icons (and accessible names); the drawer is for genuinely small screens.</li>
     <li><b class="anchor">Document surfaces use <code>.masthead</code>, not <code>.appbar</code></b> — no sticky, no border.</li>
   </ol>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
 <script>
@@ -320,9 +336,13 @@
   // deferred module has executed, so ArtificerTabs is defined.
   document.addEventListener('DOMContentLoaded', function () {
     if (window.ArtificerTabs) ArtificerTabs.observe(document);
+    if (window.ArtificerReading) ArtificerReading.observe(document);
   });
 </script>
 <script src="artificer-focus.js" defer></script>
 <script src="artificer-tabs.js" defer></script>
+<script src="artificer-reading.js" defer></script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

@@ -26,9 +26,14 @@ permissions:
   contents: write   # gh release create
   id-token: write   # OIDC trusted publishing
 
+concurrency:
+  group: release-npm-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 

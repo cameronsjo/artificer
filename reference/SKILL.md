@@ -3,7 +3,7 @@ name: Artificer
 description: Cameron's personal design system. AuDHD-optimized, Ghostty-rooted, dark-first with a paper-stock light mode and a Jazz Age Deco palette (burnished gold + royal purple). Use for tools, dashboards, agent UIs, terminals, settings panels — anything that must stay calm until something demands action. Do NOT use for marketing sites, kid-facing UI, or anywhere the goal is delight-via-stimulation.
 ---
 
-# Artificer · v0.29.1
+# Artificer · v2.0.0
 
 A neurodivergent-first design system for Cameron. Every token and rule here exists to reduce cognitive load for an AuDHD brain that **scans instead of reads** and holds **3–4 items** in working memory.
 
@@ -30,7 +30,7 @@ Don't use Artificer for:
 | File | Purpose |
 |---|---|
 | `artificer.css` | All tokens + utility classes. The only stylesheet you need. |
-| `artificer-theme.js` | Persistent theme control — dark / light / auto (auto follows the OS live); hydrates the empty canonical `.theme-toggle` button. |
+| `artificer-theme.js` | Persistent theme control — dark / light / auto (auto follows the OS live); fills an empty `[data-theme-switch]` with Dark, Light and Auto. |
 | `README.html` | System overview, principles, do/don't. |
 | `colors.html` · `typography.html` · `spacing.html` | Foundations specs. |
 | `components.html` · `patterns.html` · `notifications.html` | Live component specs. |
@@ -39,6 +39,7 @@ Don't use Artificer for:
 | `overlay.html` | Modal, popover, tooltip, scrim. Six-rung z-index scale. Pairs with `artificer-focus.js`. |
 | `forms-extended.html` | Field anatomy, validation, fieldsets, helper/error text. The twelve non-negotiable rules. |
 | `data-display.html` | Tables, key-value lists, stat cards, progress. Tabular-nums everywhere. |
+| `status.html` | Stage board, lifecycle track and pips, command row, log tail, slide-over inspector. |
 | `states.html` | Empty, loading, error — by duration. Skeleton sizing rules. |
 | `a11y.html` | WCAG 2.2 audit, contrast ratios, focus rings, the a11y shipping checklist. |
 | `artificer-icons.js` | Lucide-rooted icon set, Lucide-canonical names (legacy names alias; unknown names render a dashed placeholder). Auto-hydrates `<i data-icon="…">` placeholders. |
@@ -71,9 +72,9 @@ Don't use Artificer for:
   <script src="artificer-icons.js" defer></script>
 </head>
 <body>
-  <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
   <main class="container container--md container--page">
     <!-- your content -->
+    <div class="theme-switch" data-theme-switch></div>
   </main>
 </body>
 </html>
@@ -87,12 +88,13 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 
 | User asks for… | Reach for… |
 |---|---|
+| A whole screen to start from | Copy a room: `room-console.html` (tool console), `room-workbench.html` (list and editor), `room-comparison.html` (matrix), `room-settings.html` (form), `room-reader.html` (article); shipped primitives only, so keep the classes and swap the data |
 | App shell / full-viewport layout | `app-shell.html` — `.app-shell` + `.app-shell__content`; appbar + sidenav + content skeleton for tool surfaces, collapses to the drawer under `--bp-tablet` |
 | Top app bar | `app-shell.html` — `.appbar` + `__brand`/`__search`/`__actions`/`__menu-btn`/`__spacer`; sticky tool chrome, clears the notch via `safe-area-inset` |
 | Side navigation | `app-shell.html` — `.sidenav` + `.sidenav__group` (+ `.label`/`.count` slots); the section spine, one level deep, `.tree` for deeper |
 | Mobile nav drawer | `app-shell.html` — `.nav-drawer` + `.nav-scrim`; takes over below `--bp-tablet` |
 | Collapsible drawer groups | `navigation.html` — `<details class="sidenav__section">` per group; `<summary>` = group label + twisty, rows keep sidenav styling; the section holding `[aria-current="page"]` must be rendered `open` (consumer JS) |
-| Theme toggle in the drawer | `navigation.html` — `.sidenav__footer` bottom-anchored row: label + canonical `.theme-toggle--inline` `[data-theme-toggle]` button |
+| Theme switch in the drawer | `navigation.html` — `.sidenav__footer` holding `<div class="theme-switch" data-theme-switch></div>`, the last row of the menu |
 | Breadcrumb | `navigation.html` — `.crumb` + `.crumb__sep`; where-am-I, nav's first rung |
 | Button | `.btn` + `--primary`/`--secondary`/`--ghost`/`--icon` — one primary per view — `components.html` |
 | Dashboard with file/agent list | `patterns.html` sidebar + tabs + content pane |
@@ -101,8 +103,10 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | Confirmation dialog / modal | `overlay.html` — `.scrim` + `.modal`, wire `ArtificerFocus.trap()` for focus-trap |
 | Tooltip / popover | `overlay.html` — `.tooltip` (label) or `.popover` (body content). Reveal on hover + keyboard focus: wrap trigger + `.tooltip` in `.has-tooltip`; place/arrow via `.tooltip--top/bottom/left/right`. Bare `.tooltip` stays a static box |
 | Horizontal bar / meter / usage bar | `charts.html` — `.bar` + `.bar__track` + `.bar__fill` (width inline; fill bg any semantic token; fill bakes `display:block;height:100%` so it never collapses). Determinate % → `.progress` |
+| Scale under a quota bar / tick gauge | `.tick-scale` under a `.progress` (+ `.tick-scale--threshold` with `style="--tick-at: 80%"`, + `.tick-scale__labels`) — `aria-hidden`; name the limit in the bar's text. Tick spacing on `--tick-step` (5%). — `states.html#tick-scale` |
 | Page layout (sidebar/main) | `layout.html` — `.page-shell`, `.container` + `.container--{sm\|md\|lg}` (the base class is required — it carries width, centering, and inline padding; the size modifier only sets max-width; add `.container--page` on a top-level `<main>` for page block padding) |
-| Blog / editorial / document top nav / masthead | `.masthead` (`artificer-editorial.css`) — non-sticky, no border; document counterpart to `.appbar`. Brand via `.wordmark`, toggle via `.theme-toggle--inline` — `navigation.html` |
+| Blog / editorial / document top nav / masthead | `.masthead` (`artificer-editorial.css`) — non-sticky, no border; document counterpart to `.appbar`. Brand via `.wordmark`, theme switch at the foot of the page, not here — `navigation.html` |
+| Reading progress bar on an article | `.reading-progress` (`artificer-editorial.css`) + `data-reading-progress="<article id>"` + `aria-hidden="true"` with `artificer-reading.js`, then call `ArtificerReading.observe(document)`; a fixed 3px `--accent` bar, separate from the masthead. Opt-in, long articles only, one per page, never on a tool surface — `navigation.html#reading-progress` |
 | Stacking children | `layout.html` — `.stack` (vertical), `.cluster` (horizontal wrap) |
 | Card grid | `layout.html` — `.grid-auto` with `--min: 240px`, never hand-rolled flexbox |
 | Command palette / ⌘K / "search anything" | `.palette` (= `.palette__search` combobox input + `.listbox` body) on a `.scrim` — `ArtificerOptions.combobox(input, list)` + `ArtificerFocus.trap()`, Esc closes; 5–7 results visible — `components-extended.html` |
@@ -119,10 +123,12 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | HTML diagram node / flow / pipeline | `.dia-box` (HTML twin of `.dia-node`; `--accent`/`--ghost`/`--tab`) + `.flow`/`.flow__step`/`.flow__link`/`.flow-frame` for horizontal step-chains — `diagrams.html` |
 | Phased timeline / numbered grouped stages | `.spine` + `.phase` (`.phase__marker` + `.phase__body` `.stack` of `.dia-box`) + `.phase--accent` — vertical numbered timeline where each step is a set — `diagrams.html` |
 | Static / no-JS tree (SSR, docs) | `.tree--static` — nested `<details><summary class="tree__row">`; disclosure semantics, no JS — `components-extended.html` |
+| Dense file tree / long docs tree | `.tree--dense` on any `.tree` — 24px rows for a mouse, touch unchanged; optional trailing `.count` — `components-extended.html` |
 | Pagination | `.pagination` + `.pagination__gap`; `[aria-current=page]` marks the page; prev/next disable at ends; counted ranges only — `components-extended.html` |
 | Persistent page banner | `.banner` + `--info/attention/urgent/success` + `.banner__body`/`.banner__actions` — a standing layout band, NOT the transient `.notif` — `components-extended.html` |
 | Footer / colophon / fine print / attribution | **Three zones, in order — 1 and 3 optional, the spine always present.** (1) a `.grid-auto` of `.colophon__label` sections; (2) `.colophon__spine` — three POSITIONAL slots: **identity · sign-off · links**, first child starts, last ends, middle centres on the page; (3) `.colophon__fine` for the legal tier. A site with only a sign-off and a site with a full disclosure grid use the same primitive and differ only in which zones they fill. Any slot may be empty — keep the element to hold its column. Links slot: `<a>` for navigation, `<button class="btn btn--link">` for a control that ACTS (an SPA switching views) — never an `<a>` with a click handler. Prose auto-sans even inside `.surface-tool`; `.surface-document` flips any other prose island back — `layout.html` |
 | Selected card / selected row / active choice | `.card--active` (`background: var(--bg)` + a full 1px accent ring) for a card, `.is-active` (`background: var(--bg-raised)`) for a list row — never `--accent-fill` as a large surface bg, its only rated text color is `--on-accent` — `components.html` |
+| Bracket corners on the selection | `.brackets` beside `.card--active`, or on the selected `<tr>` of a `.table` — opt-in, one selection per group; still say it in markup (`aria-selected`, `aria-current` or `.sr-only`). — `components.html#brackets` |
 | Split pane / master-detail | `.split-pane` + `.pane--active`/`.pane--inactive`; recession marks the unfocused pane — `composition.html` |
 | Text workbench / editor panes / paste target | `.workbench` + `.workbench__pane` (`.workbench__header` + `.workbench__editor`); label lives in `.workbench__header` as a real `<label for>`, not a placeholder — a `.dash` BODY, not a sixth dash recipe — `composition.html` |
 | Status pill | `.badge--{tier}` with a `.dot--{tier}` inside — dot AND text, never color alone |
@@ -139,27 +145,42 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | Properties / metadata block | `.kv.kv--props`; icon per key, divider per row, `.badge--steel` tags — `data-display.html#props` |
 | Embedded diagram / media card | `.figure.figure--frame` + `.figure__bar` (`.eyebrow` + reset) + `.figure__body` — `diagrams.html#embed` |
 | Live data indicator | `.live-tick` (pulsing dot) + `.last-updated` (timestamp); auto-updating regions still need an in-UI pause — `composition.html` |
-| Stat card / KPI strip / headline numbers (KPIs) | `.stat` — `.stat__label` + `.stat__value` (mono, tabular) + `.stat__row` + `.stat__delta`(`.down`); the cell of a `.kpi-strip`, max 4 per row — `data-display.html` |
+| Stage board / kanban | `.board` > `.board__col` (`.board__head` + `.board__count`, `.board__list` of `.board__item`, `.board__empty`); stacks below 800px, many stages go in a `.scroll-x` — `status.html#board` |
+| Lifecycle / where in the process is it | `.pips` (one line) or `.lifecycle` on inline SVG (names, side loop, off-ramp); `.is-done` is filled, `.is-current` is a ring, the rest are hollow, so it reads without color. `role="img"` + a label naming the stage — `status.html#lifecycle` |
+| Command to copy | `.cmd-row` + `.cmd-row__text`/`.cmd-row__status` with `data-copy-row` + `artificer-copy.js`; the status names what was copied — `status.html#command` |
+| Log tail / live output | `.log` + `.log__body`/`.log__line`/`.log__time`/`.log__new` with `data-log` + `artificer-log.js`; follows the end until the reader scrolls up, then counts new lines — `status.html#log` |
+| Slide-over inspector / detail drawer | `.modal.modal--side` in a `.scrim.scrim--flush`, `ArtificerFocus.trap()`, and `inert` on the page behind; a pane that stays beside the list is `.split-pane--inspector` — `status.html#inspector` |
+| Age / time in stage | `.badge--ghost` on time; `.badge--attention` + `.dot` + the word "slow" past the threshold — `status.html#board` |
+| Stat card / KPI strip / headline numbers (KPIs) | `.stat` — `.stat__label` + `.stat__value` (large, light, tabular) + `.stat__row` + `.stat__delta`(`.down`); the cell of a `.kpi-strip`, max 4 per row — `data-display.html` |
 | Dashboard shell | `.dash` + `.dash__topbar` (`.dash__title` + `.dash__actions`) — one frame, five recipes — `composition.html` |
 | Chart / sparkline / gauge | `.sparkline`/`.sparkbars` (in tables, no axes), `.gauge`; series via `--series-1..5` — `charts.html` |
+| Glyph sparkline / segmented progress (copies as text) | `.glyph-spark` (`role="img"` + `aria-label`, block eighths `▁` to `█`) in a table cell; `.glyph-meter` (`role="progressbar"`, `██ ██ ` then `░░` in `.glyph-meter__rest`) for a few countable steps. Block glyphs only. For a smooth percentage keep `.progress`. — `charts.html#glyph-marks` |
+| Stats card / chart / badge as a static SVG (README image) | No script or outside file loads inside `<img>`. Paste `artificer inline` into the SVG's own `<style>`; template, bar scale, and rules in `docs/recipes/static-svg.md` |
+| Text art / block glyphs / box drawing | Real text in JetBrains Mono at a whole-pixel size (20px on a 26px line), spacing reset, a thin stroke to close seams, `role="img"` + `aria-label`. Faint decoration goes in `content: attr(data-art)` — `docs/recipes/block-glyph-art.md` |
 | Architecture / flow diagram | `.dia-node`/`.dia-edge` on inline SVG — `diagrams.html` |
 | Syntax-highlighted code block | `.code-block` + the `.tok-*` roles — `components-extended.html` |
 | Brand wordmark | `.wordmark` (renders `artificer.`) — `README.html` |
 | Brand critter / mascot / Sploot | `<span data-sploot="pose">` + `artificer-sploot.js` — the corgi in block glyphs; stand/droopy/sleep/sniff/mini, `.sploot--sm`/`--lg`, `data-sploot-helmet`; one per view — `sploot.html` |
-| Theme toggle | empty `<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">` — the module injects the glyph |
+| Theme switch | `<div class="theme-switch" data-theme-switch></div>` — the module fills it with Dark, Light and Auto. Always last: the foot of the side menu or of the page. Never in a header, never floating |
 | Tabular number | `.num` utility — sets `font-variant-numeric: tabular-nums`; drop on the cell, or the parent for a whole table — `data-display.html` |
-| Short hint paragraph under a figure or field | `.note` — sister of `.meta`, smaller (label-sm); inherits the body face, mono on tool surfaces / sans on document surfaces |
-| Eyebrow / overline label | `.eyebrow` (+ `.eyebrow--accent`) — uppercase label over a heading, block, or demo — `typography.html#doc-chrome` |
+| Short hint paragraph under a figure or field | `.note` — sister of `.meta`, smaller (label-sm); interface face on tool surfaces, body face on documents |
+| Eyebrow / overline label | `.eyebrow` (+ `.eyebrow--accent`) — small label over a heading, block, or demo — `typography.html#doc-chrome` |
+| Numbered section head / index label | `<h2 class="index-label"><span class="index-label__n">03</span> queue</h2>` renders `03 / queue.` — section heads only; the class draws the slash and the gold stop. — `typography.html#doc-chrome` |
 | Doc-page subsection header | `<h3 class="subsection-title">` — mono 700 body-md; sibling under `.section-title` — `typography.html#doc-chrome` |
 | Callout / standing note | `.callout` + `.callout__title` (+ `--steel`/`--attention`/`--urgent`) — an inset tier rule inside a bordered raised box (never a `border-left` on a rounded box); the title names the tier in text — `typography.html#doc-chrome` |
 | Inline static alert inside a card or form | `.alert` + `.alert__body`/`.alert__title`/`.alert__msg` (+ `--urgent`/`--attention`/`--info`/`--success`); React: `Alert` |
 | Joined/segmented button row | `.btn-group` wrapping `.btn` siblings; React: `ButtonGroup` |
 | Bordered vertical stack of rows | `.list-group` + `.list-group__item` (+ `--active`); React: `ListGroup`/`ListGroupItem` |
-| Doc-page section header | `<h2 class="section-title">` — mono 500, mixed case, `--fg`, border-bottom rule; doc/spec chrome (uppercase tracking is for small labels only) — `data-display.html` |
+| Doc-page section header | `<h2 class="section-title">` — body face 500, mixed case, `--fg`, border-bottom rule; doc/spec chrome — `data-display.html` |
+| Divider / horizontal rule | `<hr>` between sections, `<hr class="divider--end">` (double) at the end of a sheet, `<hr class="divider--aside">` (dotted) before an aside. Three styles, no more. — `typography.html#doc-chrome` |
 | Live-spec / doc-page example container | `<figure class="figure">` + `<figcaption class="meta">…</figcaption>` — `.figure--frame`/`--flush` modifiers — `data-display.html` |
 | Make it fun / playful / celebratory / rainbow | The sanctioned `.whimsy` layer, opt-in, one per view; never on chrome/status/data/errors. Palettes: spectrum (default), `.whimsy--brand`, `.whimsy--signature` (gold + purple), `.whimsy--silver`, `.whimsy--gold`. Pick by the "Which one?" table — `whimsy.html` |
 | Night sky behind a hero or header band | `data-whimsy="sky"` / `.whimsy-sky` + `Whimsy.starfield()` — flowing brand field + seeded stars, dark only, rests with its wordmark on one timer; never behind data/status/errors/body copy — `whimsy.html` pattern 10 |
-| Make it feel like paper / give it grain / material / texture / depth | `.tex-grain` / `.tex-dots` / `.tex-line` (`--hatch`/`--cross`/`--flute`/`--pinstripe`/`--arc`/`--ray`) / `.tex-paper` / `.tex-raised`, plus the drafting set `.tex-grid` (tool canvas), `.tex-ruled` (notes), `.tex-perf` (receipt card), `.tex-deboss` (decorative only); hueless + motionless, never on data/status/errors — `texture.html` |
+| Sunrise on that sky's horizon | `.whimsy-sky--dawn` beside `data-whimsy="sky"` — a still sunburst in `--accent` on the band's bottom edge; `--whimsy-dawn-r` / `--whimsy-dawn-x`; **dark only**, needs the starfield (`live-spec/whimsy.html` pattern 10) |
+| Aurora in that sky | `.whimsy-sky--aurora` beside `data-whimsy="sky"` — the field drifts `--success` → `--steel` → `--brand-purple` instead of the brand cycle; same rules and same one moment — `whimsy.html` pattern 10 |
+| A footer greeting the reader can finish | `data-whimsy-greeting-counter="…"` beside `data-whimsy-greeting` — the greeting becomes a button (one tab stop) and a press or a mouse shows the second line once, for good; opt-in per page, ignored in June — `whimsy.html` pattern 09 |
+| Make it feel like paper / give it grain / material / texture / depth | `.tex-grain` / `.tex-dots` / `.tex-line` (`--hatch`/`--cross`/`--flute`/`--pinstripe`/`--arc`/`--dial`/`--ray`) / `.tex-paper` / `.tex-raised`, plus the drafting set `.tex-grid` (tool canvas), `.tex-ruled` (notes), `.tex-perf` (receipt card), `.tex-deboss` (decorative only); hueless + motionless, never on data/status/errors — `texture.html` |
+| Skipped row / disabled control hatching | `.tex-off` (`artificer-texture.css`) on the skipped `<tr>` or a disabled button (not a `.select`) — a second channel; the word ("Skipped") still carries the state. — `texture.html#off` |
 | Empty state / error / loading copy | `voice-and-tone.html` — never improvise microcopy |
 | Loading state / UI | `states.html` — pick by *duration*: nothing → disabled label → skeleton → progress → background |
 | Long wait, nothing to count | `.progress--indeterminate` + `role="progressbar"` + `aria-label` with concrete copy, NO `aria-valuenow/min/max` — `states.html` |
@@ -174,7 +195,7 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 ### SPA lifecycle (icons / whimsy / theme + modal re-trap)
 
 Icons, theme, and whimsy arm their own `MutationObserver` on DOM ready —
-SPA-mounted `[data-icon]` / `[data-theme-toggle]` / `[data-whimsy]` /
+SPA-mounted `[data-icon]` / `[data-theme-switch]` / `[data-whimsy]` /
 `[data-whimsy-greeting]`
 nodes hydrate and bind automatically. Tabs, options, and tree enhance on
 explicit calls. For nodes that mount after first paint in those modules,
@@ -280,7 +301,7 @@ TYPE --font-mono JetBrains Mono
                 rhythm with `.stack` (gap-owned), not margins.
 
 SPACING --s-xs(4) sm(8) md(16) lg(24) xl(32) 2xl(48)
-RADII --radius-sm(4 · buttons) md(8 · cards) lg(12 · overlays only) pill(999 · toggle/chip)
+RADII --radius-sm(3 · buttons) md(4 · cards) lg(6 · overlays only) pill(999 · toggle/chip)
 MOTION --dur-instant(80) fast(160) max(300) · ease cubic-bezier(.2,.7,.3,1)
 ```
 
@@ -289,7 +310,7 @@ MOTION --dur-instant(80) fast(160) max(300) · ease cubic-bezier(.2,.7,.3,1)
 ## Utility classes
 
 ```
-TYPE .t-headline-lg .t-headline-md .t-body-lg .t-body-md
+TYPE .t-display .t-headline-lg .t-headline-md .t-body-lg .t-body-md
            .t-label-md .t-label-sm .t-code
            .anchor (bold anchor word) · .meta (secondary color)
 
@@ -310,7 +331,7 @@ DOTS .dot + .dot--accent | --attention | --urgent | --success
 PANES .pane--active (inset 1px accent outline) · .pane--inactive (55% opacity, desaturated)
 
 KBD <kbd>⌘ ↵</kbd>
-THEME <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
+THEME <div class="theme-switch" data-theme-switch></div> (empty; last on the page or in the side menu)
         (empty — the module injects the glyph; cycles dark → light → auto)
 ```
 

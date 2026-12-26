@@ -1,8 +1,8 @@
 # Artificer for Obsidian
 
-A monospace-first, dark-by-default theme. Burnished gold accents, AAA contrast, no rounded-corner softness, and a carefully restrained palette of attention colors. Includes a paper-cream light mode.
+A dark-by-default theme drawn in thin lines. Burnished gold accents, AAA contrast, small corners, a little depth, and a carefully restrained palette of attention colors. Includes a paper-cream light mode.
 
-Personal design system, ported. Built around four ideas: every UI surface is mono, headings earn their weight, inactive panes fade to 0.55 opacity / 0.6 saturation, and color is reserved for things that mean something.
+Personal design system, ported. Built around four ideas: lines group things instead of boxes, headings earn their weight, inactive panes fade to 0.55 opacity / 0.6 saturation, and color is reserved for things that mean something.
 
 This theme is the Obsidian embodiment of the **Artificer design system** (a personal palette + type system that also drives Ghostty, VS Code, and Claude Code). Palette governance for this repo lives in [PALETTE.md](./PALETTE.md). Version history in [CHANGELOG.md](./CHANGELOG.md).
 
@@ -44,7 +44,7 @@ The theme exposes ~40 controls via the [Style Settings](https://github.com/mgmey
 - Tag style (pill vs underline)
 - All eight accent colors with separate dark / light defaults
 - Code-block colors, line numbers, radius
-- Frontmatter density, callout radius, blockquote style
+- Frontmatter density, callout line tint, blockquote style
 - Prose highlighting — five-category reading lens (palette, intensity, cues)
 - Texture — paper / fiber grain, sidebar dots, callout hatch, raised depth
 - Whimsy — flowing vault name & empty-pane title (silver / spectrum / gold)
@@ -55,8 +55,9 @@ Without Style Settings everything still works — you just get the defaults.
 
 Bundled in `fonts/`:
 
-- **JetBrains Mono** (400 / 500 / 700) — chrome, code, identifiers, headings (default)
-- **Bricolage Grotesque** (variable, 200–800 + optical size) — editor body prose (default); the system's `--font-body` face (ADR 0046). No italic is drawn, so italics are synthesized
+- **JetBrains Mono** (400 / 500 / 700) — code, properties, tables, tags
+- **Bricolage Grotesque** (variable, 200–800 + optical size) — note prose and headings (default); the system's `--font-body` face (ADR 0046). No italic is drawn, so italics are synthesized
+- **Recursive** (variable, 300–1000) — sidebar, tabs, menus, settings (default); the system's `--font-interface` face
 
 To use system mono / serif instead, override `--font-monospace` and `--font-text` in Style Settings or in Obsidian's **Appearance → Customize appearance** panel.
 
@@ -64,18 +65,18 @@ To use system mono / serif instead, override `--font-monospace` and `--font-text
 
 The theme is written against six rules:
 
-1. **Mono is the default surface.** Sidebar, tabs, palette, settings — all JetBrains Mono. Body prose is the only place a proportional font shows up, and even that is opt-in.
+1. **Lines carry structure.** Callouts, embeds, quotes, tables and properties are grouped by hairlines, not boxes. What floats (menus, the palette, notices) sits a step up. What you type into, and code, sits a step down. Mono marks data.
 2. **One accent.** Gold (`#e0b558` dark / `#7a4f08` light) is the only color that means "interactive." Everything else (rose, terracotta, olive, steel, brand purple) is reserved for state.
 3. **Headings earn their weight.** Three styles ship — pick the one that matches how you write.
 4. **Bold is real bold.** 700 weight, full-contrast color. Italics inherit the body color.
-5. **No gratuitous rounding.** Surfaces are 8–12px max. Inputs are 4px. Tags are 4px pills. Borders are 1px and visible.
+5. **No gratuitous rounding.** Corners are 3 to 6px.
 6. **Inactive panes recede.** 0.55 opacity, 0.6 saturate by default. The active pane is the only thing in full color.
 
 ## Heading styles
 
 ```
-A  Pure mono            All headings JetBrains Mono 700, body color.
-B  Gold rule + steel    H1 has a gold underline; H3-H6 in steel.
+A  Mono                 All headings JetBrains Mono 700, body color.
+B  Gold rule + steel    H1 has a double gold underline; H3-H6 in steel.
 C  Source-mode markers  '#', '##', '###' prefix in muted gold.
 D  All gold             Default. Every heading H1-H6 in the burnished accent ("OG gold").
 ```
@@ -90,7 +91,7 @@ Click the theme toggle (sun/moon) and Artificer flips to a paper-cream light mod
 
 `theme.css` is structured top-to-bottom:
 
-1. **Font @font-face** — bundled JetBrains Mono + Bricolage Grotesque.
+1. **Font @font-face** — bundled JetBrains Mono, Bricolage Grotesque and Recursive.
 2. **`:root` source tokens** — `--art-bg`, `--art-accent`, `--art-attention`, etc. Change these and everything downstream follows.
 3. **`.theme-light` overrides** — cream-mode source tokens.
 4. **Obsidian variable mapping** — `--background-primary: var(--art-bg)`, etc.
@@ -123,7 +124,7 @@ Four layers in `theme.css`, top to bottom:
 
 1. **`--art-*` source tokens** — single source of truth for colors. Hex values.
 2. **Obsidian-native mapping** — `--background-primary`, `--text-normal`, etc. derived from `--art-*`.
-3. **Component overrides** — with `var(--font-interface, var(--art-font-mono))`-style fallback chains so user font / size / weight prefs (set in Obsidian's Customize appearance pane or via Style Settings) actually take effect.
+3. **Component overrides** — with `var(--font-interface, var(--art-font-interface))`-style fallback chains so user font / size / weight prefs (set in Obsidian's Customize appearance pane or via Style Settings) actually take effect.
 4. **Style Settings `@settings` block** — curated controls.
 
 ## Known issues
@@ -143,4 +144,4 @@ Apache-2.0 — see [LICENSE](../../../LICENSE).
 
 ## Credits
 
-Built by Cameron. Part of the Artificer personal design system. JetBrains Mono is © JetBrains s.r.o. (OFL 1.1). Bricolage Grotesque is © The Bricolage Grotesque Project Authors (OFL 1.1). Both font licenses are in `fonts/`.
+Built by Cameron. Part of the Artificer personal design system. JetBrains Mono is © JetBrains s.r.o. (OFL 1.1). Bricolage Grotesque is © The Bricolage Grotesque Project Authors (OFL 1.1). Recursive is © The Recursive Project Authors (OFL 1.1). The font licenses are in `fonts/`.

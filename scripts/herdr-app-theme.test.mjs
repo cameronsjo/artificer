@@ -67,18 +67,21 @@ for (const mode of ['dark', 'light']) {
 }
 
 // ── Surfaces and depth ──────────────────────────────────────────────────
-// The panel half's surfaces, dim text and quiet dots, pinned as literal hexes
+// The panel half's surfaces, dim text, accents and dots, pinned as literal hexes
+// (the same ones Astrolabe builds in, #613)
 // so a palette or generator change that moves one shows up here by name. The
 // depth model and the dim floor are explained in herdrAppTheme() in
 // themes/build.mjs.
 const PINNED = {
   dark: {
     chrome: '#1d1f21', canvas: '#292c33', surface: '#313540', raised: '#3c4150',
-    popover: '#3c4150', dim: '#9aa2b3', idle: '#9aa2b3', unknown: '#9aa2b3',
+    popover: '#3c4150', dim: '#b3ada3', idle: '#b3ada3', unknown: '#b3ada3',
+    accent: '#dbbb6f', working: '#dbbb6f', ring: '#dbbb6f', done: '#8aba99',
   },
   light: {
     chrome: '#eddcc0', canvas: '#e4d4b0', surface: '#f5ead0', raised: '#f5ead0',
-    popover: '#e4d4b0', dim: '#406278', idle: '#406278', unknown: '#406278',
+    popover: '#e4d4b0', dim: '#5b5141', idle: '#5b5141', unknown: '#5b5141',
+    accent: '#75560f', working: '#75560f', ring: '#75560f', done: '#346548',
   },
 };
 

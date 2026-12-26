@@ -1,6 +1,6 @@
 {
   "name": "@cameronsjo/artificer",
-  "version": "0.29.1",
+  "version": "2.0.0",
   "description": "Cameron's personal design system — AuDHD-friendly, dark-first, for tools and dashboards. Apache-2.0 but Cameron-first: published for my own reuse, unsupported, no stability guarantees implied.",
   "license": "Apache-2.0",
   "author": "Cameron Sjo",
@@ -43,6 +43,18 @@
     "./tree.js": {
       "types": "./types/tree.d.ts",
       "default": "./src/artificer-tree.js"
+    },
+    "./log.js": {
+      "types": "./types/log.d.ts",
+      "default": "./src/artificer-log.js"
+    },
+    "./copy.js": {
+      "types": "./types/copy.d.ts",
+      "default": "./src/artificer-copy.js"
+    },
+    "./reading.js": {
+      "types": "./types/reading.d.ts",
+      "default": "./src/artificer-reading.js"
     },
     "./icons.js": {
       "types": "./types/icons.d.ts",

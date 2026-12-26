@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Room · Split workbench</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-icons.js" defer></script>
+<script src="artificer-options.js" defer></script>
+</head>
+<body class="surface-tool">
+<!-- ROOM: split workbench. "Pick one, work on it, keep the list in view."
+     Copy the whole file and keep the class names. It uses shipped primitives only:
+     no <style> block, no new class, no raw value. Swap the list and the two editors. -->
+<a href="#detail" class="skip-link">Skip to the editor</a>
+
+<div class="page-shell">
+  <header class="appbar">
+    <a class="appbar__brand wordmark" href="#">artificer</a>
+  </header>
+
+  <main class="dash">
+    <div>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="README.html#rooms">Rooms</a><span class="crumb__sep">·</span><span aria-current="page">Split workbench</span></nav>
+      <div class="dash__topbar">
+        <h1 class="dash__title">Templates</h1>
+        <span class="note" id="save-status" role="status">All changes saved</span>
+      </div>
+    </div>
+
+    <!-- The pane holding focus is .pane--active; the other recedes (Hard rule #6). -->
+    <div class="split-pane" id="panes">
+      <section class="card pane--inactive" aria-labelledby="list-title">
+        <h2 class="dash__title" id="list-title">All templates</h2>
+        <ul class="listbox" role="listbox" id="list" aria-labelledby="list-title">
+        <li class="listbox__option" role="option" aria-selected="true" data-edited="Edited 2h ago" data-body="{{product}} {{version}} is out.&#10;&#10;What changed:&#10;- "><span>Release note</span><span class="listbox__hint" hidden>not saved</span></li>
+        <li class="listbox__option" role="option" data-edited="Edited yesterday" data-body="{{product}} had errors from {{start}}.&#10;&#10;The cause is known. Next update at {{next}}."><span>Incident update</span><span class="listbox__hint" hidden>not saved</span></li>
+        <li class="listbox__option" role="option" data-edited="Edited 3 days ago" data-body="{{name}} asks for access to {{product}}.&#10;&#10;Reason: "><span>Access request</span><span class="listbox__hint" hidden>not saved</span></li>
+        <li class="listbox__option" role="option" data-edited="Edited 6 days ago" data-body="{{product}}, week of {{start}}.&#10;&#10;Done:&#10;- "><span>Weekly summary</span><span class="listbox__hint" hidden>not saved</span></li>
+        <li class="listbox__option" role="option" data-edited="Edited 2 weeks ago" data-body="Hello {{name}},&#10;&#10;Your {{product}} account is ready."><span>Welcome</span><span class="listbox__hint" hidden>not saved</span></li>
+        </ul>
+      </section>
+
+      <section class="card stack pane--active" id="detail" tabindex="-1" aria-labelledby="detail-title">
+        <div class="cluster cluster--between">
+          <h2 class="t-headline-lg" id="detail-title" style="margin:0">Release note</h2>
+          <button class="btn btn--primary" id="save-btn" type="button">Save template</button>
+        </div>
+        <p class="note" id="detail-edited" style="margin:0">Edited 2h ago</p>
+        <div class="workbench">
+          <div class="workbench__pane">
+            <div class="workbench__header"><label for="source">Template</label><span>editable</span></div>
+            <textarea class="textarea workbench__editor" id="source" rows="14" spellcheck="false">{{product}} {{version}} is out.
+
+What changed:
+- </textarea>
+          </div>
+          <div class="workbench__pane">
+            <div class="workbench__header"><label for="preview">Preview</label><span>read-only</span></div>
+            <textarea class="textarea workbench__editor" id="preview" rows="14" readonly>Atlas 2.4 is out.
+
+What changed:
+- </textarea>
+          </div>
+        </div>
+        <p class="note" style="margin:0">Names in double braces are filled with sample values.</p>
+      </section>
+    </div>
+    <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var sample = { product: 'Atlas', version: '2.4', start: '14:05 UTC', next: '15:00 UTC', name: 'Ana' };
+  var options = Array.from($('list').children);
+  var current = options[0];
+
+  // Recede whichever pane does not hold focus
+  $('panes').addEventListener('focusin', function (e) {
+    Array.from($('panes').children).forEach(function (pane) {
+      var active = pane.contains(e.target);
+      pane.classList.toggle('pane--active', active);
+      pane.classList.toggle('pane--inactive', !active);
+    });
+  });
+
+  function preview() {
+    $('preview').value = $('source').value.replace(/\{\{(\w+)\}\}/g, function (all, name) {
+      return Object.hasOwn(sample, name) ? sample[name] : all;
+    });
+  }
+  function status() {
+    options.forEach(function (o) { o.lastElementChild.hidden = !('draft' in o.dataset); });
+    var unsaved = options.filter(function (o) { return 'draft' in o.dataset; }).length;
+    $('save-status').textContent = unsaved ? unsaved + ' not saved' : 'All changes saved';
+  }
+  function show(option) {
+    current = option;
+    $('detail-title').textContent = option.firstElementChild.textContent;
+    $('detail-edited').textContent = option.dataset.edited;
+    $('source').value = option.dataset.draft ?? option.dataset.body;
+    preview();
+  }
+
+  // Arrow keys, Home, End, type-ahead and Enter come from the module
+  ArtificerOptions.enhance($('list'), { onSelect: show });
+
+  $('source').addEventListener('input', function () {
+    // Drafts survive switching templates
+    if ($('source').value === current.dataset.body) delete current.dataset.draft;
+    else current.dataset.draft = $('source').value;
+    preview();
+    status();
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (options.some(function (o) { return 'draft' in o.dataset; })) e.preventDefault();
+  });
+  $('save-btn').addEventListener('click', function () {
+    if (!('draft' in current.dataset)) return;
+    // Send the template here; run the rest when the server accepts it.
+    current.dataset.body = current.dataset.draft;
+    current.dataset.edited = 'Edited just now';
+    delete current.dataset.draft;
+    $('detail-edited').textContent = current.dataset.edited;
+    status();
+  });
+});
+</script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
+</body>
+</html>

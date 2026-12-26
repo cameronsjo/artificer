@@ -54,10 +54,10 @@ module.exports = {
       },
       fontFamily: {
         mono: ['JetBrains Mono', 'Berkeley Mono', 'ui-monospace', 'SF Mono', 'Menlo', 'monospace'],
-        body: ['Bricolage Grotesque', 'Source Sans 3', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        interface: ['Recursive', 'Source Sans 3', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        body: ['Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Source Sans 3', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        interface: ['Recursive', 'Recursive Fallback', 'Source Sans 3', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         // Legacy alias of `body` — kept resolvable for consumers pinned to the old key.
-        sans: ['Bricolage Grotesque', 'Source Sans 3', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Source Sans 3', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       spacing: {
         xs:    '4px',

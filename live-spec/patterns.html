@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Patterns</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -10,11 +27,11 @@
   .page { max-width: 960px; margin: 0 auto; padding: var(--s-2xl) var(--s-lg) var(--s-3xl); }
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
-  h2 { font-family: var(--font-mono); font-weight: 700; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
+  h2 { font-family: var(--font-body); font-weight: 500; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
   h2 .sec-num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
 
   /* Command palette */
-  .palette { background: var(--bg-overlay); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); padding: 10px; max-width: 560px; margin: 0 auto; }
+  .palette { background: var(--bg-sheet); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); padding: 10px; max-width: 560px; margin: 0 auto; position: static; width: auto; transform: none; animation: none; }
   .palette input { width: 100%; background: transparent; border: none; outline: none; color: var(--fg); font-family: var(--font-mono); font-size: 15px; padding: 10px 12px; }
   .palette input::placeholder { color: var(--fg-disabled); }
   .palette .caret { display: inline-block; width: 8px; height: 15px; background: var(--accent); vertical-align: -2px; animation: blink 1s step-end infinite; }
@@ -24,16 +41,16 @@
   .palette .item.sel { background: color-mix(in oklch, var(--accent) 18%, transparent); }
   .palette .item .i { color: var(--accent); width: 14px; text-align: center; }
   .palette .item .m { margin-left: auto; color: var(--fg-secondary); font-size: 12px; }
-  .palette .more { padding: 6px 12px; font-family: var(--font-sans); font-size: var(--t-label-xs-size); color: var(--fg-disabled); letter-spacing: 0.08em; text-transform: uppercase; }
+  .palette .more { padding: 6px 12px; font-family: var(--font-sans); font-size: var(--t-label-xs-size); color: var(--fg-disabled); }
 
   /* Sidebar */
   .mockwrap { display: grid; grid-template-columns: 220px 1fr; gap: var(--s-md); background: var(--bg); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); min-height: 360px; }
   .sidebar { background: var(--bg-raised); padding: var(--s-md); display: flex; flex-direction: column; gap: var(--s-md); }
   .sidebar .sec { display: flex; flex-direction: column; gap: 2px; }
-  .sidebar .sec-title { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-disabled); padding: 0 8px; margin-bottom: 4px; }
+  .sidebar .sec-title { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--fg-disabled); padding: 0 8px; margin-bottom: 4px; }
   .sidebar .item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 13px; color: var(--fg-secondary); }
   .sidebar .item.active { position: relative; color: var(--fg); background: var(--bg); }
-  .sidebar .item.active::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px; background: var(--accent); }
+  .sidebar .item.active { text-decoration: underline var(--accent) 2px; text-underline-offset: 6px; }
   .sidebar .item .badge { margin-left: auto; }
   .sidebar .branch { font-family: var(--font-mono); font-size: 12px; color: var(--accent); padding: 0 8px; }
 
@@ -49,10 +66,9 @@
 </style>
 </head>
 <body>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Patterns</span></nav>
-  <h1 class="t-mono-headline-lg">patterns<span class="amp">.</span></h1>
+  <h1 class="t-display">patterns<span class="amp">.</span></h1>
   <p class="meta">The surfaces that carry Artificer's <span class="anchor">working-memory caps</span>: command palette (5–7), sidebar (8–10), tabs (few, informative), all keyboard-first.</p>
 
   <section>
@@ -125,6 +141,10 @@
     </div>
     <p class="note"><span class="anchor">Active:</span> bold, gold underline. <span class="anchor">Attention-needed:</span> rose dot, nothing more. <span class="anchor">Close buttons</span> invisible until hover. Labels <span class="anchor">truncate at ~20 chars</span>.</p>
   </section>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

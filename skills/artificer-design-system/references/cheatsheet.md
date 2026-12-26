@@ -48,7 +48,7 @@ TYPE       --font-mono JetBrains Mono
            face, the body face is wrong — flip it.
 
 SPACING    --s-xs(4) sm(8) md(16) lg(24) xl(32) 2xl(48)
-RADII      --radius-sm(4 · buttons) md(8 · cards) lg(12 · overlays only)
+RADII      --radius-sm(3 · buttons) md(4 · cards) lg(6 · overlays only)
 MOTION     --dur-instant(80) fast(160) max(300) · ease cubic-bezier(.2,.7,.3,1)
 Z-INDEX    --z-{base|raised|overlay|popover|modal|toast} — six rungs, never improvise
 ```
@@ -58,7 +58,7 @@ Z-INDEX    --z-{base|raised|overlay|popover|modal|toast} — six rungs, never im
 ## Utility classes
 
 ```
-TYPE       .t-headline-lg .t-headline-md .t-body-lg .t-body-md
+TYPE       .t-display .t-headline-lg .t-headline-md .t-body-lg .t-body-md
            .t-label-md .t-label-sm .t-code
            .anchor (bold anchor word) · .meta (secondary color)
 
@@ -75,7 +75,7 @@ DOTS       .dot + .dot--accent | --attention | --urgent | --success
 PANES      .pane--active (gold left border) · .pane--inactive (55% opacity, desaturated)
 
 KBD        <kbd>⌘ ↵</kbd>
-THEME      <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>  (empty — the module injects the glyph)
+THEME      <div class="theme-switch" data-theme-switch></div>  (empty; last on the page or in the side menu)
 ```
 
 ---

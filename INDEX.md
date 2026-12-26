@@ -21,7 +21,7 @@ Cameron-first, unsupported. Read order:
 
 ```bash
 # npm (the web system — src/ only)
-npm install @cameronsjo/artificer@0.29.1
+npm install @cameronsjo/artificer@2.0.0
 
 # or vendor the runtime + a provenance sidecar into your project, no bundler required
 npx @cameronsjo/artificer vendor --dest public/artificer

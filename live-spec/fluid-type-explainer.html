@@ -2,6 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Artificer · fixed vs fluid type</title>
 <link rel="stylesheet" href="artificer.css" />
@@ -30,7 +47,7 @@
 
   .tradeoff { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-md); }
   @media (max-width: 720px) { .tradeoff { grid-template-columns: 1fr; } }
-  .td h3 { font-family: var(--font-mono); font-size: 14px; margin: 0 0 var(--s-sm); }
+  .td h3 { font-family: var(--font-body); font-weight: 600; font-size: 16px; margin: 0 0 var(--s-sm); }
   .td ul { margin: 0; padding-left: 1.2em; color: var(--fg-secondary); font-size: var(--t-body-md-size); line-height: 1.7; }
   .td li b { color: var(--fg); }
   .ruling { margin-top: var(--s-md); }
@@ -40,7 +57,7 @@
 <body>
 <main>
   <p class="crumb">Artificer · Decision aid · Fixed vs fluid type</p>
-  <h1 class="t-headline-lg">what "fluid type" means.</h1>
+  <h1 class="t-display">what "fluid type" means.</h1>
   <p class="t-body-lg meta">Same headline, two sizing rules. <b class="anchor">Drag the slider</b> to simulate a viewport — phone to wide desktop — and watch what each does. The fixed one never moves; the fluid one breathes with the screen.</p>
 
   <div class="control">

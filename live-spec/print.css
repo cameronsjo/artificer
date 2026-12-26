@@ -60,6 +60,7 @@
   }
 
   /* Hide chrome that doesn't belong on paper */
+  .theme-switch,
   .theme-toggle,
   [data-theme-toggle],
   .skip-link,

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Room · Comparison matrix</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-icons.js" defer></script>
+</head>
+<body>
+<!-- ROOM: comparison matrix. "Which one, and what do I give up?"
+     Copy the whole file and keep the class names. It uses shipped primitives only:
+     no <style> block, no new class, no raw value. Swap the rows; keep the answer above the table. -->
+<a href="#content" class="skip-link">Skip to content</a>
+
+<!-- No .page-shell here: its column grows with a wide table and scrolls the page. -->
+  <header class="appbar">
+    <a class="appbar__brand wordmark" href="#">artificer</a>
+  </header>
+
+  <main class="container container--lg container--page" id="content">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="README.html#rooms">Rooms</a><span class="crumb__sep">·</span><span aria-current="page">Comparison matrix</span></nav>
+    <h1 class="t-display">Where should builds run?</h1>
+    <p class="meta">Five kinds of build runner, compared on <b class="anchor">speed</b>, <b class="anchor">cost</b>, and <b class="anchor">what they can reach</b>. The figures are examples.</p>
+
+    <div class="callout">
+      <div class="callout__title eyebrow eyebrow--accent">Recommendation</div>
+      <p style="margin:0">Use the <b class="anchor">container pool</b>. It reaches the <b class="anchor">private network</b> and needs little upkeep. A virtual machine costs less and starts sooner, but someone has to patch it. You give up <b class="anchor">GPU jobs</b> and <b class="anchor">Docker builds</b>; send those to your own hardware.</p>
+    </div>
+
+    <h2 class="section-title" id="matrix-title">Side by side</h2>
+    <p class="cluster note"><span><span class="glyph glyph--success" aria-hidden="true">✓</span> yes</span><span><span class="glyph glyph--attention" aria-hidden="true">~</span> with limits, see the notes</span><span><span class="glyph glyph--muted" aria-hidden="true">✗</span> no</span></p>
+
+    <!-- Wide: scrolls inside its box with the names pinned. Under 640px: one card per row. -->
+    <div class="scroll-x scroll-x--fade" tabindex="0" role="region" aria-labelledby="matrix-title">
+      <table class="table table--responsive table--sticky-col">
+        <thead><tr><th scope="col">Runner</th><th scope="col" class="num" data-polarity="lower">Start</th><th scope="col" class="num" data-polarity="lower">Per 1,000 min</th><th scope="col" class="num" data-polarity="higher">Longest job</th><th scope="col">Arm</th><th scope="col">GPU</th><th scope="col">Private network</th><th scope="col">Docker</th><th scope="col">Kept cache</th><th scope="col">No upkeep</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Shared hosted</th>
+            <td data-label="Start" class="num">20 s</td>
+            <td data-label="Per 1,000 min" class="num">$8</td>
+            <td data-label="Longest job" class="num">6 h</td>
+            <td data-label="Arm"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="GPU"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+            <td data-label="Private network"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+            <td data-label="Docker"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Kept cache"><span class="glyph glyph--attention" role="img" aria-label="With limits">~</span></td>
+            <td data-label="No upkeep"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Large hosted</th>
+            <td data-label="Start" class="num">45 s</td>
+            <td data-label="Per 1,000 min" class="num">$32</td>
+            <td data-label="Longest job" class="num">6 h</td>
+            <td data-label="Arm"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="GPU"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Private network"><span class="glyph glyph--attention" role="img" aria-label="With limits">~</span></td>
+            <td data-label="Docker"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Kept cache"><span class="glyph glyph--attention" role="img" aria-label="With limits">~</span></td>
+            <td data-label="No upkeep"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Own virtual machine</th>
+            <td data-label="Start" class="num">3 s</td>
+            <td data-label="Per 1,000 min" class="num">$5</td>
+            <td data-label="Longest job" class="num">none</td>
+            <td data-label="Arm"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="GPU"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+            <td data-label="Private network"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Docker"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Kept cache"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="No upkeep"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Own hardware</th>
+            <td data-label="Start" class="num"><b>2 s<span class="sr-only"> (best)</span></b></td>
+            <td data-label="Per 1,000 min" class="num"><b>$3<span class="sr-only"> (best)</span></b></td>
+            <td data-label="Longest job" class="num">none</td>
+            <td data-label="Arm"><span class="glyph glyph--attention" role="img" aria-label="With limits">~</span></td>
+            <td data-label="GPU"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Private network"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Docker"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Kept cache"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="No upkeep"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Container pool <span class="badge badge--accent">Pick</span></th>
+            <td data-label="Start" class="num">9 s</td>
+            <td data-label="Per 1,000 min" class="num">$6</td>
+            <td data-label="Longest job" class="num">12 h</td>
+            <td data-label="Arm"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="GPU"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+            <td data-label="Private network"><span class="glyph glyph--success" role="img" aria-label="Yes">✓</span></td>
+            <td data-label="Docker"><span class="glyph glyph--muted" role="img" aria-label="No">✗</span></td>
+            <td data-label="Kept cache"><span class="glyph glyph--attention" role="img" aria-label="With limits">~</span></td>
+            <td data-label="No upkeep"><span class="glyph glyph--attention" role="img" aria-label="With limits">~</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Bold marks the best figure in a column. A tie has none.</p>
+
+    <h2 class="section-title">Notes</h2>
+    <dl class="kv kv--props">
+      <dt>Kept cache</dt><dd>Hosted caches expire after 7 days. The pool's cache is lost when a node restarts.</dd>
+      <dt>Private network</dt><dd>Large hosted runners need a gateway, billed by the hour.</dd>
+      <dt>Arm</dt><dd>Own hardware runs only what you buy.</dd>
+      <dt>No upkeep</dt><dd>The pool needs its base image updated each month.</dd>
+    </dl>
+    <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
+  </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
+</body>
+</html>

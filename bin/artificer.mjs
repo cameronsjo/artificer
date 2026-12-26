@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // artificer — the design-system CLI shipped inside @cameronsjo/artificer.
 //
-// One bin, subcommand router (adherence kit #219). `vendor` and `lint` today;
-// `doctor` slots in later behind the same COMMANDS map. Plain Node (fs / path /
-// crypto) — zero dependencies, so `npx @cameronsjo/artificer …` stays
+// One bin, subcommand router (adherence kit #219). See HELP for the commands;
+// `doctor` slots in later behind the same COMMANDS map. Plain Node builtins (plus
+// the `npm` on PATH for `vendor --check`) — zero dependencies, so `npx @cameronsjo/artificer …` stays
 // install-light.
 //
 // `vendor` copies the package's runtime (CSS/JS + tokens.json +
@@ -13,6 +13,9 @@
 //
 // `lint` runs Hard rule #1 (raw values that have a token) over the consumer's
 // own CSS, version-locked to their vendored tokens.json. Engine: ./lint-core.mjs.
+//
+// `inline` prints the token block for a page that can load no files (#541).
+// Engine: ./token-block.mjs.
 
 import {
   existsSync,
@@ -27,7 +30,9 @@ import {
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 import { lintText, report, buildTokenMaps, FONT_SCALE_EXEMPT } from './lint-core.mjs';
+import { buildTokenBlock } from './token-block.mjs';
 
 const BIN_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -43,6 +48,7 @@ export const EXIT = {
   COLLISION_STRICT: 8, // --strict + a pre-existing untracked file would be clobbered
   LINT_VIOLATIONS: 2, // `lint` found raw-value violations (the engine's contract)
   LINT_NO_FILES: 9, // `lint` glob matched no CSS files (never a silent green)
+  NO_PROVENANCE: 10, // `vendor --check` found no usable provenance.json in the dest
 };
 
 // The runtime globs. Class-closure invariant (#205): a future
@@ -278,14 +284,81 @@ export function computeDrift(destDir, provenance) {
   return drift;
 }
 
+// ── registry check (`vendor --check`) ─────────────────────────────────────────
+const PACKAGE = '@cameronsjo/artificer';
+const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$/;
+
+// Ask npm rather than fetch() the registry: npm already honours the consumer's
+// .npmrc, mirror, and proxy. One constant string through the shell, because
+// Windows needs a shell to run npm.cmd and an args array there prints a Node
+// deprecation warning; no consumer input reaches it. No retries: npm's default
+// backoff would hold every offline run for the whole timeout.
+function latestFromRegistry(cwd) {
+  return execSync(`npm view ${PACKAGE} version --fetch-retries=0`, {
+    cwd,
+    encoding: 'utf8',
+    timeout: 20_000,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+}
+
+// <0, 0, >0. Both must match VERSION_RE. A prerelease sorts below its release;
+// two different prereleases of one release compare as text, which is enough
+// for an advisory line.
+export function compareVersions(a, b) {
+  const pa = a.match(VERSION_RE);
+  const pb = b.match(VERSION_RE);
+  for (let i = 1; i <= 3; i++) {
+    if (pa[i] !== pb[i]) return Number(pa[i]) - Number(pb[i]);
+  }
+  if (pa[4] === pb[4]) return 0;
+  if (!pa[4]) return 1;
+  if (!pb[4]) return -1;
+  return pa[4] < pb[4] ? -1 : 1;
+}
+
+// Advisory: a verdict, or an unreachable registry, exits 0. A dest with nothing
+// to compare exits non-zero, because a mistyped --dest would otherwise look
+// like a passing check forever.
+function checkVendored({ destAbs, destLabel, cwd, latestVersion, out, err }) {
+  let vendored;
+  try {
+    vendored = JSON.parse(readFileSync(join(destAbs, PROVENANCE), 'utf8'))?.version;
+  } catch (e) {
+    const why = e.code === 'ENOENT' ? 'not found' : 'unreadable';
+    err(`artificer vendor: ${PROVENANCE} ${why} in ${destLabel}. Run vendor first, or point --dest at the vendored copy.`);
+    return EXIT.NO_PROVENANCE;
+  }
+  if (typeof vendored !== 'string' || !VERSION_RE.test(vendored)) {
+    err(`artificer vendor: ${PROVENANCE} in ${destLabel} has no valid version. Re-run vendor to restamp it.`);
+    return EXIT.NO_PROVENANCE;
+  }
+
+  let latest = null;
+  try {
+    latest = latestVersion(cwd);
+  } catch {
+    // Offline, no npm, or a registry error: reported below as unknown.
+  }
+  if (typeof latest !== 'string' || !VERSION_RE.test(latest)) {
+    out(`artificer vendor: unknown: ${destLabel} is v${vendored}, npm latest could not be read`);
+    return EXIT.OK;
+  }
+  const order = compareVersions(vendored, latest);
+  const verdict = order === 0 ? 'current' : order < 0 ? 'behind' : 'ahead';
+  out(`artificer vendor: ${verdict}: ${destLabel} is v${vendored}, npm latest is v${latest}`);
+  return EXIT.OK;
+}
+
 // ── arg parsing ───────────────────────────────────────────────────────────
 export function parseVendorArgs(argv) {
-  const opts = { dest: DEFAULT_DEST, fonts: false, strict: false, help: false, errors: [] };
+  const opts = { dest: DEFAULT_DEST, fonts: false, strict: false, check: false, help: false, errors: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--fonts') opts.fonts = true;
     else if (a === '--strict') opts.strict = true;
+    else if (a === '--check') opts.check = true;
     else if (a === '--dest') {
       const v = argv[++i];
       if (v === undefined) opts.errors.push('--dest requires a directory argument');
@@ -300,6 +373,9 @@ export function parseVendorArgs(argv) {
       opts.errors.push(`unknown option "${a}"`);
     }
   }
+  if (opts.check && (opts.fonts || opts.strict)) {
+    opts.errors.push('--check only reads; it cannot be combined with --fonts or --strict');
+  }
   return opts;
 }
 
@@ -312,6 +388,7 @@ Usage:
 Commands:
   vendor    Copy the runtime + a provenance sidecar into your project
   lint      Check your CSS for raw values that have a token (Hard rule #1)
+  inline    Print the tokens as one CSS block, for a page that can load no files
   search    Search Artificer primitives and tokens offline
   lookup    Inspect one primitive or token by exact name
   scan      Scan a consumer repo for retired/legacy Artificer workarounds
@@ -322,6 +399,7 @@ const VENDOR_HELP = `artificer vendor — copy the Artificer runtime into a no-b
 
 Usage:
   npx @cameronsjo/artificer vendor [--dest <dir>] [--fonts] [--strict]
+  npx @cameronsjo/artificer vendor --check [--dest <dir>]
 
 Copies the design-system runtime (artificer*.css, artificer*.js, tokens.json,
 primitives.json — the machine-readable primitives ledger), and — with --fonts —
@@ -336,12 +414,24 @@ Options:
   --dest <dir>   Destination inside your repo (default: ${DEFAULT_DEST})
   --fonts        Also vendor the font files (off by default; bundlers resolve them)
   --strict       Exit non-zero, without overwriting, on drift or an untracked collision
+  --check        Write nothing; compare the vendored version with npm's latest and
+                 print one line: current, behind, ahead, or unknown (npm could not
+                 be read). All four exit 0; a dest with no usable ${PROVENANCE}
+                 exits ${EXIT.NO_PROVENANCE}
   --help, -h     Show this help
 
 Bundler (import) consumers do not need this — import from node_modules directly.`;
 
 // ── vendor ───────────────────────────────────────────────────────────────────
-export function vendor({ argv = [], cwd = process.cwd(), packageRoot, out = console.log, err = console.error } = {}) {
+// `latestVersion` is a test seam: the unit tests never reach the registry.
+export function vendor({
+  argv = [],
+  cwd = process.cwd(),
+  packageRoot,
+  out = console.log,
+  err = console.error,
+  latestVersion = latestFromRegistry,
+} = {}) {
   const opts = parseVendorArgs(argv);
   if (opts.help) {
     out(VENDOR_HELP);
@@ -351,13 +441,6 @@ export function vendor({ argv = [], cwd = process.cwd(), packageRoot, out = cons
     for (const e of opts.errors) err(`artificer vendor: ${e}`);
     err(VENDOR_HELP);
     return EXIT.USAGE;
-  }
-
-  const root = packageRoot ?? resolvePackageRoot(BIN_DIR);
-  const srcDir = join(root, 'src');
-  if (!existsSync(srcDir) || !statSync(srcDir).isDirectory()) {
-    err(`artificer vendor: package source dir not found: ${srcDir}`);
-    return EXIT.SRC_MISSING;
   }
 
   // Traversal guard, two layers. (1) Lexical: the resolved dest must sit
@@ -376,6 +459,18 @@ export function vendor({ argv = [], cwd = process.cwd(), packageRoot, out = cons
   if (!within(ancestorReal, cwdReal)) {
     err(`artificer vendor: dest resolves outside the current directory via a symlink: ${ancestorReal}`);
     return EXIT.DEST_ESCAPE;
+  }
+
+  if (opts.check) {
+    const destLabel = relative(cwdAbs, destAbs).split(sep).join('/') || './';
+    return checkVendored({ destAbs, destLabel, cwd, latestVersion, out, err });
+  }
+
+  const root = packageRoot ?? resolvePackageRoot(BIN_DIR);
+  const srcDir = join(root, 'src');
+  if (!existsSync(srcDir) || !statSync(srcDir).isDirectory()) {
+    err(`artificer vendor: package source dir not found: ${srcDir}`);
+    return EXIT.SRC_MISSING;
   }
 
   const patterns = opts.fonts ? [...RUNTIME_GLOBS, ...FONT_GLOBS] : RUNTIME_GLOBS;
@@ -628,6 +723,44 @@ export function lint({ argv = [], cwd = process.cwd(), packageRoot, out = consol
   }
   err(`artificer lint: ${total} violation(s) across ${files.length} file(s) — run with --advisory to report without failing`);
   return EXIT.LINT_VIOLATIONS;
+}
+
+// ── inline (token block for a page that can load no files) ───────────────────
+const INLINE_HELP = `artificer inline — print the Artificer tokens as one CSS block
+
+Usage:
+  npx @cameronsjo/artificer inline > artificer-tokens.css
+
+For a single HTML file that can load no stylesheet, such as one locked down with
+a Content-Security-Policy. Paste the output into the page's <style>. It holds
+every page-wide token in artificer.css (dark, light, auto, reduced motion) and no
+component classes and no @font-face rules. The first line names the version, and
+--art-version carries it too. To update, run it again and replace the block.
+
+If the page uses Artificer classes (.btn, .card, …), inline the whole
+artificer.css instead; it already contains these tokens.
+
+Options:
+  --help, -h   Show this help`;
+
+export function inline({ argv = [], packageRoot, out = console.log, err = console.error } = {}) {
+  for (const a of argv) {
+    if (a === '--help' || a === '-h') { out(INLINE_HELP); return EXIT.OK; }
+    err(`artificer inline: unexpected argument "${a}"`);
+    err(INLINE_HELP);
+    return EXIT.USAGE;
+  }
+  // Always the package's own CSS, never a vendored copy: a hand-edited copy
+  // would come out under a version stamp it does not match.
+  const root = packageRoot ?? resolvePackageRoot(BIN_DIR);
+  const cssAbs = join(root, 'src', 'artificer.css');
+  if (!existsSync(cssAbs)) {
+    err(`artificer inline: package stylesheet not found: ${cssAbs}`);
+    return EXIT.SRC_MISSING;
+  }
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  out(buildTokenBlock(readFileSync(cssAbs, 'utf8'), version));
+  return EXIT.OK;
 }
 
 // ── catalog helpers (search / lookup) ────────────────────────────────────────
@@ -962,7 +1095,7 @@ export function scan({ argv = [], cwd = process.cwd(), packageRoot, out = consol
 }
 
 // ── router ────────────────────────────────────────────────────────────────────
-const COMMANDS = { vendor, lint, search, lookup, scan };
+const COMMANDS = { vendor, lint, inline, search, lookup, scan };
 
 export function route({ argv = [], cwd = process.cwd(), packageRoot, out = console.log, err = console.error } = {}) {
   const [cmd, ...rest] = argv;

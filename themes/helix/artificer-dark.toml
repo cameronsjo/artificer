@@ -6,28 +6,29 @@
 # Generated from themes/_palette.json — edit there + re-run build.mjs.
 #
 # Syntax resolves through $roles.syntax, the same editor-agnostic role layer VS
-# Code consumes — a keyword is the same hue in both editors by construction.
+# Code consumes — a keyword is the same hue in both editors by construction. In
+# dark, comment/operator and tag/invalid take a terminal-lifted color (ADR 0047).
 
 # ── Syntax · $roles.syntax ────────────────────────────────────────────
-"attribute" = "urgentBright"  # attributes read as tag
+"attribute" = "ansiBrightRed"  # attributes read as tag
 "type" = "accentBright"
 "type.enum.variant" = "attentionAlt"  # matches vscode enumMember
 "constructor" = "accentBright"  # names the type it yields
 "constant" = "attentionAlt"
 "string" = "successBright"
-"comment" = "fgMuted"
+"comment" = "ansiBrightBlack"
 "variable" = "fg"
 "variable.parameter" = { fg = "steel", modifiers = ["italic"] }
 "variable.builtin" = { fg = "brandPurpleBright", modifiers = ["italic"] }  # self/this
 "label" = "fg"
-"punctuation" = "fgMuted"
+"punctuation" = "ansiBrightBlack"
 "keyword" = "brandPurpleBright"
-"keyword.operator" = "fgMuted"  # `or`, `in` — operators, not keywords
+"keyword.operator" = "ansiBrightBlack"  # `or`, `in` — operators, not keywords
 "keyword.storage.modifier" = { fg = "brandPurpleBright", modifiers = ["italic"] }
-"operator" = "fgMuted"
+"operator" = "ansiBrightBlack"
 "function" = "accent"
 "function.macro" = "brandPurpleBright"  # matches vscode macro
-"tag" = "urgentBright"
+"tag" = "ansiBrightRed"
 "namespace" = "cyan"
 
 # ── Markup ────────────────────────────────────────────────────────────
@@ -45,7 +46,7 @@
 "diff.plus" = "success"
 "diff.minus" = "urgent"
 "diff.delta" = "attention"
-"diff.delta.conflict" = "urgentBright"
+"diff.delta.conflict" = "ansiBrightRed"
 
 # ── Diagnostics ───────────────────────────────────────────────────────
 # Bare keys are the gutter indicators; diagnostic.* is the editing area, where
@@ -53,24 +54,23 @@
 "error" = "urgent"
 "warning" = "attention"
 "info" = "cyan"
-"hint" = "fgMuted"
-"diagnostic" = { underline = { color = "fgMuted", style = "curl" } }
+"hint" = "ansiBrightBlack"
+"diagnostic" = { underline = { color = "ansiBrightBlack", style = "curl" } }
 "diagnostic.error" = { underline = { color = "urgent", style = "curl" } }
 "diagnostic.warning" = { underline = { color = "attention", style = "curl" } }
 "diagnostic.info" = { underline = { color = "cyan", style = "curl" } }
-"diagnostic.hint" = { underline = { color = "fgMuted", style = "curl" } }
+"diagnostic.hint" = { underline = { color = "ansiBrightBlack", style = "curl" } }
 "diagnostic.unnecessary" = { fg = "fgDisabled", modifiers = ["dim"] }
-"diagnostic.deprecated" = { fg = "urgentBright", modifiers = ["crossed_out"] }
+"diagnostic.deprecated" = { fg = "ansiBrightRed", modifiers = ["crossed_out"] }
 
 # ── Editor plane ──────────────────────────────────────────────────────
 # ui.background is deliberately UNSET, so Helix inherits Ghostty's canvas
 # (terminalBg #313540) — a recorded exception (ADR 0038), not an oversight.
-# Three roles sit under the repo's 3.0 hard floor there: comment and operator at
-# 2.68, tag and invalid at 2.70; string is 3.95 against its 4.5 floor. The same
-# ratios already ship as Ghostty ANSI 9/10 on the same canvas, so this surfaces a
-# pre-existing terminal-wide condition rather than introducing one. Want the
-# floors back? `:theme artificer-dark-opaque` — generated from this same
-# source, differing only in this block.
+# In dark, string reads 3.95 there against its 4.5 floor; every other syntax role
+# passes. Comment, operator, tag and invalid used to sit at 2.7 and now take the
+# terminal text tokens (ADR 0047). Want string's floor back?
+# `:theme artificer-dark-opaque` — generated from this same source, differing
+# only in this block.
 "ui.background.separator" = "border"
 "ui.text" = "fg"
 "ui.text.inactive" = "fgDisabled"
@@ -85,7 +85,7 @@
 # Selection is a neutral surface tint, not a saturated fill: Ghostty can force
 # selection-foreground (see ghosttyTheme above) but Helix cannot, so the dim
 # syntax roles keep whatever hue they had. selectionFill would swamp them —
-# comment on it measures 1.39 dark / 1.65 light, against 1.84 / 2.87 here.
+# comment on it measures 2.48 dark / 1.65 light, against 3.28 / 2.87 here.
 # No opaque fill clears a floor; this is the least bad, and it is the
 # convention every stock theme reaches for.
 "ui.selection" = { bg = "bgOverlay" }
@@ -102,7 +102,7 @@
 # ── Floating plane ────────────────────────────────────────────────────
 # Popups need an opaque fill — text renders over whatever is behind them.
 # Caveat worth knowing before touching this: a code block inside a hover doc
-# paints syntax on bgOverlay, where comment measures 2.22 dark (3.13 light).
+# paints syntax on bgOverlay, where comment measures 3.97 dark (3.13 light).
 # Not gated by check:contrast, which scopes SURFACE to bg/ivory.
 "ui.window" = "border"
 "ui.popup" = { fg = "fg", bg = "bgOverlay" }
@@ -139,11 +139,11 @@
 "ui.virtual.ruler" = { bg = "bgRaised" }
 "ui.virtual.whitespace" = "fgDisabled"
 "ui.virtual.indent-guide" = "border"
-"ui.virtual.inlay-hint" = "fgMuted"
+"ui.virtual.inlay-hint" = "ansiBrightBlack"
 "ui.virtual.inlay-hint.parameter" = "steel"
 "ui.virtual.inlay-hint.type" = "accentBright"
 "ui.virtual.wrap" = "fgDisabled"
-"ui.virtual.jump-label" = { fg = "urgentBright", modifiers = ["bold"] }
+"ui.virtual.jump-label" = { fg = "ansiBrightRed", modifiers = ["bold"] }
 
 "ui.debug.breakpoint" = "urgent"
 "ui.debug.active" = "attention"
@@ -154,6 +154,8 @@
 accent = "#dbbb6f"
 accentBright = "#e3c885"
 accentFill = "#c4932a"
+ansiBrightBlack = "#9aa2b3"
+ansiBrightRed = "#e6a8a2"
 attention = "#c4808a"
 attentionAlt = "#d6936a"
 bg = "#292c33"
@@ -166,7 +168,6 @@ brandPurpleBright = "#b095e0"
 cyan = "#7da6a4"
 fg = "#e8e6e1"
 fgDisabled = "#666666"
-fgMuted = "#5a7a8a"
 fgSecondary = "#c5c8c6"
 ink = "#20203e"
 ivory = "#f5ead0"
@@ -175,4 +176,3 @@ success = "#4a8a5e"
 successBright = "#5fa073"
 successFill = "#2d6644"
 urgent = "#a04540"
-urgentBright = "#b85a55"

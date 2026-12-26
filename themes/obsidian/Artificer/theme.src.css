@@ -2,11 +2,11 @@
    ARTIFICER · An Obsidian theme
    Cameron's personal design system, ported to Obsidian.
    AuDHD-optimized · Ghostty grey · burnished gold · JetBrains Mono.
-   v0.29.1 · 2026
+   v2.0.0 · 2026
    ═══════════════════════════════════════════════════════════════════════════
 
    How this is structured:
-   1. @font-face blocks — JetBrains Mono + Bricolage Grotesque, self-hosted.
+   1. @font-face blocks — JetBrains Mono, Bricolage Grotesque, Recursive.
    2. Token blocks — :root, .theme-dark, .theme-light. Map every Artificer
       token to its Obsidian counterpart. The system rules (#1–10) are encoded
       as variables; bend them via Style Settings, not by editing this file.
@@ -46,6 +46,12 @@
   font-family: 'Bricolage Grotesque';
   src: url('fonts/bricolage-grotesque-variable.woff2') format('woff2');
   font-weight: 200 800; font-style: normal; font-display: swap;
+}
+/* Recursive — labels, controls, navigation (ADR 0046, ADR 0048). */
+@font-face {
+  font-family: 'Recursive';
+  src: url('fonts/recursive-variable.woff2') format('woff2');
+  font-weight: 300 1000; font-style: normal; font-display: swap;
 }
 
 
@@ -96,7 +102,7 @@
   --background-modifier-border:         var(--art-border);
   --background-modifier-border-hover:   var(--art-fg-secondary);
   --background-modifier-border-focus:   var(--art-accent);
-  --background-modifier-form-field:     var(--art-bg);
+  --background-modifier-form-field:     var(--art-bg-well);
   --background-modifier-error:          color-mix(in oklch, var(--art-urgent-fill) 18%, transparent);
   --background-modifier-error-hover:    color-mix(in oklch, var(--art-urgent-fill) 28%, transparent);
   --background-modifier-success:        color-mix(in oklch, var(--art-success) 22%, transparent);
@@ -152,7 +158,12 @@
   --code-important:   var(--art-urgent);
 
   /* Modals + overlays */
-  --modal-shadow:         0 4px 12px rgba(0, 0, 0, 0.35);
+  /* Line and depth (ADR 0048), mixed from the tokens above. */
+  --art-edge:            rgba(255, 255, 255, 0.08);
+  --art-bg-sheet:        var(--art-bg-overlay);
+  --art-shadow-sink:     inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --art-shadow-pop:      inset 0 1px 0 var(--art-edge), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --modal-shadow:         inset 0 1px 0 var(--art-edge), 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
 
   /* Status bar */
 
@@ -250,7 +261,7 @@
   --background-modifier-border:         var(--art-border);
   --background-modifier-border-hover:   var(--art-fg-secondary);
   --background-modifier-border-focus:   var(--art-accent);
-  --background-modifier-form-field:     var(--art-bg);
+  --background-modifier-form-field:     var(--art-bg-well);
   --background-modifier-error:          color-mix(in oklch, var(--art-urgent-fill) 22%, transparent);
   --background-modifier-error-hover:    color-mix(in oklch, var(--art-urgent-fill) 32%, transparent);
   --background-modifier-success:        color-mix(in oklch, var(--art-success) 24%, transparent);
@@ -284,7 +295,7 @@
   --link-decoration-thickness: 1px;
   --link-unresolved-color: var(--art-attention);
 
-  --code-background: color-mix(in oklch, var(--art-bg-inactive) 90%, var(--art-bg));
+  --code-background: var(--art-bg-well);
   --code-normal:     var(--art-fg);
   --code-comment:    var(--art-fg-disabled);
   --code-keyword:    var(--art-brand-purple);
@@ -300,7 +311,12 @@
   --tag-background-hover: var(--art-accent-fill);
   --tag-color-hover:  var(--art-on-accent);
 
-  --modal-shadow: 0 4px 12px rgba(13, 27, 42, 0.18);
+  /* Line and depth (ADR 0048), mixed from the tokens above. */
+  --art-edge:            rgba(255, 255, 255, 0.6);
+  --art-bg-sheet:        color-mix(in srgb, white 65%, var(--art-bg));
+  --art-shadow-sink:     inset 0 1px 2px rgba(74, 60, 30, 0.2);
+  --art-shadow-pop:      inset 0 1px 0 var(--art-edge), 0 2px 8px rgba(74, 60, 30, 0.2);
+  --modal-shadow: inset 0 1px 0 var(--art-edge), 0 2px 4px rgba(74, 60, 30, 0.14), 0 24px 48px -18px rgba(74, 60, 30, 0.4);
 
   /* Light: note/question move to --art-steel-fill (4.47:1). --art-accent and
      --art-attention are both brown on cream (OKLab ΔE 0.038), so warning and
@@ -346,6 +362,12 @@
 
 /* ── Face-shared Obsidian mappings (parity #261) ── */
 .theme-dark, .theme-light {
+  /* Line and depth (ADR 0048). Lines carry structure. A step up is for what
+     floats, a step down is for what you type into. */
+  --art-bg-rail:         color-mix(in srgb, var(--art-bg-inactive) 35%, var(--art-bg));
+  --art-bg-well:         color-mix(in srgb, var(--art-bg-inactive) 55%, var(--art-bg));
+  --art-border-control:  color-mix(in srgb, var(--art-fg-secondary) 72%, var(--art-bg));
+
   /* Headings */
   --h1-color: var(--art-fg);
   --h2-color: var(--art-fg);
@@ -360,7 +382,7 @@
   --tag-border-width: 1px;
   --tag-padding-x:    8px;
   --tag-padding-y:    2px;
-  --tag-radius:       4px;
+  --tag-radius:       3px;
   --tag-weight:       500;
 
   /* Links — external / unresolved (structural) */
@@ -373,7 +395,7 @@
   --code-operator:    var(--art-fg-secondary);
   --code-punctuation: var(--art-fg-secondary);
   --code-size:        14px;
-  --code-radius:      var(--art-radius-md, 8px);
+  --code-radius:      4px;
   --code-padding:     var(--size-4-4) var(--size-4-6);
 
   /* Bold / italic / highlight */
@@ -384,11 +406,14 @@
   --strikethrough-color: var(--art-fg-secondary);
 
   /* Blockquote */
-  --blockquote-background-color: transparent;
-  --blockquote-border-color:     var(--art-accent);
-  --blockquote-border-thickness: 2px;
+  --blockquote-background-color: var(--art-bg-raised);
+  --blockquote-border-color:     color-mix(in srgb, var(--art-fg-secondary) 45%, var(--art-bg));
+  --blockquote-border-thickness: 0;
   --blockquote-color:            var(--art-fg-secondary);
   --blockquote-font-style:       italic;
+
+  /* Embed — Obsidian draws its own left bar from this; the hairlines replace it */
+  --embed-border-start: 0;
 
   /* Table */
   --table-background:               transparent;
@@ -413,7 +438,7 @@
   --checkbox-color:        var(--art-accent-fill);
   --checkbox-color-hover:  var(--art-accent);
   --checkbox-marker-color: var(--art-on-accent);
-  --checkbox-border-color: var(--art-border);
+  --checkbox-border-color: var(--art-border-control);
   --checkbox-border-color-hover: var(--art-fg-secondary);
   --checkbox-border-width: 1px;
   --checkbox-radius:       3px;
@@ -423,22 +448,22 @@
 
   /* Inputs */
   --input-height:           36px;
-  --input-radius:           4px;
+  --input-radius:           3px;
   --input-border-width:     1px;
-  --input-shadow:           none;
-  --input-shadow-hover:     none;
+  --input-shadow:           var(--art-shadow-sink);
+  --input-shadow-hover:     var(--art-shadow-sink);
 
   /* Modals + overlays — structural (shadow stays per-face) */
-  --modal-background: var(--art-bg-overlay);
-  --modal-border-width: 1px;
+  --modal-background: var(--art-bg-sheet);
+  --modal-border-width: 0;
   --modal-border-color: var(--art-border);
-  --modal-radius:       12px;
+  --modal-radius:       6px;
   --dialog-width:       480px;
   --dialog-max-width:   90vw;
   --prompt-input-height: 44px;
-  --prompt-border-radius: 12px;
+  --prompt-border-radius: 6px;
   --prompt-border-color:  var(--art-border);
-  --prompt-border-width:  1px;
+  --prompt-border-width:  0;
 
   /* Scrollbar */
   --scrollbar-active-thumb-bg: var(--art-fg-disabled);
@@ -484,7 +509,7 @@
 
   /* Calendar / accent for active items */
   --nav-item-color-active:      var(--art-accent);
-  --nav-item-background-active: color-mix(in oklch, var(--art-accent) 14%, transparent);
+  --nav-item-background-active: transparent;   /* a gold line under the name marks it */
 
   /* Graph view */
   --graph-line:      var(--art-border);
@@ -496,15 +521,14 @@
   --graph-text:      var(--art-fg);
 
   /* Callout — structural (color values stay per-face) */
-  --callout-radius:        8px;
+  --callout-radius:        0;
   --callout-border-width:  1px;
-  --callout-border-opacity: 0;
-  --callout-padding:       16px 24px 16px 32px;   /* system: --s-md --s-lg, left clears the inset rule */
-  --art-callout-rule-inset: 16px;
+  --callout-border-opacity: 1;
+  --callout-padding:       16px 0;
   --callout-blend-mode:    normal;
   --callout-title-padding: 0;
-  --callout-title-color:   var(--art-fg);   /* tier color rides the rule + icon only */
-  --callout-title-weight:  700;
+  --callout-title-color:   color-mix(in srgb, var(--callout-color, var(--art-fg)) 85%, var(--art-fg));
+  --callout-title-weight:  600;
   --callout-title-size:    var(--font-text-size);
   --callout-content-padding: 8px 0 0 0;
   --callout-content-background: transparent;
@@ -513,20 +537,22 @@
 
 /* ═══════════════════════════════════════════════════════════════════════
    GLOBAL FONT STACKS
-   On tool surfaces (chrome/sidebar/tabs/status) → JetBrains Mono.
+   Chrome (sidebar, tabs, status, menus, settings) → Recursive.
+   Data (code, properties, tables, tags) → JetBrains Mono.
    On document surfaces (the actual note body) → Bricolage Grotesque, the
    system's --font-body face (ADR 0046).
    The user can override via Style Settings.
    ═══════════════════════════════════════════════════════════════════════ */
 .theme-dark, .theme-light {
   --art-font-mono: 'JetBrains Mono', 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --art-font-interface: 'Recursive', 'Source Sans 3', system-ui, -apple-system, sans-serif;
   --art-font-sans: 'Bricolage Grotesque', 'Source Sans 3', system-ui, -apple-system, sans-serif;
 
   /* Obsidian's font tokens */
-  --font-default:        var(--art-font-mono);
+  --font-default:        var(--art-font-interface);
   --font-text-theme:     var(--art-font-sans);
   --font-monospace-theme:var(--art-font-mono);
-  --font-interface-theme:var(--art-font-mono);
+  --font-interface-theme:var(--art-font-interface);
 
   --font-text-size:      16px;
   --font-smaller:        13px;
@@ -543,25 +569,25 @@
   --font-bold:           700;
 
   /* Heading sizes — Artificer scale, slightly tighter for note body */
-  --h1-size:    28px;
-  --h1-weight:  700;
+  --h1-size:    32px;
+  --h1-weight:  600;
   --h1-line-height: 1.3;
   --h1-style:   normal;
   --h1-variant: normal;
-  --h2-size:    22px;
-  --h2-weight:  700;
+  --h2-size:    26px;
+  --h2-weight:  500;
   --h2-line-height: 1.35;
-  --h3-size:    18px;
-  --h3-weight:  700;
+  --h3-size:    21px;
+  --h3-weight:  500;
   --h3-line-height: 1.4;
-  --h4-size:    15px;
+  --h4-size:    17px;
   --h4-weight:  600;
   --h4-line-height: 1.4;
-  --h5-size:    14px;
+  --h5-size:    15px;
   --h5-weight:  600;
   --h5-line-height: 1.4;
-  --h6-size:    13px;
-  --h6-weight:  500;
+  --h6-size:    14px;
+  --h6-weight:  600;
   --h6-line-height: 1.4;
 
   /* Heading face — Obsidian's app.css reads --hN-font on BOTH reading-view
@@ -569,23 +595,24 @@
      face). Remapping the var reaches every surface at Obsidian's own
      specificity, the way style D does with --hN-color. The inline title is a
      div, not an h1; it reads its own pair. */
-  --h1-font: var(--art-font-mono);
-  --h2-font: var(--art-font-mono);
-  --h3-font: var(--art-font-mono);
-  --h4-font: var(--art-font-mono);
-  --h5-font: var(--art-font-mono);
-  --h6-font: var(--art-font-mono);
-  --inline-title-font: var(--art-font-mono);
-  --inline-title-weight: 700;
+  --h1-font: var(--art-font-sans);
+  --h2-font: var(--art-font-sans);
+  --h3-font: var(--art-font-sans);
+  --h4-font: var(--art-font-sans);
+  --h5-font: var(--art-font-sans);
+  --h6-font: var(--art-font-sans);
+  --inline-title-font: var(--art-font-sans);
+  --inline-title-weight: 600;
+  --inline-title-size: 36px;
 
   --line-height-normal: 1.6;
   --line-height-tight:  1.3;
 
   /* Radius scale */
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 12px;
-  --radius-xl: 16px;
+  --radius-s: 3px;
+  --radius-m: 4px;
+  --radius-l: 6px;
+  --radius-xl: 8px;
 
   /* Heading style — D (all-gold) is default. Switch via Style Settings or by
      adding theme-heading-a / theme-heading-b / theme-heading-c on <body>. */
@@ -601,7 +628,7 @@
 .workspace-tab-header-container {
   background: var(--art-bg);
   border-bottom: 1px solid var(--art-border);
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
 }
 
 /* Ribbon — vertical strip on the left */
@@ -630,22 +657,27 @@
    inherit Obsidian's app-level translucency (vibrancy / blur backdrop). */
 body:not(.artificer-translucent) .workspace-split.mod-left-split,
 body:not(.artificer-translucent) .workspace-split.mod-right-split {
-  background: var(--art-bg-raised);
+  background: var(--art-bg-rail);
 }
 body.artificer-translucent .workspace-split.mod-left-split,
 body.artificer-translucent .workspace-split.mod-right-split {
   background: transparent;
 }
 .nav-folder-title, .nav-file-title {
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
   font-size: 13px;
   border-radius: var(--radius-s);
   color: var(--art-fg-secondary);
 }
 .nav-file-title.is-active,
 .nav-folder.has-focus > .nav-folder-title {
-  background: color-mix(in oklch, var(--art-accent) 12%, transparent);
   color: var(--art-fg);
+}
+/* The current file: a gold line under its name. Same weight, so nothing moves. */
+.nav-file-title.is-active > .nav-file-title-content,
+.nav-folder.has-focus > .nav-folder-title > .nav-folder-title-content {
+  text-decoration: underline var(--art-accent) 2px;
+  text-underline-offset: 4px;
 }
 @media (hover: hover) {
   .nav-file-title:hover,
@@ -668,10 +700,12 @@ body.artificer-translucent .workspace-split.mod-right-split {
    .workspace-tab-header; without this the active row inherits the desktop
    solid-bg rule and renders as a heavy, hard-edged box. Replace it with the
    subtle accent tint the desktop nav uses (see .nav-file-title.is-active). */
-.is-mobile .workspace-drawer { background: var(--art-bg-overlay); }
+.is-mobile .workspace-drawer { background: var(--art-bg-rail); }
 .is-mobile .workspace-drawer .workspace-tab-header.is-active {
-  background: color-mix(in oklch, var(--art-accent) 12%, transparent);
+  background: none;
   color: var(--art-fg);
+  text-decoration: underline var(--art-accent) 2px;
+  text-underline-offset: 4px;
   border-radius: var(--radius-s);
 }
 
@@ -769,7 +803,7 @@ body.artificer-translucent .workspace-split.mod-right-split {
    top corners, the side borders and the three-layer shadow (row 7). */
 .is-mobile .prompt,
 .is-mobile .suggestion-container {
-  background-color: var(--art-bg-overlay);
+  background-color: var(--art-bg-sheet);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -780,8 +814,9 @@ body.artificer-translucent .workspace-split.mod-right-split {
 }
 .is-phone .prompt,
 .is-phone .modal {
+  border: 0 solid var(--art-border);
   border-radius: 0;
-  border-width: 1px 0 0;
+  border-top-width: 1px;
   box-shadow: none;
 }
 /* Selected row: Obsidian's mobile pill radius plus an 18% gold tint read as a
@@ -824,8 +859,8 @@ body.artificer-translucent .workspace-split.mod-right-split {
    ═══════════════════════════════════════════════════════════════════════ */
 .workspace-tab-header {
   background: transparent;
-  border-right: 1px solid var(--art-border);
-  font-family: var(--font-interface, var(--art-font-mono));
+  border-right: 0;
+  font-family: var(--font-interface, var(--art-font-interface));
   font-size: 12px;
   color: var(--art-fg-secondary);
   position: relative;
@@ -866,11 +901,6 @@ body:not(.is-mobile) .workspace-leaf.mod-active .view-content {
   opacity: 1;
   filter: none;
 }
-/* Active editor leaf: gold left rail */
-.workspace-split .workspace-leaf.mod-active > .workspace-leaf-content {
-  box-shadow: inset 2px 0 0 var(--art-accent);
-}
-
 
 /* ═══════════════════════════════════════════════════════════════════════
    EDITOR · note body
@@ -892,44 +922,47 @@ body:not(.is-mobile) .workspace-leaf.mod-active .view-content {
 }
 
 /* Headings: four swappable styles. Default is "d-gold" (all headings in the
-   burnished accent); the mono/700 A base still applies underneath every
-   style. Use body class theme-heading-a / -b / -c to switch. */
+   burnished accent, body face). Use body class theme-heading-a / -b / -c to switch. */
 
-/* A · all mono, 700, scale down (Artificer headlineLg/Md exact) */
+/* Base: every heading is the body face; weight and size carry the level. */
+:is(.markdown-rendered, .markdown-preview-view, .markdown-source-view) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--art-font-sans);
+  letter-spacing: -0.01em;
+}
+/* A · all mono, 700: the look before ADR 0048. */
+body.theme-heading-a, .theme-heading-a-mono {
+  --h1-font: var(--art-font-mono); --h2-font: var(--art-font-mono); --h3-font: var(--art-font-mono);
+  --h4-font: var(--art-font-mono); --h5-font: var(--art-font-mono); --h6-font: var(--art-font-mono);
+  --inline-title-font: var(--art-font-mono); --inline-title-weight: 700;
+}
 .theme-heading-a-mono :is(h1, h2, h3, h4, h5, h6),
-:not(.theme-heading-b):not(.theme-heading-c) :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view) :is(h1, h2, h3, h4, h5, h6) {
+body.theme-heading-a :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view) :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--art-font-mono);
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 /* Live Preview headings are .cm-header-N spans, not h1…h6; the inline
    title is a div. Both fall through the element-keyed rule above. The
    --hN-font / --inline-title-font vars carry the face; this belt carries
-   the A-base letter-spacing (no var for it) and keeps the face on builds
-   that read the var late. Low specificity on purpose. No font-weight: it
+   the base letter-spacing (no var for it). Low specificity on purpose. No font-weight: it
    flows from --hN-weight / --inline-title-weight. Styles B and C target
    only real h1…h6, so they have no Live Preview arm to protect here. */
 .cm-s-obsidian .cm-header,
 .inline-title {
-  font-family: var(--art-font-mono);
   letter-spacing: -0.01em;
 }
 
 /* B · gold accent rule under H1, smaller headings in steel */
 body.theme-heading-b :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view) h1 {
-  font-family: var(--art-font-mono);
-  font-weight: 700;
+  font-weight: 500;
   padding-bottom: 8px; /* tuned */
-  border-bottom: 2px solid var(--art-accent);
+  border-bottom: 3px double var(--art-accent);
 }
 body.theme-heading-b :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view) h2 {
-  font-family: var(--art-font-mono);
   color: var(--art-accent);
-  font-weight: 700;
+  font-weight: 500;
 }
 body.theme-heading-b :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view) :is(h3, h4, h5, h6) {
-  font-family: var(--art-font-mono);
   color: var(--art-steel);
   font-weight: 600;
 }
@@ -950,8 +983,8 @@ body.theme-heading-c :is(.markdown-rendered, .markdown-preview-view) h6::before 
 /* D · all headings in the burnished accent — the "OG gold" look (ADR 0006's
    canonical form, folded in from the owner's vault snippet). Obsidian paints
    headings in reading view AND Live Preview from --h1..--h6-color, so
-   remapping the six vars covers both without selector fights; the A-style
-   mono/700 base still applies underneath. */
+   remapping the six vars covers both without selector fights; the base
+   above carries the face. */
 body.theme-heading-d,
 body:not(.theme-heading-a):not(.theme-heading-b):not(.theme-heading-c) {
   --h1-color: var(--art-accent);
@@ -1012,8 +1045,9 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
 /* Code blocks */
 .markdown-rendered pre, .markdown-preview-view pre {
   background: var(--code-background);
-  border: 1px solid var(--art-border);
-  border-radius: var(--radius-m);
+  border: 0;
+  border-radius: var(--code-radius);
+  box-shadow: var(--art-shadow-sink);
   padding: 16px 24px; /* tuned */
 }
 .markdown-rendered pre code,
@@ -1073,18 +1107,43 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
    been the default since v0.6.4). Opted-in v0.6.1–v0.6.3 users see no change
    — the value they toggled is already the default. */
 
-/* Blockquote — gold left rail.
-   Structure (rail + padding) lives on the block-level element. The
-   .cm-quote class is applied to multiple spans per line in CodeMirror
-   source mode — putting border-left + padding-left there yields doubled
-   bars and stair-stepped indents. Color-only on the span; structure on
-   the line/block element. */
+/* Blockquote — a double rule above and below, no box and no left bar (#564,
+   ADR 0048), like the article sheet. Structure lives on the block or the line,
+   never on .cm-quote: CodeMirror puts that class on several spans per line. */
 .markdown-rendered blockquote,
-.markdown-preview-view blockquote,
-.HyperMD-quote {
-  border-left: 2px solid var(--art-accent);
+.markdown-preview-view blockquote {
   background: transparent;
-  padding-left: 16px; /* tuned */
+  border: 0 double var(--blockquote-border-color);
+  border-block-width: 3px;
+  padding: var(--size-4-3) 0;
+}
+.markdown-rendered blockquote blockquote,
+.markdown-preview-view blockquote blockquote {
+  border-block-style: solid; border-block-width: 1px;
+  margin-inline-start: var(--size-4-6);
+}
+.markdown-rendered blockquote > :first-child,
+.markdown-preview-view blockquote > :first-child { margin-top: 0; }
+.markdown-rendered blockquote > :last-child,
+.markdown-preview-view blockquote > :last-child { margin-bottom: 0; }
+/* Editor: a quote is a run of sibling lines, so the first line draws the top
+   rule and the last draws the bottom one. Vertical space is padding, never
+   margin: CodeMirror mis-measures line margins. The long selectors outrank
+   Obsidian's own .HyperMD-quote bar, which is its ::before. */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+  background: transparent;
+  border: 0 double var(--blockquote-border-color);
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote::before { content: none; }
+/* Quoted code keeps its code fill. */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote.HyperMD-codeblock { background: var(--code-background); }
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:not(.HyperMD-quote + .HyperMD-quote) {
+  border-top-width: 3px;
+  padding-top: var(--size-4-3);
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:not(:has(+ .HyperMD-quote)) {
+  border-bottom-width: 3px;
+  padding-bottom: var(--size-4-3);
 }
 .markdown-rendered blockquote,
 .markdown-preview-view blockquote,
@@ -1127,16 +1186,15 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
   border-collapse: collapse;
 }
 .markdown-rendered th {
-  font-family: var(--art-font-sans);
-  font-size: 12px;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--art-fg-secondary);
 }
 .markdown-rendered td, .markdown-rendered th {
   border-bottom: 1px solid var(--art-border);
-  padding: 8px 16px; /* tuned */
+  border-inline-width: 0;
+  padding: 8px 16px 8px 0; /* tuned */
 }
 @media (hover: hover) {
   .markdown-rendered tbody tr:hover { background: var(--art-bg-raised); }
@@ -1179,7 +1237,7 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
   background: color-mix(in oklch, var(--art-accent-fill) 14%, transparent);
   color: var(--art-accent);
   padding: 2px 8px; /* tuned */
-  border-radius: 4px; /* tuned */
+  border-radius: var(--tag-radius);
   text-decoration: none;
   border: none;
 }
@@ -1189,8 +1247,8 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
 .HyperMD-task-line input[type="checkbox"] {
   appearance: none; -webkit-appearance: none;
   width: 16px; height: 16px;
-  background: var(--art-bg);
-  border: 1px solid var(--art-border);
+  background: var(--art-bg-well);
+  border: 1px solid var(--art-border-control);
   border-radius: 3px;
   cursor: pointer;
   vertical-align: -3px;
@@ -1216,11 +1274,11 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
    COMMAND PALETTE / QUICK SWITCHER / MODALS
    ═══════════════════════════════════════════════════════════════════════ */
 .modal, .prompt {
-  background: var(--art-bg-overlay);
-  border: 1px solid var(--art-border);
+  background: var(--art-bg-sheet);
+  border: 0;
   border-radius: var(--radius-l);
   box-shadow: var(--modal-shadow);
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
 }
 .modal-bg, .prompt-bg {
   background: rgba(0, 0, 0, 0.55);
@@ -1229,10 +1287,12 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
   background: rgba(13, 27, 42, 0.4);
 }
 .prompt-input {
-  background: var(--art-bg);
-  border: 1px solid var(--art-border);
-  border-radius: var(--radius-s);
-  font-family: var(--font-interface, var(--art-font-mono));
+  background: var(--art-bg-well);
+  border: 0 solid var(--art-border-control);
+  border-bottom-width: 1px;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  box-shadow: var(--art-shadow-sink);
+  font-family: var(--font-interface, var(--art-font-interface));
   font-size: 14px;
   color: var(--art-fg);
 }
@@ -1241,7 +1301,7 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
   outline: none;
 }
 .suggestion-item {
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
   font-size: 13px;
   color: var(--art-fg);
   padding: 8px 12px; /* tuned */
@@ -1253,7 +1313,7 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
 }
 .suggestion-item .suggestion-hotkey,
 .suggestion-item .suggestion-aux {
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
   font-size: 11px;
   color: var(--art-fg-secondary);
 }
@@ -1262,6 +1322,25 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
 /* ═══════════════════════════════════════════════════════════════════════
    BUTTONS — destructive / warning actions
    ═══════════════════════════════════════════════════════════════════════ */
+/* What you press moves: a lit top edge, down 1px while held (ADR 0048). */
+button.mod-cta,
+button.mod-warning {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+button.mod-cta:active,
+button.mod-warning:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* What you type into sits a step down, with one visible edge under it.
+   Property fields stay bare: they are cells, not form fields. */
+:is(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="email"], textarea):not([class*="metadata-"]):not(.prompt-input) {
+  background: var(--art-bg-well);
+  border: 0 solid var(--art-border-control);
+  border-bottom-width: 1px;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  box-shadow: var(--art-shadow-sink);
+}
 /* Without this, .mod-warning inherits Obsidian's translucent error tint
    (--background-modifier-error), which reads muddy next to a solid Cancel.
    Give it a crisp, solid terracotta fill to match the destructive intent. */
@@ -1302,7 +1381,7 @@ button.mod-warning:focus-visible,
 }
 
 .status-bar {
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--art-fg-secondary);
@@ -1310,8 +1389,7 @@ button.mod-warning:focus-visible,
 }
 body:not(.artificer-translucent) .status-bar { background: var(--art-bg); }
 body.artificer-translucent .status-bar { background: transparent; }
-.status-bar-item { padding: 0 12px; border-right: 1px solid var(--art-border); }
-.status-bar-item:last-child { border-right: none; }
+.status-bar-item { padding: 0 12px; }
 
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1336,23 +1414,24 @@ body {
   --setting-items-divider-color: var(--background-modifier-border);
 }
 .modal.mod-settings {
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
 }
 .setting-item { margin-bottom: 0; }
 .modal.mod-settings .vertical-tab-header {
-  background: var(--art-bg-raised);
+  background: var(--art-bg-rail);
   border-right: 1px solid var(--art-border);
 }
 .modal.mod-settings .vertical-tab-nav-item {
-  font-family: var(--font-interface, var(--art-font-mono));
+  font-family: var(--font-interface, var(--art-font-interface));
   font-size: 13px;
   color: var(--art-fg-secondary);
   border-radius: var(--radius-s);
 }
 .modal.mod-settings .vertical-tab-nav-item.is-active {
-  background: color-mix(in oklch, var(--art-accent) 14%, transparent);
+  background: none;
   color: var(--art-fg);
-  box-shadow: inset 2px 0 0 var(--art-accent);
+  text-decoration: underline var(--art-accent) 2px;
+  text-underline-offset: 4px;
 }
 /* Base setting-item layout — applies everywhere, including plugin setting
    tabs that render OUTSIDE .modal.mod-settings. Without this they fall back to
@@ -1713,7 +1792,7 @@ body:not(.is-mobile).art-tex-dots .workspace-split.mod-right-split::after {
 
 /* 3 · DECO LINE — a faint apothecary hatch behind callout bodies, drawn from
    token ink only (no raw colour). */
-body:not(.is-mobile).art-tex-callout-line .callout { position: relative; isolation: isolate; }
+body:not(.is-mobile).art-tex-callout-line .callout { position: relative; isolation: isolate; padding-inline: var(--size-4-4); }
 body:not(.is-mobile).art-tex-callout-line .callout::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   background-image: repeating-linear-gradient(45deg,
@@ -1727,6 +1806,8 @@ body:not(.is-mobile).theme-light.art-tex-callout-line .callout::after { opacity:
 body:not(.is-mobile).art-tex-raised .callout,
 body:not(.is-mobile).art-tex-raised .markdown-embed,
 body:not(.is-mobile).art-tex-raised .internal-embed.media-embed {
+  background-color: var(--art-bg-raised);
+  padding-inline: var(--size-4-4);
   box-shadow: 4px 6px 14px 1px rgba(0,0,0,.20), 9px 12px 30px 2px rgba(0,0,0,.14);
 }
 body:not(.is-mobile).theme-light.art-tex-raised .callout,
@@ -1838,26 +1919,28 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
    FRONTMATTER / PROPERTIES
    ═══════════════════════════════════════════════════════════════════════ */
 .metadata-container {
-  background: color-mix(in oklch, var(--background-secondary) 60%, transparent);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
+  /* Rows between two hairlines, no box. */
+  background: transparent;
+  border: 1px solid var(--art-border);
+  border-width: 1px 0;
+  border-radius: 0;
   padding: 0;
   margin-bottom: var(--size-4-6);
 }
 .metadata-property {
-  padding: var(--size-4-1) var(--size-4-3);
+  padding: var(--size-4-1) 0;
   border-bottom: 1px solid var(--background-modifier-border);
   font-family: var(--font-monospace);
   font-size: var(--font-smaller);
 }
 .metadata-property:last-child { border-bottom: none; }
-.metadata-property-key { color: var(--art-accent); font-weight: 500; }
-.metadata-property-key-input { font-family: var(--font-monospace) !important; font-size: 12px; }
+.metadata-property-key { color: var(--art-fg-secondary); font-weight: 500; }
+.metadata-property-key-input { font-family: var(--font-interface, var(--art-font-interface)) !important; font-size: 13px; }
 .metadata-property[data-property-type="tags"] .multi-select-pill,
 .multi-select-pill {
   background: color-mix(in oklch, var(--text-accent) 14%, transparent) !important;
   color: var(--text-accent) !important;
-  border-radius: 4px !important; /* tuned */
+  border-radius: var(--radius-s) !important;
   font-size: 11px !important;
   padding: 2px 8px !important; /* tuned */
 }
@@ -1870,12 +1953,12 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
    HOVER POPOVER (link preview)
    ═══════════════════════════════════════════════════════════════════════ */
 .popover.hover-popover {
-  background: var(--background-primary-alt) !important;
-  border: 1px solid var(--background-modifier-border) !important;
-  border-radius: var(--radius-m) !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,.4) !important;
+  background: var(--art-bg-sheet) !important;
+  border: 0 !important;
+  border-radius: var(--radius-l) !important;
+  box-shadow: var(--modal-shadow) !important;
 }
-.theme-light .popover.hover-popover { box-shadow: 0 8px 24px rgba(13,27,42,.18) !important; }
+.popover.hover-popover :is(.markdown-preview-view, .markdown-rendered) { background-color: transparent; }
 .popover.hover-popover .markdown-embed-title { display: none; }
 .popover.hover-popover .markdown-preview-view { padding: 16px 18px !important; } /* tuned */
 
@@ -1883,15 +1966,14 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
    CONTEXT MENU
    ═══════════════════════════════════════════════════════════════════════ */
 .menu {
-  background: var(--background-primary-alt);
-  border: 1px solid var(--background-modifier-border);
+  background: var(--art-bg-sheet);
+  border: 0;
   border-radius: var(--radius-m);
-  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  box-shadow: var(--art-shadow-pop);
   padding: 6px;
-  font-family: var(--font-monospace);
-  font-size: 12px;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
 }
-.theme-light .menu { box-shadow: 0 8px 24px rgba(13,27,42,.18); }
 .menu-item {
   border-radius: var(--radius-s);
   padding: 6px 10px;
@@ -1922,60 +2004,63 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
 }
 .menu-section-label {
   padding: 4px 10px; /* tuned */
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
    TOOLTIP
    ═══════════════════════════════════════════════════════════════════════ */
 .tooltip {
-  background: var(--background-primary-alt) !important;
-  border: 1px solid var(--background-modifier-border) !important;
-  border-radius: 4px !important; /* tuned */
+  background: var(--art-bg-sheet) !important;
+  border: 0 !important;
+  border-radius: var(--radius-s) !important;
   padding: 4px 8px !important; /* tuned */
-  font-family: var(--font-monospace) !important;
-  font-size: 11px !important;
+  font-family: var(--font-interface, var(--art-font-interface)) !important;
+  font-size: 12px !important;
   color: var(--text-normal) !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,.3) !important;
+  box-shadow: var(--art-shadow-pop) !important;
 }
 .tooltip .tooltip-arrow { display: none !important; }
 
 /* ═══════════════════════════════════════════════════════════════════════
    NOTICE TOASTS
    ═══════════════════════════════════════════════════════════════════════ */
+/* A notice floats, so it is a step up; a double rule carries its tier. */
 .notice {
-  background: var(--background-primary-alt);
-  border: 1px solid var(--background-modifier-border);
-  border-left: 2px solid var(--text-accent);
-  border-radius: var(--radius-m);
+  background: var(--art-bg-sheet);
+  border: 0 double var(--art-notice-rule, var(--art-border-control));
+  border-block-width: 3px;
+  border-radius: 0;
   padding: 10px 14px;
-  font-family: var(--font-monospace);
-  font-size: 12px;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
   color: var(--text-normal);
-  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  box-shadow: var(--modal-shadow);
   font-variant-numeric: tabular-nums;
 }
-.notice.mod-success { border-left-color: var(--text-success); }
-.notice.mod-warning { border-left-color: var(--text-warning); }
-.notice.mod-error   { border-left-color: var(--text-error); }
+.notice.mod-success { --art-notice-rule: var(--text-success); }
+.notice.mod-warning { --art-notice-rule: var(--art-accent); }
+.notice.mod-error   { --art-notice-rule: var(--text-error); }
 
 /* ═══════════════════════════════════════════════════════════════════════
    EMBEDDED NOTES, IMAGES, MERMAID
    ═══════════════════════════════════════════════════════════════════════ */
+/* A note embed is a figure: a hairline above and below, no box, no left bar
+   (#564, ADR 0048). */
 .markdown-embed {
-  border: 1px solid var(--background-modifier-border);
-  border-left: 2px solid var(--text-accent);
-  border-radius: 0 var(--radius-m) var(--radius-m) 0;
-  padding: 14px 18px;
+  border: 1px solid var(--art-border);
+  border-width: 1px 0;
+  border-radius: 0;
+  padding: 14px 0;
   margin: var(--size-4-4) 0;
-  background: color-mix(in oklch, var(--background-secondary) 50%, transparent);
+  background: transparent;
 }
+.markdown-embed .markdown-preview-view,
+.markdown-embed .markdown-rendered { background-color: transparent; }
 .markdown-embed-title {
-  font-family: var(--font-monospace);
-  font-size: 11px;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
   color: var(--text-muted);
   margin-bottom: 8px; /* tuned */
 }
@@ -1987,10 +2072,10 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
 .image-embed figcaption,
 .markdown-rendered figcaption,
 .markdown-rendered .image-caption {
-  font-family: var(--font-monospace);
-  font-size: 12px;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
   color: var(--text-muted);
-  text-align: center;
+  text-align: start;
   margin-top: 8px; /* tuned */
   font-variant-numeric: tabular-nums;
 }
@@ -2000,10 +2085,10 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
    the right edge. Point Obsidian's hook at the mono we render in. */
 body { --font-mermaid: var(--font-monospace); }
 .markdown-rendered .mermaid {
-  background: var(--background-primary-alt);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
-  padding: 24px; /* tuned */
+  background: transparent;
+  border: 1px solid var(--art-border);
+  border-width: 1px 0;
+  padding: 24px 0; /* tuned */
   margin: var(--size-4-4) 0;
 }
 /* Obsidian inverts the whole SVG in dark mode (`.theme-dark .mermaid > svg
@@ -2038,10 +2123,8 @@ body { --font-mermaid: var(--font-monospace); }
   stroke-dasharray: 4 3;
 }
 .mermaid .cluster-label, .mermaid .cluster-label span, .mermaid .cluster-label p {
-  font-family: var(--font-interface, var(--art-font-mono)) !important;
-  font-size: 11px !important;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-family: var(--font-interface, var(--art-font-interface)) !important;
+  font-size: 12px !important;
   color: var(--art-fg-secondary) !important;
   fill: var(--art-fg-secondary) !important;
 }
@@ -2059,7 +2142,7 @@ body { --font-mermaid: var(--font-monospace); }
    panel. Back them with the panel's own surface so they mask the edge line,
    and set them quieter than node text, like .dia-edge-label. */
 .mermaid .edgeLabel, .mermaid .edgeLabel p, .mermaid .edgeLabel span, .mermaid .labelBkg {
-  background-color: var(--background-primary-alt) !important;
+  background-color: var(--art-bg) !important;
   color: var(--art-fg-secondary) !important;
   fill: var(--art-fg-secondary) !important;
   font-size: 11px !important;
@@ -2107,17 +2190,12 @@ body { --font-mermaid: var(--font-monospace); }
   font-family: var(--font-monospace);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
-  overflow: hidden;
+  border: 0;
 }
-.dataview.table-view-table thead {
-  background: var(--background-secondary);
-}
+.dataview.table-view-table thead { background: transparent; }
 .dataview.table-view-table th {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
   color: var(--text-muted);
   text-align: left;
   font-weight: 500;
@@ -2134,24 +2212,22 @@ body { --font-mermaid: var(--font-monospace); }
    KANBAN PLUGIN
    ═══════════════════════════════════════════════════════════════════════ */
 .kanban-plugin {
-  font-family: var(--font-monospace);
-  background:
-    radial-gradient(circle at 20% 0%, color-mix(in oklch, var(--text-accent) 4%, transparent), transparent 60%),
-    var(--background-primary);
+  font-family: var(--font-interface, var(--art-font-interface));
+  background: var(--background-primary);
 }
 .kanban-plugin__board { padding: 16px; gap: 12px; } /* tuned */
 .kanban-plugin__lane {
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--art-border);
+  border-radius: 0;
   width: 280px;
 }
 .kanban-plugin__lane-header {
-  padding: 10px 14px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--background-modifier-border);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-interface, var(--art-font-interface));
+  font-size: 13px;
   color: var(--text-muted);
 }
 .kanban-plugin__lane-title-text { color: var(--text-normal); }
@@ -2160,18 +2236,20 @@ body { --font-mermaid: var(--font-monospace); }
   font-variant-numeric: tabular-nums;
 }
 .kanban-plugin__item {
+  /* Cards are lines, like the system .board (ADR 0048). The fill stays, so a
+     card you drag covers what is under it. */
   background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-s);
-  padding: 10px 12px;
-  font-size: 12px;
-  margin-bottom: 6px;
-  transition: border-color 160ms ease, transform 160ms ease;
+  border: 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: 0;
+  padding: 10px 0;
+  font-size: 13px;
+  margin-bottom: 0;
+  transition: border-color 160ms ease;
 }
 @media (hover: hover) {
   .kanban-plugin__item:hover {
     border-color: var(--text-accent);
-    transform: translateY(-1px);
   }
 }
 .kanban-plugin__item-tags .tag {
@@ -2187,14 +2265,10 @@ body { --font-mermaid: var(--font-monospace); }
    ═══════════════════════════════════════════════════════════════════════ */
 .excalidraw .App-toolbar,
 .excalidraw .Island {
-  background: var(--background-primary-alt) !important;
-  border: 1px solid var(--background-modifier-border) !important;
+  background: var(--art-bg-sheet) !important;
+  border: 0 !important;
   border-radius: var(--radius-m) !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,.3) !important;
-}
-.theme-light .excalidraw .App-toolbar,
-.theme-light .excalidraw .Island {
-  box-shadow: 0 2px 8px rgba(13,27,42,.15) !important;
+  box-shadow: var(--art-shadow-pop) !important;
 }
 .excalidraw .ToolIcon__icon {
   color: var(--text-muted);
@@ -2313,10 +2387,10 @@ body.theme-tags-underline .tag {
 
 /* Compact frontmatter */
 body.art-frontmatter-compact .metadata-container {
-  padding: var(--size-4-2) var(--size-4-3);
+  padding: 0;
 }
 body.art-frontmatter-compact .metadata-property {
-  padding: 2px var(--size-4-2);
+  padding: 2px 0;
   font-size: 11px;
 }
 body.art-frontmatter-compact .metadata-property-key {
@@ -2327,9 +2401,7 @@ body.art-frontmatter-compact .metadata-property-key {
 
 /* Soften callout backgrounds — denser padding scale */
 body.callout-blend-mode .callout {
-  --art-callout-rule-inset: 8px;
-  /* left padding clears the inset rule */
-  padding: 8px 12px 8px 24px; /* tuned */
+  padding: 8px 0; /* tuned */
   margin: 8px 0; /* tuned */
 }
 body.callout-blend-mode .callout-title {
@@ -2368,32 +2440,27 @@ body.code-line-numbers .markdown-rendered pre > code .line::before {
   border-radius: var(--tag-radius) !important;
 }
 
-/* Callout — the system .callout (#461, v0.28): a raised card with a 1px
-   neutral frame and an INSET tier rule with rounded ends. Replaces Obsidian's
-   left border, which bends into the corner radius at both ends. The rule is
-   ::before (::after belongs to the deco-line texture). */
+/* Callout — the system .callout (ADR 0048): two hairlines in the tier color
+   with the title in the same color. No fill, no box, no left bar. */
 .callout {
   /* Catch-all colour fallback: any callout type Obsidian doesn't recognise (a
      plugin's custom type, or an alias we haven't mapped) otherwise reads
      Obsidian's default BLUE. Steel keeps it in-palette. Known types override
      this via their higher-specificity [data-callout="…"] rule. (v0.19.0) */
   --callout-default: var(--art-steel);
-  position: relative;
-  background-color: var(--art-bg-raised);
-  /* Style Settings "Callout border tint" mixes the tier into the neutral frame;
-     the default 0 is the system's plain --art-border. */
+  background-color: transparent;
+  /* Style Settings "Callout line tint": 1 is the tier color, 0 a plain line. */
   border-color: color-mix(in oklch, var(--callout-color) calc(var(--callout-border-opacity) * 100%), var(--art-border));
-  border-radius: var(--callout-radius) !important;
+  border-style: solid;
+  border-width: 1px 0;
+  border-radius: 0;
 }
-.callout::before {
-  content: ""; position: absolute; pointer-events: none;
-  left: var(--art-callout-rule-inset); top: var(--art-callout-rule-inset); bottom: var(--art-callout-rule-inset);
-  width: 3px; border-radius: 2px; background: var(--callout-color);
-}
+/* In a run of callouts, one line between each pair. */
+.callout + .callout { border-top-width: 0; margin-top: calc(-1 * var(--size-4-4)); }
+.callout-title { color: color-mix(in srgb, var(--callout-color) 85%, var(--art-fg)); }
 /* Obsidian 1.15 has no [data-callout=note] rule, so note read the default.
    Note takes the system default tier (accent; --art-steel-fill in light). */
 .callout[data-callout="note"] { --callout-color: var(--callout-note); }
-@media (forced-colors: active) { .callout::before { background: CanvasText; forced-color-adjust: none; } }
 
 /* ═══════════════════════════════════════════════════════════════════════
    STYLE SETTINGS — UI controls for the Style Settings community plugin.
@@ -2414,7 +2481,7 @@ settings:
     title: About Artificer
     description: |
       Version {{ARTIFICER_BUILD}}
-      Artificer is a personal design system ported to Obsidian. Defaults are dark, gold, mono.
+      Artificer is a personal design system ported to Obsidian. Defaults are dark, gold, thin lines.
       Every variable below is a real CSS custom property — Style Settings writes them straight
       into :root. If you want to go further, edit theme.css directly; the source tokens at the
       top of the file (--art-bg, --art-accent, --art-attention, etc.) drive everything else.
@@ -2436,16 +2503,16 @@ settings:
   -
     id: font-monospace
     title: Mono font
-    description: Drives code, chrome, identifiers, and all UI surfaces. JetBrains Mono is bundled. Try 'Berkeley Mono', 'Iosevka', or 'IBM Plex Mono'.
+    description: Drives code, properties, tables and tags. JetBrains Mono is bundled. Try 'Berkeley Mono', 'Iosevka', or 'IBM Plex Mono'.
     type: variable-text
     default: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace"
     quotes: false
   -
     id: font-interface
     title: UI / interface font
-    description: Sidebar, tabs, palette, settings. Defaults to mono — match it to the document font for a softer chrome.
+    description: Sidebar, tabs, palette, settings. Recursive is bundled. Set 'JetBrains Mono' to bring back the all-mono chrome.
     type: variable-text
-    default: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace"
+    default: "'Recursive', 'Source Sans 3', system-ui, sans-serif"
     quotes: false
   -
     id: font-text-size
@@ -2474,7 +2541,7 @@ settings:
     id: art-heading-style
     title: Heading style
     description: |
-      A — pure mono, 700 weight.
+      A — JetBrains Mono, 700 weight.
       B — gold rule under H1, steel hierarchy for H3-H6.
       C — source-mode markers (#, ##, ###) prepended in muted gold.
       D — every heading in the burnished accent (the "OG gold" look, default).
@@ -2662,7 +2729,7 @@ settings:
     id: tag-radius
     title: Tag corner radius
     type: variable-number-slider
-    default: 4
+    default: 3
     min: 0
     max: 16
     step: 1
@@ -2676,23 +2743,14 @@ settings:
     level: 2
     collapsed: true
   -
-    id: callout-radius
-    title: Callout radius
-    type: variable-number-slider
-    default: 8
-    min: 0
-    max: 16
-    step: 1
-    format: px
-  -
     id: callout-border-opacity
-    title: Callout border tint
-    description: 0 = neutral frame, 0.4 = strong tier tint (default 0).
+    title: Callout line tint
+    description: 1 = lines in the callout color (default), 0 = plain lines.
     type: variable-number-slider
-    default: 0
+    default: 1
     min: 0
-    max: 0.5
-    step: 0.02
+    max: 1
+    step: 0.1
   -
     id: callout-blend-mode
     title: Soften callout backgrounds
@@ -2718,7 +2776,7 @@ settings:
     id: code-radius
     title: Code block radius
     type: variable-number-slider
-    default: 8
+    default: 4
     min: 0
     max: 16
     step: 1

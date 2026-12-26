@@ -2,6 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Charts</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
@@ -13,7 +30,7 @@
   @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
   .swatch { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-secondary); }
   .swatch i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
-  .palette { display: flex; gap: var(--s-sm); flex-wrap: wrap; }
+  .swatch-row { display: flex; gap: var(--s-sm); flex-wrap: wrap; }
   .ramp { display: inline-flex; height: 18px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
   .ramp > i { width: 36px; height: 100%; display: block; }
   .tooltip-demo { font-family: var(--font-mono); font-size: 12px; pointer-events: none; }
@@ -21,11 +38,10 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main id="main" class="container container--lg container--page">
   <p class="crumb"><a href="README.html">Artificer</a> · Patterns · Charts</p>
-  <h1 class="t-headline-lg">charts.</h1>
+  <h1 class="t-display">charts.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:62ch">
     Artificer doesn't ship a chart library — it ships <b class="anchor">tokens, an aesthetic,
     and templates</b>. Any library that lets you set series colors, axis colors, and grid
@@ -124,7 +140,7 @@
   <h3 class="subsection-title">1 · Grayscale + accent <span style="color:var(--fg-disabled);font-weight:400">— hierarchy mode</span></h3>
   <p class="meta">Use when one series is the answer and the others are context. Series 1 is the accent; the rest are gray.</p>
   <div class="figure">
-    <div class="palette">
+    <div class="swatch-row">
       <span class="swatch"><i style="background:var(--accent)"></i> series 1 — answer</span>
       <span class="swatch"><i style="background:color-mix(in oklch, var(--fg-secondary) 80%, transparent)"></i> ctx</span>
       <span class="swatch"><i style="background:color-mix(in oklch, var(--fg-secondary) 50%, transparent)"></i> ctx</span>
@@ -135,7 +151,7 @@
   <h3 class="subsection-title">2 · Categorical 5 <span style="color:var(--fg-disabled);font-weight:400">— peer mode</span></h3>
   <p class="meta">Use when series are peers (services, regions, products). Cap at 5 — beyond that, regroup.</p>
   <div class="figure">
-    <div class="palette">
+    <div class="swatch-row">
       <span class="swatch series-1"><i style="background:currentColor"></i> series 1</span>
       <span class="swatch series-2"><i style="background:currentColor"></i> series 2</span>
       <span class="swatch series-3"><i style="background:currentColor"></i> series 3</span>
@@ -161,7 +177,7 @@
 
   <h3 class="subsection-title">Diverging (signed deltas) <span style="color:var(--fg-disabled);font-weight:400">— bonus</span></h3>
   <div class="figure">
-    <div class="palette">
+    <div class="swatch-row">
       <span class="swatch"><i style="background:var(--diverge-low)"></i> negative</span>
       <span class="swatch"><i style="background:var(--diverge-mid)"></i> neutral</span>
       <span class="swatch"><i style="background:var(--diverge-high)"></i> positive</span>
@@ -218,20 +234,38 @@
       <div class="figure">
         <div class="cluster" style="--gap:var(--s-lg)">
           <div>
-            <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase">Hourly volume</div>
+            <div class="meta" style="font-size: var(--t-label-xs-size);">Hourly volume</div>
             <span class="sparkbars" role="img" aria-label="hourly volume">
               <span style="height:8px"></span><span style="height:14px"></span><span style="height:10px"></span><span style="height:18px"></span><span style="height:6px"></span><span style="height:12px"></span><span style="height:20px"></span><span style="height:16px"></span><span style="height:9px"></span><span style="height:22px"></span><span style="height:11px"></span><span style="height:7px"></span>
             </span>
           </div>
           <div>
-            <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase">Errors / min</div>
+            <div class="meta" style="font-size: var(--t-label-xs-size);">Errors / min</div>
             <span class="sparkbars" role="img" aria-label="errors per minute">
               <span style="height:2px"></span><span style="height:1px"></span><span style="height:3px"></span><span style="height:0px"></span><span style="height:1px"></span><span style="height:14px;background:var(--urgent)"></span><span style="height:6px;background:var(--urgent)"></span><span style="height:2px"></span><span style="height:1px"></span><span style="height:0px"></span><span style="height:0px"></span><span style="height:1px"></span>
             </span>
           </div>
         </div>
+        <p class="note">Set a bar with an inline <code>height</code>, or with <code>--bar</code> (0–100) from script where a CSP refuses inline styles.</p>
       </div>
     </div>
+  </div>
+
+  <!-- Glyph marks -->
+  <h3 id="glyph-marks" class="subsection-title">Glyph marks <span style="color:var(--fg-secondary);font-weight:400">— "can I paste it?"</span></h3>
+  <div class="figure">
+    <table class="table">
+      <thead><tr><th>Step</th><th>Tokens</th><th>Trend</th></tr></thead>
+      <tbody>
+        <tr><td>Find call sites</td><td class="num">6.4k</td><td><span class="glyph-spark" role="img" aria-label="Tokens rise to the middle, then fall">▁▂▄▅▄▃▂▁</span></td></tr>
+        <tr><td>Rewrite token check</td><td class="num">12.8k</td><td><span class="glyph-spark" role="img" aria-label="Tokens climb steadily">▁▂▃▅▆▇█▇</span></td></tr>
+      </tbody>
+    </table>
+    <div class="cluster cluster--sm" style="margin-top:var(--s-md)">
+      <span class="glyph-meter" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="3" aria-valuetext="3 of 6 steps done">██ ██ ██ <span class="glyph-meter__rest">░░ ░░ ░░</span></span>
+      <span class="note num">3 of 6 steps done</span>
+    </div>
+    <p class="meta" style="font-size:12px;margin-top:var(--s-sm)"><code>.glyph-spark</code> and <code>.glyph-meter</code> are real text, so they copy into a terminal intact. One block per countable step; for a smooth percentage use <code>.progress</code>.</p>
   </div>
 
   <h3 class="subsection-title">Bar — vertical <span style="color:var(--fg-disabled);font-weight:400">— "compare quantities"</span></h3>
@@ -373,7 +407,7 @@
           <path class="fill"  d="M 12 60 A 48 48 0 0 1 108 60" stroke-dasharray="151" stroke-dashoffset="60"/>
         </svg>
         <div class="t-mono-headline-lg num" style="margin-top:var(--s-sm)">60%</div>
-        <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase">Quota</div>
+        <div class="meta" style="font-size: var(--t-label-xs-size);">Quota</div>
       </div>
       <div style="text-align:center">
         <svg class="gauge" viewBox="0 0 120 66">
@@ -381,7 +415,7 @@
           <path class="fill"  d="M 12 60 A 48 48 0 0 1 108 60" stroke-dasharray="151" stroke-dashoffset="20" style="stroke:var(--urgent)"/>
         </svg>
         <div class="t-mono-headline-lg num" style="margin-top:var(--s-sm);color:var(--urgent)">87%</div>
-        <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase">Disk</div>
+        <div class="meta" style="font-size: var(--t-label-xs-size);">Disk</div>
       </div>
     </div>
   </div>
@@ -392,7 +426,7 @@
     <p class="t-body-lg" style="margin:0 0 var(--s-md)"><b class="anchor" style="color:var(--urgent)">Pie/donut charts are permitted only at n ≤ 3 slices,</b> and only when "parts of a whole" is the entire point. For everything else — including parts-of-whole with 4+ slices — use a bar chart.</p>
     <div class="grid-2">
       <div>
-        <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s-sm);color:var(--success)">OK · n = 3</div>
+        <div class="meta" style="font-size: var(--t-label-xs-size);margin-bottom:var(--s-sm);color:var(--success)">OK · n = 3</div>
         <svg viewBox="0 0 120 120" width="160" height="160" aria-label="Pass / fail / pending breakdown">
           <circle cx="60" cy="60" r="50" fill="var(--bg-inactive)"/>
           <path d="M 60 10 A 50 50 0 0 1 109.6 65 L 60 60 Z" class="series-1" fill="currentColor"/>
@@ -406,7 +440,7 @@
         </div>
       </div>
       <div>
-        <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s-sm);color:var(--urgent)">NOT OK · n = 7</div>
+        <div class="meta" style="font-size: var(--t-label-xs-size);margin-bottom:var(--s-sm);color:var(--urgent)">NOT OK · n = 7</div>
         <svg viewBox="0 0 120 120" width="160" height="160" aria-hidden="true">
           <circle cx="60" cy="60" r="50" fill="var(--bg-inactive)"/>
           <g><path d="M 60 10 A 50 50 0 0 1 95 25 L 60 60 Z" fill="var(--series-1)"/>
@@ -437,7 +471,7 @@
           <circle cx="200" cy="32" r="4" class="series-1" fill="currentColor"/>
         </svg>
         <div class="popover tooltip-demo" style="position:absolute;top:0;left:42%;max-width:220px">
-          <div style="font-family:var(--font-sans);font-size: var(--t-label-xs-size);color:var(--fg-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">12:00 UTC</div>
+          <div style="font-family:var(--font-sans);font-size: var(--t-label-xs-size);color:var(--fg-secondary);margin-bottom:4px">12:00 UTC</div>
           <div class="cluster" style="--gap:var(--s-sm);justify-content:space-between"><span>active runs</span><span class="num" style="color:var(--fg);font-weight:700">68</span></div>
           <div class="cluster" style="--gap:var(--s-sm);justify-content:space-between"><span>vs 1h ago</span><span class="num" style="color:var(--success)">+24%</span></div>
         </div>
@@ -495,6 +529,10 @@
 Chart.defaults.borderColor = getCss('--chart-grid');
 Chart.defaults.font.family = 'JetBrains Mono';
 // per-dataset borderColor: getCss('--series-1'), …</pre>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

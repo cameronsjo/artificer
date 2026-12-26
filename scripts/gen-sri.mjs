@@ -30,25 +30,35 @@ const { version } = pkg;
 // module cannot be silently omitted (issue 205 — the behavior modules shipped
 // with no SRI entry while this was a hand-maintained list). Exports order is
 // wire order: stylesheets first, then behavior modules, then tokens.json
-// (fetched, not tagged — manifest entry, no HTML element). `./package.json`
-// is the package's own manifest, not a CDN subresource. Kind comes from the
+// (fetched, not tagged — manifest entry, no HTML element). Kind comes from the
 // extension; an export with an unknown extension fails loudly rather than
 // shipping untagged.
 const KIND = { '.css': 'css', '.js': 'js', '.json': 'json' };
-const FILES = [...new Set(
-  Object.entries(pkg.exports)
-    // `./package.json` is the package's own manifest; `./react` is the
-    // compiled ESM adapter — imported by bundlers, never CDN-script-tagged,
-    // so it gets no SRI entry by design. Conditional exports ({types,
-    // default}) resolve to their runtime `default` target.
-    .filter(([name]) => name !== './package.json' && name !== './react')
-    .map(([, target]) => (typeof target === 'string' ? target : target.default)),
-)].map((target) => {
-  const path = target.replace(/^\.\//, '');
-  const kind = KIND[extname(path)];
-  if (!kind) throw new Error(`gen-sri: no kind for export "${target}" — extend KIND`);
-  return { path, kind };
-});
+// `./package.json` is the package's own manifest; `./react` is the compiled ESM
+// adapter — imported by bundlers, never CDN-script-tagged, so it gets no SRI
+// entry by design.
+const EXEMPT = new Set(['./package.json', './react']);
+
+// Conditional exports ({types, default}) resolve to their runtime `default`.
+export function deriveFiles(exportsMap) {
+  const targets = Object.entries(exportsMap)
+    .filter(([name]) => !EXEMPT.has(name))
+    .map(([name, target]) => {
+      const resolved = typeof target === 'string' ? target : target?.default;
+      if (typeof resolved !== 'string') {
+        throw new Error(`gen-sri: export "${name}" has no string target or string "default" — add one, or exempt it in EXEMPT`);
+      }
+      return resolved;
+    });
+  return [...new Set(targets)].map((target) => {
+    const path = target.replace(/^\.\//, '');
+    const kind = KIND[extname(path)];
+    if (!kind) throw new Error(`gen-sri: no kind for export "${target}" — extend KIND`);
+    return { path, kind };
+  });
+}
+
+export const FILES = deriveFiles(pkg.exports);
 
 const integrity = (relPath) => {
   const buf = readFileSync(join(root, relPath));

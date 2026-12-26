@@ -2,6 +2,7 @@
 
 | User asks for… | Reach for… |
 |---|---|
+| A whole screen to start from | Copy a room: `../../../live-spec/room-console.html` (tool console), `room-workbench.html` (list and editor), `room-comparison.html` (matrix), `room-settings.html` (form), `room-reader.html` (article); shipped primitives only, so keep the classes and swap the data |
 | App shell / full-viewport layout | `../../../live-spec/app-shell.html` — `.app-shell` + `.app-shell__content`; appbar + sidenav + content skeleton for tool surfaces, collapses to the drawer under `--bp-tablet` |
 | Top app bar | `../../../live-spec/app-shell.html` — `.appbar` + `__brand`/`__search`/`__actions`/`__menu-btn`/`__spacer`; sticky tool chrome, clears the notch via `safe-area-inset` |
 | Side navigation | `../../../live-spec/app-shell.html` — `.sidenav` + `.sidenav__group` (+ `.label`/`.count` slots); the section spine, one level deep, `.tree` for deeper |
@@ -13,7 +14,8 @@
 | Confirmation dialog / modal | `../../../live-spec/overlay.html` — `.scrim` + `.modal`, wire `ArtificerFocus.trap()` |
 | Tooltip / popover | `../../../live-spec/overlay.html` — `.tooltip` (label) or `.popover` (body content) |
 | Page layout (sidebar/main) | `../../../live-spec/layout.html` — `.page-shell`, `.container` + `.container--{sm\|md\|lg}` (include the base class); add `.container--page` on a top-level `<main>` for page block padding |
-| Blog / editorial / document top nav / masthead | `../../../live-spec/navigation.html` — `.masthead` (`artificer-editorial.css`), non-sticky document counterpart to `.appbar`; brand via `.wordmark`, toggle via `.theme-toggle--inline` |
+| Blog / editorial / document top nav / masthead | `../../../live-spec/navigation.html` — `.masthead` (`artificer-editorial.css`), non-sticky document counterpart to `.appbar`; brand via `.wordmark`, theme switch at the foot of the page, not here |
+| Reading progress bar on an article | `../../../live-spec/navigation.html#reading-progress` — `.reading-progress` (`artificer-editorial.css`) + `data-reading-progress="<article id>"` + `aria-hidden="true"` with `artificer-reading.js`, then call `ArtificerReading.observe(document)`; a fixed 3px `--accent` bar, separate from the masthead. Opt-in, long articles only, one per page, never on a tool surface |
 | Stacking children | `../../../live-spec/layout.html` — `.stack` (vertical), `.cluster` (horizontal wrap) |
 | Card grid | `../../../live-spec/layout.html` — `.grid-auto` with `--min: 240px`, never hand-rolled flexbox |
 | Command palette / ⌘K / "search anything" | `../../../live-spec/components-extended.html` — `.palette` (= `.palette__search` combobox input + `.listbox` body) on a `.scrim`; `ArtificerOptions.combobox(input, list)` + `ArtificerFocus.trap()`, Esc closes; 5–7 results visible |
@@ -28,6 +30,7 @@
 | Transient toast placement | `../../../live-spec/notifications.html` — mount the `.notif` in a `.toast-region` (fixed corner stack on `--z-toast`); roles set at INSERT: urgent → `alert`, attention/info → `status`, background → none |
 | Tree / file explorer / nested nav | `../../../live-spec/components-extended.html` — `.tree` > `.tree__group` > `.tree__row` (+ `.tree__twisty`, `.tree__leaf`); keyboard ships via `data-tree` / `ArtificerTree.enhance()` |
 | Static / no-JS tree (SSR, docs) | `../../../live-spec/components-extended.html` — `.tree--static` — nested `<details><summary class="tree__row">`; disclosure semantics, no JS |
+| Dense file tree / long docs tree | `../../../live-spec/components-extended.html` — `.tree--dense` on any `.tree` — 24px rows for a mouse, touch unchanged; optional trailing `.count` |
 | Pagination | `../../../live-spec/components-extended.html` — `.pagination` + `.pagination__gap`; `[aria-current=page]`; prev/next disable at ends; counted ranges only |
 | Persistent page banner | `../../../live-spec/components-extended.html` — `.banner` + `--info/attention/urgent/success`; a standing layout band, NOT the transient `.notif` |
 | Split pane / master-detail | `../../../live-spec/composition.html` — `.split-pane` + `.pane--active`/`.pane--inactive`; recession marks the unfocused pane |
@@ -35,28 +38,41 @@
 | Avatar | `../../../live-spec/components.html` — `.avatar` (image or initials) + `--sm`/`--lg`/`--xl`/`--square`; not `.dot` (8px status) or `.badge` (pill) |
 | File upload / dropzone | `../../../live-spec/components.html` — `.file-field` (click-to-browse) → add `.file-field--drop` for a drag well; toggle `.is-dragover` on drag events |
 | Live data indicator | `../../../live-spec/composition.html` — `.live-tick` (pulsing dot) + `.last-updated` (timestamp); auto-updating regions still need an in-UI pause |
+| Stage board / kanban | `../../../live-spec/status.html#board` — `.board` > `.board__col` (`.board__head` + `.board__count`, `.board__list` of `.board__item`, `.board__empty`); stacks below 800px, many stages go in a `.scroll-x` |
+| Lifecycle / where in the process is it | `../../../live-spec/status.html#lifecycle` — `.pips` (one line) or `.lifecycle` on inline SVG (names, side loop, off-ramp); `.is-done` is filled, `.is-current` is a ring, the rest are hollow, so it reads without color. `role="img"` + a label naming the stage |
+| Command to copy | `../../../live-spec/status.html#command` — `.cmd-row` + `.cmd-row__text`/`.cmd-row__status` with `data-copy-row` + `artificer-copy.js`; the status names what was copied |
+| Log tail / live output | `../../../live-spec/status.html#log` — `.log` + `.log__body`/`.log__line`/`.log__time`/`.log__new` with `data-log` + `artificer-log.js`; follows the end until the reader scrolls up, then counts new lines |
+| Slide-over inspector / detail drawer | `../../../live-spec/status.html#inspector` — `.modal.modal--side` in a `.scrim.scrim--flush`, `ArtificerFocus.trap()`, and `inert` on the page behind; a pane that stays beside the list is `.split-pane--inspector` |
+| Age / time in stage | `../../../live-spec/status.html#board` — `.badge--ghost` on time; `.badge--attention` + `.dot` + the word "slow" past the threshold |
 | Key-value list | `../../../live-spec/data-display.html` — `.kv`; mono `<dl>` grid for metadata pairs, `.table` for real data |
 | Properties / metadata block | `../../../live-spec/data-display.html#props` — `.kv.kv--props`; icon per key, divider per row, `.badge--steel` tags |
 | Embedded diagram / media card | `../../../live-spec/diagrams.html#embed` — `.figure.figure--frame` + `.figure__bar` (`.eyebrow` + reset) + `.figure__body` |
 | Syntax-highlighted code block | `../../../live-spec/components-extended.html` — `.code-block` + the `.tok-*` roles |
 | Brand wordmark | `../../../live-spec/README.html` — `.wordmark` (renders `artificer.`) |
 | Brand critter / mascot / Sploot | `../../../live-spec/sploot.html` — `<span data-sploot="pose">` + `artificer-sploot.js`; poses stand/droopy/sleep/sniff/mini, `.sploot--sm`/`--lg`, `data-sploot-helmet`; one per view, never on load-bearing UI |
-| Theme toggle | empty `<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">` — the module injects the glyph |
+| Theme switch | `<div class="theme-switch" data-theme-switch></div>` — the module fills it with Dark, Light and Auto. Always last: the foot of the side menu or of the page. Never in a header, never floating |
 | Tabular number | `.num` utility — sets `font-variant-numeric: tabular-nums`; drop on the cell, or the parent for a whole table |
-| Short hint paragraph under a figure or field | `.note` — sister of `.meta`, smaller (label-sm); inherits the body face, mono on tool surfaces / sans on document surfaces |
-| Eyebrow / overline label | `.eyebrow` (+ `.eyebrow--accent`) — uppercase label over a heading, block, or demo — `../../../live-spec/typography.html#doc-chrome` |
+| Short hint paragraph under a figure or field | `.note` — sister of `.meta`, smaller (label-sm); interface face on tool surfaces, body face on documents |
+| Eyebrow / overline label | `.eyebrow` (+ `.eyebrow--accent`) — small label over a heading, block, or demo — `../../../live-spec/typography.html#doc-chrome` |
+| Numbered section head / index label | `../../../live-spec/typography.html#doc-chrome` — `<h2 class="index-label"><span class="index-label__n">03</span> queue</h2>` renders `03 / queue.` — section heads only; the class draws the slash and the gold stop. |
 | Doc-page subsection header | `<h3 class="subsection-title">` — mono 700 body-md; sibling under `.section-title` — `../../../live-spec/typography.html#doc-chrome` |
 | Callout / standing note | `.callout` + `.callout__title` (+ `--steel`/`--attention`/`--urgent`); the title names the tier in text — `../../../live-spec/typography.html#doc-chrome` |
 | Inline static alert inside a card or form | `.alert` + `.alert__body`/`.alert__title`/`.alert__msg` (+ `--urgent`/`--attention`/`--info`/`--success`); React: `Alert` |
 | Joined/segmented button row | `.btn-group` wrapping `.btn` siblings; React: `ButtonGroup` |
 | Bordered vertical stack of rows | `.list-group` + `.list-group__item` (+ `--active`); React: `ListGroup`/`ListGroupItem` |
 | Doc-page section header | `<h2 class="section-title">` — mono 500, mixed case, `--fg`, border-bottom rule; doc/spec chrome |
+| Divider / horizontal rule | `../../../live-spec/typography.html#doc-chrome` — `<hr>` between sections, `<hr class="divider--end">` (double) at the end of a sheet, `<hr class="divider--aside">` (dotted) before an aside. Three styles, no more. |
 | Live-spec / doc-page example container | `<figure class="figure">` + `<figcaption class="meta">…</figcaption>` — `.figure--frame`/`--flush` modifiers |
 | Make it fun / playful / celebratory / rainbow | `../../../live-spec/whimsy.html` — the sanctioned `.whimsy` layer, opt-in, one per view; never on chrome/status/data/errors |
 | Night sky behind a hero or header band | `../../../live-spec/whimsy.html` pattern 10 — `data-whimsy="sky"` / `.whimsy-sky` + `Whimsy.starfield()`; flowing brand field + seeded stars, dark only, rests with its wordmark on one timer; never behind data/status/errors/body copy |
+| Sunrise on that sky's horizon | `.whimsy-sky--dawn` beside `data-whimsy="sky"` — a still sunburst in `--accent` on the band's bottom edge; `--whimsy-dawn-r` / `--whimsy-dawn-x`; **dark only**, needs the starfield (`../../../live-spec/whimsy.html` pattern 10) |
+| Aurora in that sky | `.whimsy-sky--aurora` beside `data-whimsy="sky"` — the field drifts `--success` → `--steel` → `--brand-purple` instead of the brand cycle; same rules and same one moment — `../../../live-spec/whimsy.html` pattern 10 |
+| A footer greeting the reader can finish | `data-whimsy-greeting-counter="…"` beside `data-whimsy-greeting` — the greeting becomes a button (one tab stop) and a press or a mouse shows the second line once, for good; opt-in per page, ignored in June — `../../../live-spec/whimsy.html` pattern 09 |
 | Make it feel like paper / give it grain / material / texture / depth | `../../../live-spec/texture.html` — `.tex-grain` / `.tex-dots` / `.tex-line` / `.tex-grid` / `.tex-ruled` / `.tex-perf` / `.tex-deboss` / `.tex-paper` / `.tex-raised`; hueless + motionless, never on data/status/errors |
+| Skipped row / disabled control hatching | `../../../live-spec/texture.html#off` — `.tex-off` (`artificer-texture.css`) on the skipped `<tr>` or a disabled button (not a `.select`) — a second channel; the word ("Skipped") still carries the state. |
 | Footer / colophon / fine print / attribution | `../../../live-spec/layout.html` — `.colophon`: optional `.grid-auto` of `.colophon__label` sections, then the always-present `.colophon__spine` (three positional slots: identity · sign-off · links), then optional `.colophon__fine` (legal tier); prose auto-sans even inside `.surface-tool` — `.surface-document` flips any other prose island back |
 | Selected card / selected row / active choice | `../../../live-spec/components.html` — `.card--active` (`background: var(--bg)` + a full 1px accent ring — never a `border-left` on a rounded box) for a card, `.is-active` (`background: var(--bg-raised)`) for a list row; never `--accent-fill` as a large surface bg — its only rated text color is `--on-accent` |
+| Bracket corners on the selection | `../../../live-spec/components.html#brackets` — `.brackets` beside `.card--active`, or on the selected `<tr>` of a `.table` — opt-in, one selection per group; still say it in markup (`aria-selected`, `aria-current` or `.sr-only`). |
 | Button | `../../../live-spec/components.html` — `.btn` + `--primary`/`--secondary`/`--ghost`/`--icon`; one primary per view |
 | Status pill | `.badge--{tier}` with a `.dot--{tier}` inside — dot AND text, never color alone |
 | Status indicator (bare, no count) | `.dot--{accent\|attention\|urgent\|success}` |
@@ -66,6 +82,9 @@
 | Table of data | `../../../live-spec/data-display.html` — `.table`, right-align numerics, `font-variant-numeric: tabular-nums` |
 | Stat card / KPI strip / headline numbers (KPIs) | `../../../live-spec/data-display.html` — `.stat` (`.stat__label` + `.stat__value` + `.stat__row` + `.stat__delta`), the cell of a `.kpi-strip`, max 4 per row |
 | Chart / sparkline / gauge | `../../../live-spec/charts.html` — Artificer-styled chart patterns; `.sparkline`/`.sparkbars` (in tables, no axes), `.gauge` |
+| Glyph sparkline / segmented progress (copies as text) | `../../../live-spec/charts.html#glyph-marks` — `.glyph-spark` (`role="img"` + `aria-label`, block eighths `▁` to `█`) in a table cell; `.glyph-meter` (`role="progressbar"`, `██ ██ ` then `░░` in `.glyph-meter__rest`) for a few countable steps. Block glyphs only. For a smooth percentage keep `.progress`. |
+| Stats card / chart / badge as a static SVG (README image) | `../../../docs/recipes/static-svg.md` — no script or outside file loads inside `<img>`; paste `artificer inline` into the SVG's own `<style>` |
+| Text art / block glyphs / box drawing | `../../../docs/recipes/block-glyph-art.md` — real text in JetBrains Mono at a whole-pixel size (20px on a 26px line), spacing reset, a thin stroke to close seams, `role="img"` + `aria-label`. Faint decoration goes in `content: attr(data-art)` |
 | Architecture / flow diagram | `../../../live-spec/diagrams.html` — system/architecture diagrams in the palette |
 | HTML diagram node / React Flow node | `../../../live-spec/diagrams.html` — `.dia-box` (HTML twin of `.dia-node`) + `--accent`/`--ghost`/`--tab` (tint via `style="--dia-tab: var(--series-3)"`); reads the same `--dia-*` tokens |
 | Flow / pipeline / horizontal step-chain | `../../../live-spec/diagrams.html` — `.flow` + `.flow__step` (a `.dia-box`) + `.flow__link` (`--dashed` for async) + `.flow-frame` (phase group) |
@@ -74,6 +93,7 @@
 | Empty state / error / loading copy | `../../../live-spec/voice-and-tone.html` — never improvise microcopy |
 | Loading state / UI | `../../../live-spec/states.html` — pick by *duration*: nothing → disabled label → skeleton → progress → background |
 | Horizontal bar / meter / usage bar | `../../../live-spec/charts.html` — `.bar` + `.bar__track` + `.bar__fill` (width inline; fill bg any semantic token); fill bakes `display:block;height:100%`. Determinate % → `.progress` |
+| Scale under a quota bar / tick gauge | `../../../live-spec/states.html#tick-scale` — `.tick-scale` under a `.progress` (+ `.tick-scale--threshold` with `style="--tick-at: 80%"`, + `.tick-scale__labels`) — `aria-hidden`; name the limit in the bar's text. Tick spacing on `--tick-step` (5%). |
 | Hover/focus tooltip | `../../../live-spec/overlay.html` — wrap trigger + `.tooltip` in `.has-tooltip` (reveals on hover + `:focus-within`); place/arrow via `.tooltip--top/bottom/left/right`. Bare `.tooltip` stays static |
 | Long wait, nothing to count | `../../../live-spec/states.html` — `.progress--indeterminate` + `role="progressbar"` + `aria-label` with concrete copy, NO `aria-valuenow/min/max` |
 | Refreshing a value in place | `../../../live-spec/composition.html` — `.live-value[data-refreshing]` + `.live-value__dot`; NOT `.skeleton` (would blank it) |

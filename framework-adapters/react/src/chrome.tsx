@@ -1,6 +1,6 @@
 /**
  * App chrome — the shared shell every Artificer tool-SPA composes: appbar,
- * nav drawer, sidenav (flat or collapsible sections), and the theme toggle.
+ * nav drawer, sidenav (flat or collapsible sections), and the theme switch.
  *
  * One implementation, canonical markup, behavior from the shipped vanilla
  * modules (artificer-theme.js, artificer-focus.js) — never re-implemented
@@ -19,12 +19,22 @@ import {
   type Viewport,
 } from './sidenav-sections.js';
 
-// ─── ThemeToggle ─────────────────────────────────────────────────────────
+// ─── ThemeSwitch ─────────────────────────────────────────────────────────
 //
-// The canonical control is an EMPTY button — artificer-theme.js observes the
-// DOM (v0.19.0+), injects the half-circle glyph, narrates state on
-// aria-label/title, and keeps every instance on the page in sync. React must
-// render it childless and never manage its state.
+// The canonical control is an EMPTY host. artificer-theme.js observes the DOM,
+// fills it with three buttons (Dark, Light, Auto), and keeps every instance on
+// the page in sync. React must render it childless and never manage its state.
+// It goes last: in SideNavFooter, or at the foot of the page.
+
+export function ThemeSwitch({
+  className,
+  ...rest
+}: Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>) {
+  return <div data-theme-switch="" {...rest} className={cx('theme-switch', className)} />;
+}
+
+/** The older one-button control. The module writes the current mode in it as a
+ *  word. New code uses ThemeSwitch. */
 
 export function ThemeToggle({
   inline = false,
@@ -391,17 +401,18 @@ export function SideNav({
   );
 }
 
-/** Bottom-anchored settings row — the theme toggle's drawer seat. */
+/** Last row of the side menu, home of the theme switch. The switch names its own
+ *  modes, so there is no label unless you pass one. */
 export function SideNavFooter({
-  label = 'Theme',
+  label,
   className,
   children,
   ...rest
 }: React.HTMLAttributes<HTMLDivElement> & { label?: React.ReactNode }) {
   return (
     <div {...rest} className={cx('sidenav__footer', className)}>
-      <span>{label}</span>
-      {children ?? <ThemeToggle inline />}
+      {label != null && <span>{label}</span>}
+      {children ?? <ThemeSwitch />}
     </div>
   );
 }

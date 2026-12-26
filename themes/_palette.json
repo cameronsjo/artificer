@@ -1,6 +1,6 @@
 {
   "$description": "Artificer · canonical palette source-of-truth. Edit a hex here and run `node themes/build.mjs` to regenerate Claude Code, Ghostty, and VS Code. Obsidian is hand-authored — manually re-check obsidian/Artificer/theme.css `--art-*` tokens after a palette change.",
-  "$version": "0.29.1",
+  "$version": "2.0.0",
   "$lockedDate": "2024-11",
   "$roles": {
     "syntax": {
@@ -63,10 +63,10 @@
     "cyanBright": "#9bc1bf",
     "diffAddBg": "#1f3a28",
     "diffAddDim": "#1a2a20",
-    "diffAddWord": "#2d5a3a",
+    "diffAddWord": "#4b8c5d",
     "diffDelBg": "#3a1f1d",
     "diffDelDim": "#2a1816",
-    "diffDelWord": "#5a2e2a",
+    "diffDelWord": "#b86660",
     "ink": "#20203e",
     "ivory": "#f5ead0"
   },
@@ -115,10 +115,10 @@
     "cyanBright": "#4a8280",
     "diffAddBg": "#d8e4cc",
     "diffAddDim": "#e4ecdc",
-    "diffAddWord": "#b0c8a0",
+    "diffAddWord": "#6f9462",
     "diffDelBg": "#ecd6d4",
     "diffDelDim": "#f0dedc",
-    "diffDelWord": "#d8a8a4",
+    "diffDelWord": "#b87a74",
     "ink": "#20203e",
     "ivory": "#f5ead0"
   },

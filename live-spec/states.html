@@ -1,7 +1,25 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8"/><title>Artificer · States</title>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · States</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
 <link rel="stylesheet" href="artificer.css"/>
@@ -16,10 +34,9 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main id="main" class="container container--md container--page">
   <p class="crumb"><a href="README.html">Artificer</a> · Patterns · States</p>
-  <h1 class="t-headline-lg">states.</h1>
+  <h1 class="t-display">states.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:60ch">Empty, loading, error. The three states that make a UI feel <b class="anchor">finished</b> instead of <b class="anchor">unfinished</b>. Most apps ship without them; ours doesn't get to.</p>
 
   <h2 class="section-title">Loading — by duration</h2>
@@ -44,6 +61,13 @@
       <div class="skeleton skeleton--block" style="margin-top:var(--s-md)"></div>
     </div>
   </div>
+  <p class="meta">Where the page animates only <b class="anchor">state changes</b>, add <code>--static</code>: the same shape with no shimmer.</p>
+  <div class="figure">
+    <div class="frame stack">
+      <div class="skeleton skeleton--static skeleton--title"></div>
+      <div class="skeleton skeleton--static skeleton--text"></div>
+    </div>
+  </div>
   <pre class="code-block"><span class="tok-keyword">&lt;div</span> class=<span class="tok-string">"skeleton skeleton--title"</span><span class="tok-keyword">&gt;&lt;/div&gt;</span>
 <span class="tok-keyword">&lt;div</span> class=<span class="tok-string">"skeleton skeleton--text"</span><span class="tok-keyword">&gt;&lt;/div&gt;</span>
 <span class="tok-keyword">&lt;div</span> class=<span class="tok-string">"skeleton skeleton--block"</span><span class="tok-keyword">&gt;&lt;/div&gt;</span></pre>
@@ -60,7 +84,23 @@
     </div>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">Indeterminate (long wait, nothing to count)</h3>
+  <h3 id="tick-scale" class="subsection-title">Tick scale — a limit you can read</h3>
+  <p class="meta">A quota bar with no scale can only be compared. <code>.tick-scale</code> under a <code>.progress</code> adds ticks at the ends, the middle, every quarter and every 5%; <code>.tick-scale--threshold</code> marks one limit at <code>--tick-at</code>. The scale is <b class="anchor">aria-hidden</b>, so the <b class="anchor">text names the limit</b>.</p>
+  <div class="figure">
+    <div class="cluster cluster--between" style="margin-bottom:var(--s-xs)">
+      <span class="meta">Context window</span>
+      <span class="meta num">132k of 200k tokens · compacts at 160k</span>
+    </div>
+    <div class="progress" role="progressbar" aria-valuenow="132" aria-valuemin="0" aria-valuemax="200" aria-valuetext="132k of 200k tokens" aria-label="Context window used">
+      <div class="progress__bar" style="width:66%"></div>
+    </div>
+    <div aria-hidden="true">
+      <div class="tick-scale tick-scale--threshold" style="--tick-at: 80%"></div>
+      <div class="tick-scale__labels"><span>0</span><span>100k</span><span>200k</span></div>
+    </div>
+  </div>
+
+  <h3 class="subsection-title">Indeterminate (long wait, nothing to count)</h3>
   <p class="meta">Same <code>role="progressbar"</code> + <code>aria-label</code>, but <b class="anchor">no <code>aria-valuenow/min/max</code></b> — the missing value is what marks it indeterminate to assistive tech. Don't copy the determinate shape above. Concrete copy is inseparable: name the operation and the target.</p>
   <div class="figure">
     <div class="cluster cluster--between" style="margin-bottom:var(--s-xs)">
@@ -98,7 +138,7 @@
   <h2 class="section-title">Error state</h2>
   <p class="meta">Three rules: <b class="anchor">say what happened</b>, <b class="anchor">say what to do</b>, <b class="anchor">offer one action</b>. Inline &gt; toast for state-bearing errors.</p>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">Inline (recoverable)</h3>
+  <h3 class="subsection-title">Inline (recoverable)</h3>
   <div class="figure">
     <div class="notif notif--urgent">
       <span class="dot dot--urgent"></span>
@@ -110,7 +150,7 @@
     </div>
   </div>
 
-  <h3 style="font-family:var(--font-mono);font-size:14px;margin-top:var(--s-lg)">Full-screen (blocking)</h3>
+  <h3 class="subsection-title">Full-screen (blocking)</h3>
   <div class="figure">
     <div class="frame">
       <div class="empty-state">
@@ -139,6 +179,10 @@
     </tbody>
   </table>
   <p class="meta" style="margin-top:var(--s-md)">More copywriting in <a href="voice-and-tone.html">voice-and-tone.html</a>.</p>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

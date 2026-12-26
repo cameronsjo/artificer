@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Claude Code Tokens</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -12,7 +29,7 @@
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
 
-  h2 { font-family: var(--font-mono); font-weight: 700; font-size: 18px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); border-bottom: 1px solid var(--border); padding-bottom: var(--s-sm); }
+  h2 { font-family: var(--font-body); font-weight: 500; font-size: 18px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); border-bottom: 1px solid var(--border); padding-bottom: var(--s-sm); }
   h2 .num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
 
   /* Controls */
@@ -47,7 +64,7 @@
     border-radius: var(--radius-md); padding: var(--s-md); display: flex; flex-direction: column; gap: var(--s-sm);
   }
   .mock-panel-label {
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-disabled);
+    font-size: 10px; color: var(--fg-disabled);
     margin-bottom: 2px;
   }
 
@@ -133,7 +150,7 @@
 
   /* Token table */
   .tok-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .tok-table th { text-align: left; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-secondary); border-bottom: 1px solid var(--border); padding: 4px 8px; font-weight: 600; }
+  .tok-table th { text-align: left; font-size: 10px; color: var(--fg-secondary); border-bottom: 1px solid var(--border); padding: 4px 8px; font-weight: 600; }
   .tok-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .tok-table tr:last-child td { border-bottom: none; }
   .tok-name { font-family: var(--font-mono); font-size: var(--t-label-xs-size); color: var(--fg); }
@@ -147,11 +164,10 @@
 </head>
 <body>
 
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Claude Code Tokens</span></nav>
-  <h1 class="t-mono-headline-lg">Claude Code Tokens<span class="amp">.</span></h1>
+  <h1 class="t-display">Claude Code Tokens<span class="amp">.</span></h1>
   <p class="meta">Pseudo-renderer for <span class="anchor">artificer-dark.json</span> and <span class="anchor">artificer-light.json</span>. Each section exercises the actual token colors against mock UI elements, with sRGB-correct WCAG contrast ratios.</p>
 
   <div class="controls">
@@ -414,11 +430,11 @@
         <div class="tok-block">memoryBackgroundColor</div>
       </div>
       <div>
-        <div id="bg-actions" class="bg-panel">
-          <div style="font-weight:700;margin-bottom:4px">Message actions</div>
-          <div style="color:var(--fg-secondary);font-size:12px">Copy · Edit · Retry</div>
+        <div id="bg-sidebar" class="bg-panel">
+          <div style="font-weight:700;margin-bottom:4px">Diff panel</div>
+          <div style="color:var(--fg-secondary);font-size:12px">The panel /diff opens beside the conversation</div>
         </div>
-        <div class="tok-block">messageActionsBackground</div>
+        <div class="tok-block">composerSidebarBackground</div>
       </div>
     </div>
   </section>
@@ -466,6 +482,8 @@
     </div>
   </section>
 
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
 <script>
@@ -845,7 +863,7 @@ function applyTheme(t) {
   setStyle('bg-user',    'background', t.userMessageBackground);
   setStyle('bg-bash',    'background', t.bashMessageBackgroundColor);
   setStyle('bg-memory',  'background', t.memoryBackgroundColor);
-  setStyle('bg-actions', 'background', t.messageActionsBackground);
+  setStyle('bg-sidebar', 'background', t.composerSidebarBackground);
 
   // ── 11 Selection & rate limit ─────────────────────────────────
   var selHl = document.getElementById('selection-highlight');
@@ -869,5 +887,7 @@ document.addEventListener('DOMContentLoaded', function() {
   loadTheme(initial);
 });
 </script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

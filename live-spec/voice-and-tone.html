@@ -2,6 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Voice &amp; Tone</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -14,27 +31,28 @@
   section { margin-bottom: var(--s-2xl); }
   p, li { color: var(--fg); }
   .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-md); margin: 0; }
+  .pillars .callout { border-top-width: 1px; }
   .pillar p { margin: 0; color: var(--fg-secondary); font-size: 13.5px; line-height: 1.55; }
 
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-md); margin: var(--s-md) 0; }
-  .ex { background: var(--bg-raised); border-radius: var(--radius-md); padding: var(--s-md) var(--s-lg); position: relative; }
-  .ex::before { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; position: absolute; top: var(--s-sm); right: var(--s-md); }
-  .ex.bad { border-left: 2px solid var(--urgent); }
-  .ex.bad::before { content: "AVOID"; color: var(--urgent); }
-  .ex.good { border-left: 2px solid var(--success); }
-  .ex.good::before { content: "USE"; color: var(--success); }
+  .ex { padding: var(--s-md) 0; position: relative; }
+  .ex::before { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; position: absolute; top: var(--s-sm); right: var(--s-md); }
+  .ex.bad { border-top: 1px solid var(--urgent); }
+  .ex.bad::before { content: "Avoid"; color: var(--urgent); }
+  .ex.good { border-top: 1px solid var(--success); }
+  .ex.good::before { content: "Use"; color: var(--success); }
   .ex .label { margin: 0 0 var(--s-sm); }
   .ex .copy { margin: 0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; color: var(--fg); }
   .ex .copy + .copy { margin-top: var(--s-sm); }
 
   .checklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s-sm); }
-  .checklist li { padding: var(--s-md); background: var(--bg-raised); border-radius: var(--radius-sm); border-left: 2px solid var(--steel); display: grid; grid-template-columns: auto 1fr; gap: var(--s-md); align-items: start; }
+  .checklist li { padding: var(--s-md) 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: auto 1fr; gap: var(--s-md); align-items: start; }
   .checklist li b { color: var(--accent); }
   .checklist .num { font-family: var(--font-mono); color: var(--accent); font-weight: 700; font-size: 13px; }
 
   table.glossary { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13.5px; }
   table.glossary th, table.glossary td { text-align: left; padding: var(--s-sm) var(--s-md); border-bottom: 1px solid var(--border); vertical-align: top; }
-  table.glossary th { font-family: var(--font-sans); font-size: var(--t-label-xs-size); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-secondary); font-weight: 500; }
+  table.glossary th { font-family: var(--font-sans); font-size: var(--t-label-xs-size); color: var(--fg-secondary); font-weight: 500; }
   table.glossary td:first-child { color: var(--accent); white-space: nowrap; }
   table.glossary td:nth-child(2) { color: var(--fg-secondary); text-decoration: line-through; }
   table.glossary td:nth-child(3) { color: var(--fg); }
@@ -46,11 +64,10 @@
 </head>
 <body>
 
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main>
   <p class="crumb">Foundations · Voice &amp; Tone</p>
-  <h1 class="t-headline-lg">how artificer talks.</h1>
+  <h1 class="t-display">how artificer talks.</h1>
   <p class="lede meta">Literal. Direct. Lightly deadpan. Microcopy is a load-bearing wall — it tells the user <b class="anchor">what just happened</b>, <b class="anchor">what to do next</b>, and <b class="anchor">where they are</b>. Anything else is decoration.</p>
 
   <section>
@@ -189,6 +206,22 @@
   </section>
 
   <section>
+    <h2 class="section-title">Receipts</h2>
+    <p class="meta" style="margin-bottom:var(--s-md)">Facts first. A receipt or an empty state may close on <b class="anchor">one warm clause</b>; an <b class="anchor">error never does</b>.</p>
+
+    <div class="pair">
+      <div class="ex bad">
+        <p class="label eyebrow">A parade</p>
+        <p class="copy">Woohoo! Your run is done. Great work!</p>
+      </div>
+      <div class="ex good">
+        <p class="label eyebrow">Facts, then one warm clause</p>
+        <p class="copy">Run 0411 finished, tests pass. 6 steps, 3m 12s. Good run.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <h2 class="section-title">Buttons &amp; CTAs</h2>
     <p class="meta" style="margin-bottom:var(--s-md)">Verb-first, two words preferred. Avoid noun-only labels — they read as taxonomy, not action.</p>
 
@@ -264,11 +297,15 @@
       <li><span class="num">03</span><div><b>Three jobs for an error:</b> what broke · why · how to fix.</div></li>
       <li><span class="num">04</span><div><b>No emoji</b> in product copy. (Wordmarks and avatars are fine.)</div></li>
       <li><span class="num">05</span><div><b>No metaphor in failures.</b> "Gremlins" / "magic" / "sideways" are confusing under stress.</div></li>
-      <li><span class="num">06</span><div><b>Don't celebrate.</b> A success message is a receipt, not a parade.</div></li>
+      <li><span class="num">06</span><div><b>Don't celebrate.</b> A success message is a receipt, not a parade: facts first. A receipt or an empty state may then end on one warm clause. Never in an error.</div></li>
       <li><span class="num">07</span><div><b>Read it back at 1.5× speed.</b> If anything feels like filler, cut it.</div></li>
     </ol>
   </section>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
 
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

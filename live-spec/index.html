@@ -58,9 +58,9 @@
     margin: 0;
   }
   .ad-hero__lede {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(1.125rem, 2.4vw, 1.375rem);
     line-height: 1.5;
     color: var(--fg-secondary);
     max-width: 40ch;
@@ -72,12 +72,10 @@
     margin: var(--s-2xl) 0;
   }
   .ad-h2 {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--steel);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--t-headline-md-size);
+    color: var(--fg);
     margin: 0 0 var(--s-md);
     padding-bottom: var(--s-sm);
     border-bottom: 1px solid var(--border);
@@ -99,7 +97,7 @@
   }
 
   .ad-note {
-    font-family: var(--font-mono);
+    font-family: var(--font-interface);
     font-size: 0.8rem;
     color: var(--fg-secondary);
     margin: 0 0 var(--s-md);
@@ -142,41 +140,35 @@
   }
   .ad-demo-label {
     display: block;
-    font-family: var(--font-mono);
+    font-family: var(--font-interface);
     font-size: var(--t-label-xs-size);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--fg-secondary);
     margin-bottom: var(--s-sm);
   }
   .ad-card-title {
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-family: var(--font-body);
+    font-size: var(--t-body-lg-size);
+    font-weight: 500;
     color: var(--fg);
     margin: 0 0 var(--s-xs);
   }
 
   /* Stat pattern — documented in the recipe table, shipped as a pattern, not a
-     class, so it is reproduced here (tokens only): mono small-caps label, mono
-     large tabular value, small delta whose colour reads change × polarity. */
+     class, so it is reproduced here (tokens only): small label, large light
+     tabular value, small delta whose colour reads change × polarity. */
   .ad-stat {
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: var(--s-md);
+    padding: var(--s-xs) var(--s-md) var(--s-xs) 0;
+    border-right: 1px solid var(--border);
   }
   .ad-stat__label {
-    font-family: var(--font-mono);
+    font-family: var(--font-interface);
     font-size: var(--t-label-xs-size);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--fg-secondary);
   }
   .ad-stat__value {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 24px;
+    font-family: var(--font-interface);
+    font-weight: 300;
+    font-size: 2.25rem;
     line-height: 1.1;
     color: var(--fg);
     font-variant-numeric: tabular-nums;
@@ -188,7 +180,7 @@
     margin-left: 2px;
   }
   .ad-stat__delta {
-    font-family: var(--font-mono);
+    font-family: var(--font-interface);
     font-size: var(--t-label-xs-size);
     color: var(--success);
     margin-top: var(--s-xs);
@@ -203,6 +195,7 @@
     margin: 0;
     padding: 0;
   }
+  .ad-older > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--fg-secondary); text-decoration: underline var(--accent); text-underline-offset: 4px; }
   .ad-tl {
     position: relative;
     margin-left: 6px;
@@ -243,22 +236,20 @@
     font-variant-numeric: tabular-nums;
   }
   .ad-tl__date {
-    font-family: var(--font-mono);
+    font-family: var(--font-interface);
     font-size: var(--t-label-xs-size);
     color: var(--steel);
     font-variant-numeric: tabular-nums;
   }
   .ad-tl__phase {
-    font-family: var(--font-mono);
+    font-family: var(--font-interface);
     font-size: var(--t-label-xs-size);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--fg-secondary);
   }
   .ad-tl__title {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 1.05rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 1.125rem;
     line-height: 1.25;
     color: var(--fg);
     margin: var(--s-xs) 0 var(--s-xs);
@@ -305,9 +296,6 @@
 <main class="container container--md container--page ad-page">
   <div class="masthead">
     <a class="wordmark masthead__brand" href="/artificer/">artificer</a>
-    <div class="masthead__meta">
-      <button class="theme-toggle theme-toggle--inline" data-theme-toggle aria-label="Toggle theme"></button>
-    </div>
   </div>
 
   <!-- Hero — the one whimsy moment on the page (doctrine: one per view).
@@ -316,8 +304,8 @@
     <h1 class="ad-hero__mark whimsy whimsy--brand">artificer.</h1>
     <p class="ad-hero__lede">
       A <b class="anchor">dark-first</b> design system for people with a
-      <b class="anchor">job to do</b> — tools, dashboards, terminals, the
-      IDE-adjacent. Built to get out of the way.
+      <b class="anchor">job to do</b>: tools, dashboards
+      and terminals.
     </p>
   </header>
 
@@ -326,16 +314,10 @@
     <h2 id="ad-maker" class="ad-h2">The maker</h2>
     <div class="ad-prose">
       <p>
-        Artificer is named for the old sense of the word — the one who makes
-        things work so well they appear to work by <b class="anchor">magic</b>.
-        It came from a refusal to <b class="anchor">leave a rough edge alone</b>:
-        interfaces that fight the person using them, prose set in monospace,
-        status told in colour alone.
-      </p>
-      <p>
-        The ratio is <b class="anchor">30% building, 70% tuning</b>. The finished
-        object was never the point — the <b class="anchor">finished feel</b> is.
-        So the system is opinionated where it matters and quiet everywhere else.
+        An artificer makes things work so well they seem to work by
+        <b class="anchor">magic</b>. This system started because Cameron could
+        not <b class="anchor">leave a rough edge alone</b>. It is
+        <b class="anchor">30% building, 70% tuning</b>.
       </p>
     </div>
   </section>
@@ -345,21 +327,18 @@
     <h2 id="ad-intent" class="ad-h2">What it is</h2>
     <div class="ad-prose">
       <p>
-        It treats the user as a <b class="anchor">peer with a task</b>, not an
-        audience to dazzle. The first decision on any screen is its
-        <b class="anchor">surface</b>: a <em>tool</em> surface (a console, a
-        dashboard) runs in mono and reads like data; a <em>document</em> surface
-        (this page) runs in sans and reads like prose. Get that wrong and the
-        whole thing feels off.
+        First decide what the page is for. A <b class="anchor">tool</b> is for
+        doing something. A <b class="anchor">document</b>, like this page, is for
+        reading. Then keep to six rules.
       </p>
     </div>
     <ul class="ad-rules">
-      <li><b>One primary action</b> per view — everything else recedes.</li>
-      <li><b>Bold the anchor words</b> — scanning is the reading model, not emphasis.</li>
-      <li><b>Tier by action required</b>, not by severity.</li>
-      <li><b>Status carries a shape and a word</b> — never colour alone.</li>
-      <li><b>Numbers are tabular</b>; lists cap at seven before they need grouping.</li>
-      <li><b>Honour reduced motion</b>; 300&nbsp;ms is the ceiling and there is one easing curve.</li>
+      <li><b>One primary action</b> per view.</li>
+      <li><b>Bold the words that matter</b>, so people can scan.</li>
+      <li><b>Rank messages by what they need</b> from the reader.</li>
+      <li><b>Say the status in words</b>. Color only helps.</li>
+      <li><b>Line numbers up</b>, and group a list past seven.</li>
+      <li><b>Keep motion under 300&nbsp;ms</b>, and off for those who ask.</li>
     </ul>
   </section>
 
@@ -367,7 +346,6 @@
        Exactly ONE .btn--primary on the whole page lives here (hard rule #3). -->
   <section class="ad-section" aria-labelledby="ad-demo">
     <h2 id="ad-demo" class="ad-h2">Built with the thing it documents</h2>
-    <p class="ad-note">Every control below is a real Artificer component, not a screenshot.</p>
 
     <div class="ad-demo-block">
       <span class="ad-demo-label">Buttons</span>
@@ -415,7 +393,7 @@
         </div>
         <div class="card card--attention">
           <h3 class="ad-card-title">Quota warning</h3>
-          <p class="ad-note">The left rule tiers the card without shouting in colour.</p>
+          <p class="ad-note">The ring and the title carry the tier.</p>
         </div>
       </div>
     </div>
@@ -426,8 +404,8 @@
         <div class="stat">
           <div class="stat__label">Primitives</div>
           <!-- auto:primitives-stat:start -->
-          <div class="stat__value">91</div>
-          <div class="stat__delta">v0.29.1 ledger</div>
+          <div class="stat__value">102</div>
+          <div class="stat__delta">v2.0.0 ledger</div>
           <!-- auto:primitives-stat:end -->
         </div>
         <div class="stat">
@@ -447,13 +425,20 @@
   <!-- Evolution timeline — version-anchored milestones, newest first. -->
   <section class="ad-section" aria-labelledby="ad-timeline">
     <h2 id="ad-timeline" class="ad-h2">How it grew</h2>
-    <p class="ad-note">Anchored on versions, the way the system actually moved.</p>
     <ol class="ad-timeline">
       <!-- auto:releases:start -->
       <li class="ad-tl">
         <div class="ad-tl__head">
-          <span class="ad-tl__ver">v0.29.1</span>
+          <span class="ad-tl__ver">v2.0.0</span>
           <span class="ad-tl__phase">Latest release</span>
+        </div>
+        <h3 class="ad-tl__title">Thin lines, no boxes, a little depth</h3>
+        <p class="ad-tl__body">A new look: thin lines in place of boxes, and a little depth; titles in Bricolage Grotesque, labels in Recursive, mono kept for data; the theme control is three words: Dark, Light and Auto; new pieces for consoles: <code>.board</code>, <code>.pips</code>, <code>.lifecycle</code>, <code>.cmd-row</code> and <code>.log</code>; five complete starting screens to copy; a sunrise and an aurora for the night sky; the Obsidian theme takes the same look.</p>
+      </li>
+      <li class="ad-tl">
+        <div class="ad-tl__head">
+          <span class="ad-tl__ver">v0.29.1</span>
+          <span class="ad-tl__phase">Release</span>
         </div>
         <h3 class="ad-tl__title">Tailwind v4 cascade &amp; spacing hotfix, plus primary hover &amp; steel badge contrast</h3>
         <p class="ad-tl__body">Tailwind v4 cascade layer ordering and <code>@theme</code> token collisions; primary button hover contrast and steel badge fill (#575, #496).</p>
@@ -476,6 +461,10 @@
         <h3 class="ad-tl__title">Recursive, Bricolage Grotesque, and Sploot</h3>
         <p class="ad-tl__body">Moved interface chrome to variable Recursive and document prose to variable Bricolage Grotesque (real weights everywhere, zero faux-bold), introduced Sploot the block-glyph corgi, added the herdr desktop theme, and shipped a first-class Obsidian mobile layer.</p>
       </li>
+    </ol>
+    <details class="ad-older">
+      <summary>Earlier versions</summary>
+    <ol class="ad-timeline">
       <li class="ad-tl">
         <div class="ad-tl__head">
           <span class="ad-tl__ver">v0.24–0.27</span>
@@ -585,6 +574,7 @@
         <p class="ad-tl__body">The Artificer existed as an identity long before it was a design system — a workshop figure who makes things run quieter for having known him, written up as prompts in early 2025. The taste was set; there was just nothing to theme yet.</p>
       </li>
     </ol>
+    </details>
   </section>
 
   <!-- How it was made — the meta-kicker. -->
@@ -592,18 +582,10 @@
     <h2 id="ad-made" class="ad-h2">How it was made</h2>
     <div class="ad-prose">
       <p>
-        Here's the part that closes the loop. Artificer was <b class="anchor">designed
-        in claude.ai/design</b> — Anthropic's design tool — and handed off to Claude
-        Code as <b class="anchor">handoff bundles</b>, the tool's own
-        design-to-build workflow, pointed at itself. The early versions in the
-        timeline above <em>are</em> those bundles; their file dates are the dates.
-      </p>
-      <p>
-        The tool launched on <b class="anchor">17 April 2026</b>; five days later the
-        design work began inside it, and by <b class="anchor">26 April</b> — nine days
-        after launch — it was a repo. Seven months later it is at <!-- auto:current-version:start --><b class="anchor">v0.29.1</b>: 91 primitives<!-- auto:current-version:end -->, 43 generated editor/terminal/browser themes, an Obsidian sister
-        theme, a compiled React adapter, and ten live apps running on it. This page is
-        built with it. It's tools all the way down.
+        It was <b class="anchor">designed in claude.ai/design</b> and handed to
+        Claude Code. The first design session was on April 22, 2026, and it was a
+        repo by <b class="anchor">April 26</b>. It is now at <!-- auto:current-version:start --><b class="anchor">v2.0.0</b>: 102 primitives<!-- auto:current-version:end -->,
+        with 43 generated themes and an Obsidian theme.
       </p>
     </div>
     <div class="ad-flow" aria-label="Design to build pipeline">
@@ -629,8 +611,12 @@
         <a href="https://www.npmjs.com/package/@cameronsjo/artificer">npm</a>
       </nav>
     </div>
+    <div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
   </footer>
 </main>
 
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

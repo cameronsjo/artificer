@@ -2,6 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Diagrams</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
@@ -17,11 +34,10 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main id="main" class="container container--lg container--page">
   <p class="crumb"><a href="README.html">Artificer</a> · Patterns · Diagrams</p>
-  <h1 class="t-headline-lg">diagrams.</h1>
+  <h1 class="t-display">diagrams.</h1>
   <p class="t-body-lg" style="color:var(--fg-secondary);max-width:62ch">
     Boxes and arrows. <b class="anchor">Diagrams should look like the system they describe</b> —
     same type, same colors, same weight as everything else. Same primitives whether you draw
@@ -209,7 +225,7 @@
       <div class="dia-box dia-box--ghost">figma · planned</div>
       <div class="dia-box dia-box--tab" style="--dia-tab: var(--series-3)">react adapter</div>
     </div>
-    <figcaption class="meta" style="font-size:12px;margin-top:var(--s-sm)"><code>.dia-box--accent</code> used once; <code>--tab</code> tint set inline with <code>--dia-tab: var(--series-3)</code> — a semantic token, never a hex.</figcaption>
+    <figcaption class="meta" style="font-size:12px;margin-top:var(--s-sm)"><code>.dia-box--accent</code> used once; <code>--tab</code> colors the top edge, set inline with <code>--dia-tab: var(--series-3)</code> — a semantic token, never a hex.</figcaption>
   </div>
 
   <!-- Flow / pipeline -->
@@ -316,7 +332,7 @@ function getCss(v) {
   <div class="figure" style="font-family:var(--font-mono);font-size:12px">
     <div class="grid-2">
       <div>
-        <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s-sm)">Strokes</div>
+        <div class="meta" style="font-size: var(--t-label-xs-size);margin-bottom:var(--s-sm)">Strokes</div>
         <div class="cluster" style="--gap:8px">
           <span class="cluster" style="--gap:6px"><i style="display:inline-block;width:14px;height:14px;background:#ffffff;border-radius:3px"></i>#ffffff fg</span>
           <span class="cluster" style="--gap:6px"><i style="display:inline-block;width:14px;height:14px;background:#c5c8c6;border-radius:3px"></i>#c5c8c6 secondary</span>
@@ -325,7 +341,7 @@ function getCss(v) {
         </div>
       </div>
       <div>
-        <div class="meta" style="font-size: var(--t-label-xs-size);letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s-sm)">Fills</div>
+        <div class="meta" style="font-size: var(--t-label-xs-size);margin-bottom:var(--s-sm)">Fills</div>
         <div class="cluster" style="--gap:8px">
           <span class="cluster" style="--gap:6px"><i style="display:inline-block;width:14px;height:14px;background:#292c33;border:1px solid var(--border);border-radius:3px"></i>#292c33 bg</span>
           <span class="cluster" style="--gap:6px"><i style="display:inline-block;width:14px;height:14px;background:#313540;border:1px solid var(--border);border-radius:3px"></i>#313540 raised</span>
@@ -391,6 +407,10 @@ node.addEventListener('keydown', e =&gt; {
     <li><b class="anchor">Auto-layout that re-flows on theme change.</b> Lock layout; only theme/colors react.</li>
     <li><b class="anchor">"Click for details" with no visible affordance.</b> If a node is interactive, give it a hover lift or border-accent — and the keyboard contract above (<code>tabindex</code> + role + Enter/Space); don't make it look static or mouse-only.</li>
   </ul>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

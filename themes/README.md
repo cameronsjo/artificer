@@ -1,10 +1,10 @@
 # Artificer · Editor & Terminal Themes
 
-Same Jazz Age palette, twenty-nine surfaces. Each ships dark + ivory-paper
-light — except `cmux/`, `gitmux/`, `flux/`, `neovim/`, `firefox/`, `zed/` and
-`stylus/`, which carry a single file (flux, neovim, firefox, zed and stylus
-hold both modes in one, because those hosts switch at runtime rather than
-picking a file — Vikunja toggles its `.dark` class from a user setting, same
+Same Jazz Age palette, thirty-two surfaces. Each ships dark + ivory-paper
+light — except `cmux/`, `gitmux/`, `flux/`, `forgectl/`, `neovim/`, `firefox/`,
+`zed/`, `diagram-design/` and `stylus/`, which carry a single file (flux, forgectl, neovim, firefox,
+zed, diagram-design and stylus hold both modes in one, mostly because those hosts switch at runtime
+rather than picking a file — Vikunja toggles its `.dark` class from a user setting, same
 shape as daisyUI's). `wezterm/` is the one mixed shape: a dark/light pair plus
 a mode-independent `artificer-window-frame.lua` both variants share. `hermes/`
 is dark-only.
@@ -29,6 +29,7 @@ themes/
 ├── codex/                  artificer-{dark,light}.tmTheme      (Codex CLI TUI; paints its own pane)
 ├── helix/                  artificer-{dark,light}.toml         (+ -opaque twins)
 ├── neovim/colors/          artificer.lua                       (BOTH modes, one file)
+├── vim/colors/             artificer-{dark,light}.vim
 ├── jetbrains/              META-INF/plugin.xml + artificer-{dark,light}.theme.json + .xml  (IDE plugin source; pack to a jar)
 ├── starship/               artificer-{dark,light}.toml         ([palettes.artificer] merge layer)
 ├── yazi/                   artificer-{dark,light}.toml         (third merge layer)
@@ -41,6 +42,8 @@ themes/
 ├── herdr/                  artificer-{dark,light}.toml         (block fragment)
 ├── herdr-app/              artificer-{dark,light}.json         (herdr desktop app theme file)
 ├── hermes/                 artificer-dark.yaml                (native dashboard theme; dark only)
+├── forgectl/               artificer.json                     (BOTH modes, one file; role palette for forgectl's build)
+├── diagram-design/         artificer.md                       (BOTH modes, one file; tables for a diagram-design profile)
 ├── stylus/                 vikunja.user.css                   (Stylus UserCSS; BOTH modes, one file)
 ├── vscode/                 package.json + themes/*.json        (installable extension)
 ├── chromium/               artificer-{dark,light}/manifest.json (Chrome + Edge extension; one package per mode)
@@ -48,17 +51,19 @@ themes/
 └── obsidian/Artificer/     manifest.json + theme.css           (drop-in theme folder)
 ```
 
-**`./install.sh` places seventeen of these** — Claude Code, Ghostty, Helix,
-Neovim, glamour, gum, fzf, eza, bat, codex, tmux, gitmux, Zed, WezTerm, herdr-app, VS Code, Obsidian —
+**`./install.sh` places eighteen of these** — Claude Code, Ghostty, Helix,
+Neovim, Vim, glamour, gum, fzf, eza, bat, codex, tmux, gitmux, Zed, WezTerm, herdr-app, VS Code, Obsidian —
 as **copies** (`--symlink` if you'd rather repo edits propagate live). The other
-twelve are deliberately manual: `cmux`, `lazygit`, `gh-dash` and `herdr` splice
+fourteen are deliberately manual: `cmux`, `lazygit`, `gh-dash` and `herdr` splice
 into a config file you also own, `starship` and `yazi` merge into one you
 maintain, `flux` targets another repo's build output, `stylus` loads by
 pasting into the Stylus browser extension (`themes/stylus/README.md`),
 `jetbrains` is an IDE plugin you install from a jar, and `chromium` and
 `firefox` load through the browser's own extension surface. `hermes` targets
 the dashboard process's configuration home, which may be on a remote
-container volume.
+container volume. `forgectl` is input to another repo's build, so there
+is nothing to install. `diagram-design` is pasted into a profile you also
+edit.
 
 Because they're copies, a repo change doesn't reach an installed theme until
 you re-run `./install.sh` — and `./install.sh --verify` prints the actual diff
@@ -106,9 +111,10 @@ never look alike.
 
 `dim` (branch names, hints, counts) holds 4.5:1 on the bars and the terminal
 and 3:1 on every other surface it sits on, including under the app's selected
-overlay (tightest: 3.03 on a selected raised row, dark). Dark uses
-`ansiBrightBlack` (6.45:1 on chrome, 4.78 on the terminal), light uses
-`steelBright` (4.82 on chrome, 5.43 on the terminal). The status dots are gold
+overlay (tightest: 3.49 on a selected raised row, dark). It is a warm grey:
+7.42:1 on chrome and 5.50 on the terminal in dark, 5.78 and 6.51 in light. These
+two files match the ones [Astrolabe](https://github.com/cameronsjo/astrolabe)
+builds in, byte for byte, so an install never undoes the app's own (#613). The status dots are gold
 for working, the text-tier red for blocked, green for done; `idle` and
 `unknown` take the same color as `dim` and hold 3:1 even on a selected row.
 The primary button (`solid`) and the focus ring are pinned as well. Hover,
@@ -210,7 +216,7 @@ Pick from `/theme` inside Claude Code, or set in `~/.claude/settings.json`:
 ```
 
 The `overrides` block carries the full documented token surface — text/inverseText,
-permission/suggestion/remember (steel + lifted purple), mode accents and
+permission (rose, also inline code), suggestion/remember (lifted purple), mode accents and
 borders (planMode, autoAccept, bashBorder, ide, fastMode, effortUltra, skill),
 full diff palette,
 fullscreen-mode backgrounds, rate-limit meter, brief-label speakers, the
@@ -224,7 +230,7 @@ foreground tokens only.** ANSI carries no surface slots, so an unmapped
 *background* key lands on whatever text color its slot holds: an unset
 `composerSidebarBackground` resolved to `ansi:blackBright` and painted the
 `/diff` panel in the dim-text grey. Every background key must be bound
-explicitly — see `claude-code/THEME-REFERENCE.md` § Background fills have no
+explicitly — see `claude-code/reference/THEME-REFERENCE.md` § Background fills have no
 ANSI fallback.
 
 ## Ghostty
@@ -250,6 +256,29 @@ Reload with `cmd+shift+,` (or restart Ghostty).
 > `foreground` setting — not the Claude Code `text` token — controls the
 > response body color. Changing `foreground` here repaints Claude's output
 > and every other terminal program's default text.
+
+### Bold text
+
+Bold body text is heavier but not a different color. That is the system rule:
+weight marks the anchor words, and gold stays the accent.
+
+The theme leaves Ghostty's `bold-color` key out on purpose. With the key unset,
+bold body text already uses the plain foreground. Setting it to any color also
+draws bold text in the eight normal ANSI colors with the bright ones, so bold
+red becomes bright red, and on the light theme bold cyan drops below WCAG AA.
+
+If you prefer gold bold text, set it on your own machine. This is a personal
+override, not part of Artificer, so keep it out of anything you share. It brings
+the brighter bold colors with it. In `~/.config/ghostty/config`, next to the
+`theme` line:
+
+```
+# the dark theme's gold; on the light theme use 7a5a10
+bold-color = dbbb6f
+```
+
+Your config wins over the theme, and one value applies to both modes.
+`bold-color` needs Ghostty 1.2.0 or later.
 
 ## cmux
 
@@ -600,7 +629,7 @@ Two more things a scheme file cannot reach: applications emit OSC sequences that
 
 ## The ANSI sixteen
 
-Ghostty, WezTerm and Zed's integrated terminal all paint the same sixteen slots, so they all read one table — `ANSI_SLOTS` in `themes/build.mjs`. Splitting that per target is how the three drift, and the values do not survive being re-derived from token names.
+Ghostty, WezTerm, Zed's integrated terminal and herdr-app all paint the same sixteen slots, so they all render from one table — `ANSI_SLOTS` in `themes/build.mjs`. Splitting that per target is how they drift, and the values do not survive being re-derived from token names.
 
 Two slots read backwards from their names, which is the whole reason the table is written out rather than inferred. (This is the list of names that mislead — not the same list as the slots a first cut of the Zed/WezTerm generators actually got wrong, which were yellow, blue and white. Blue used to be on this list too — its steel pair was slot-inverted until #444 rebound slots 4/12 to the straight-named `ansiRose`/`ansiBrightRose` rose pair.)
 
@@ -735,12 +764,13 @@ Four files ship — two modes × two surfaces:
 
 | Theme | `ui.background` | Syntax contrast |
 |---|---|---|
-| `artificer-dark` / `artificer-light` | unset — inherits the terminal canvas | 3 roles below floor (dark only) |
+| `artificer-dark` / `artificer-light` | unset — inherits the terminal canvas | `string` below its floor (dark only) |
 | `artificer-dark-opaque` / `artificer-light-opaque` | painted `bg` | every role clears its floor |
 
 Syntax colors resolve through `$roles.syntax` — the same editor-agnostic role
 layer VS Code consumes — so a keyword is the same hue in both editors by
-construction. Scope coverage follows Helix's own documented scope list; a scope
+construction, except the four roles below that dark Helix lifts for the
+terminal canvas. Scope coverage follows Helix's own documented scope list; a scope
 with no sensible binding among the twelve roles is left unset so it inherits,
 and `build.mjs` records which ones and why.
 
@@ -748,16 +778,15 @@ and `build.mjs` records which ones and why.
 > Helix was the first terminal target to paint *syntax* (tmux, gitmux, lazygit,
 > and gh-dash are chrome-only), so it is the first place the choice of canvas
 > changes a contrast outcome. On Ghostty's `terminalBg` (`#313540`) `string`
-> drops 4.50 → 3.95 and `comment`/`operator`/`tag`/`invalid` fall to ~2.7 —
-> under the 3.0 hard floor, which is **not** allowlistable
-> (`check-syntax-contrast.mjs` holds `KNOWN_SUB_AA` entries to it too). Shipped
-> anyway, knowingly: those same two hexes already render at those same ratios as
-> Ghostty's ANSI 9/10 on that same canvas, so this surfaces a pre-existing
-> terminal-wide condition rather than introducing one. Use the `-opaque` variant
-> to get every floor back. The durable fix is a Lane 1 lift of `fgMuted` and
-> `urgentBright`, which would repair Helix and Ghostty's ANSI 9 together.
-> *(ADR 0042 repaired the Ghostty half: ANSI 9 now reads `ansiBrightRed #e6a8a2`, 6.1:1.
-> Helix still binds `urgentBright`; its half of the lift is still owed.)*
+> drops 4.50 → 3.95, under its 4.5 floor. Shipped anyway, knowingly; use the
+> `-opaque` variant to get that floor back.
+>
+> `comment`/`operator` and `tag`/`invalid` used to fall to ~2.7 there as well.
+> Dark Helix now binds them, and every other use of the same two tokens, to the
+> terminal text tokens of ADR 0042: `ansiBrightBlack` `#9aa2b3` (4.78:1) for
+> `fgMuted`, `ansiBrightRed` `#e6a8a2` (6.12:1) for `urgentBright` (ADR 0047).
+> Light keeps the shared tokens. The gutter `error` and `diff.minus` still use
+> `urgent`, which reads 2.0:1 on this canvas.
 
 ## Neovim
 
@@ -806,8 +835,8 @@ records which ones and why.
 > 0038.** Neovim is the second terminal editor on that canvas, so the ruling
 > carries rather than a new one being minted: `Normal` ships with no `bg` key,
 > and on Ghostty's `terminalBg` `comment` and `operator` measure 2.68 against
-> the 3.0 hard floor. Shipped knowingly — the same hexes already render at
-> those ratios as Ghostty's ANSI 9/10 on that same canvas.
+> the 3.0 hard floor. Shipped knowingly. Dark Helix has since lifted those roles
+> (ADR 0047); Neovim has not.
 >
 > Helix expressed the escape as `-opaque` twin files because its themes are
 > static TOML. A Neovim colorscheme is executable, so the escape is a flag:
@@ -829,6 +858,34 @@ overrides belong in a `ColorScheme` autocommand created **before**
 indicator: Helix's three statusline mode chips have no core Neovim group, so
 chrome parity stops at `StatusLine`. A statusline plugin owns that, and none is
 assumed here.
+
+## Vim
+
+`./install.sh` places both files in `~/.vim/colors/`. Then, in `~/.vimrc`:
+
+```vim
+set termguicolors
+syntax on
+colorscheme artificer-dark    " or artificer-light
+```
+
+- **Without `termguicolors`** each color falls back to its nearest match in the
+  256-color table. Vim's own defaults are a magenta heading and a brown list
+  marker, so a truecolor-only theme would leave exactly those on screen. Below 256
+  colors the file only resets to Vim's defaults.
+- **The terminal background shows through** (ADR 0038). `let g:artificer_opaque = 1`
+  above the `colorscheme` line paints `bg` instead. gvim always paints it.
+- **Dark text uses the terminal text tokens** of ADR 0042, as dark Helix does.
+  Strings do too: `ansiBrightGreen` reads 5.29:1 on `terminalBg`, where the
+  `successBright` that Helix and Neovim use reads 3.95:1.
+- **Markdown groups are set directly.** Vim otherwise borrows them from its HTML
+  groups, which is how a list marker came out as a keyword.
+- **Switch modes with `:colorscheme artificer-light`**, not `:set background=light`:
+  on its own that makes Vim drop the theme, as it does for any single-mode scheme.
+- **It needs Vim with `+eval`.** A tiny build (`vi` on some minimal systems) cannot
+  run it; if you share one `~/.vimrc` with such a machine, wrap the lines above in
+  `if has('eval')` … `endif`.
+- Neovim has its own file (above) and does not read this one.
 
 ## JetBrains IDEs (IntelliJ IDEA, PyCharm, WebStorm, GoLand, RustRover, …)
 
@@ -1159,6 +1216,31 @@ Three notes on the mapping, all deliberate:
   1.71:1 text on the panel. Every one of the seven named hues clears text-AA
   (4.5:1) against `panel_bg` in both modes; the two dim roles sit below it on
   purpose, same as everywhere else in the system.
+
+### forgectl
+
+[forgectl](https://github.com/cameronsjo/forgectl) is a Go CLI whose output sits
+in a tmux pane beside the Artificer status bar. It compiles its colors in, so
+`forgectl/artificer.json` is made for its build and is not a file you install.
+forgectl reads `_palette.json` until it switches to this file.
+The keys are forgectl's role names (`accent`, `ok`, `danger`, …) under `dark` and
+`light`, and `$version` is the Artificer version the colors came from.
+
+The public `cameronsjo/artificer` repo does not include the file. Run
+`npm run build:themes` to write it.
+
+### diagram-design
+
+`diagram-design/artificer.md` holds the color roles, measured contrast and font
+stacks for a profile of the diagram-design skill. Paste its sections over the same
+ones in your profile (`~/.diagram-design/profiles/`, or the copy in your repo); the
+strokes, node treatments and status marks there stay yours. The first line names
+the Artificer version the values came from.
+
+Two roles have no obvious token. Dark `link` is `steelBright`, because `steel` is
+almost the color of `muted`. `soft` has the same value as `muted`, because
+the palette has no quieter neutral that still clears 4.5:1 on every diagram
+surface (#596).
 
 ### Version & drift
 

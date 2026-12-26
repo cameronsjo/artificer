@@ -13,7 +13,7 @@ marketing/landing pages (wrong system — use something else).
 | | Path | When |
 |---|---|---|
 | **A** | **Vendor the files** — `npx @cameronsjo/artificer vendor --dest <dir>` copies the runtime + a provenance sidecar into your project; no npm registry access? copy `src/artificer.css` (+ the JS you need) by hand instead. Either way, link them. | Most apps. You control versioning. |
-| **B** | **Inline** — paste the contents of `artificer.css` into a `<style>` block. | Chat artifacts / single-file HTML with no file system. |
+| **B** | **Inline** — paste the contents of `artificer.css` into a `<style>` block. Tokens only, no classes: paste the output of `npx @cameronsjo/artificer inline`. | Chat artifacts / single-file HTML with no file system. |
 | **C** | **Tailwind** — point `tailwind.config.js` at `framework-adapters/tailwind.config.js` and read tokens from `tokens.json`. | You're already on Tailwind. |
 
 You need, at minimum: **`artificer.css`**. Add `artificer-theme.js` (toggle),
@@ -57,13 +57,13 @@ You need, at minimum: **`artificer.css`**. Add `artificer-theme.js` (toggle),
   <title>My Artificer page</title>
 </head>
 <body>
-  <!-- Leave the button EMPTY — artificer-theme.js injects the glyph and
-       narrates state (dark → light → auto) on aria-label/title. -->
-  <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
   <main class="container container--md container--page">
-    <h1 class="t-headline-lg">It works.</h1>
+    <h1 class="t-display">It works.</h1>
     <p class="t-body-md" style="color:var(--fg-secondary)">A first surface, themed.</p>
     <button class="btn btn--primary">Primary action</button>
+    <!-- Leave this EMPTY and last: artificer-theme.js fills it with
+         Dark, Light and Auto. -->
+    <div class="theme-switch" data-theme-switch></div>
   </main>
 </body>
 </html>
@@ -77,8 +77,9 @@ You should see, with **zero flash on load**:
 
 - [ ] **Dark, slightly-warm background** (`#292c33`) — not pure black, not white.
 - [ ] A **burnished-gold** primary button (`.btn--primary`).
-- [ ] The **theme toggle** (top-right) cycles **dark → cream → auto** (auto
-      follows the OS; gold glyph = pinned) and **persists on reload**.
+- [ ] The **theme switch** (foot of the page) offers **Dark, Light and Auto**
+      (auto follows the OS; the gold line marks the one in use) and **persists
+      on reload**.
 - [ ] If you added icons: `<i data-icon="search"></i>` renders an inline SVG.
 
 If all four pass, you're set.
@@ -96,7 +97,7 @@ If all four pass, you're set.
   vanilla JS and any React `useTheme` must agree on it.
 - **SPA (nodes mount after first paint):** icons, theme, and whimsy each arm
   their own `MutationObserver` on DOM ready, so `[data-icon]` /
-  `[data-theme-toggle]` / `[data-whimsy]` / `[data-whimsy-greeting]` nodes mounted later
+  `[data-theme-switch]` / `[data-whimsy]` / `[data-whimsy-greeting]` nodes mounted later
   hydrate automatically. To scope hydration to one subtree, call
   `ArtificerIcons.observe(root)` / `Whimsy.observe(root)` directly, or in
   React use the `useIcons(ref)` / `useWhimsy(ref)` hooks. See CLAUDE.md

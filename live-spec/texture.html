@@ -2,6 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Texture</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
@@ -21,7 +38,7 @@
   .demo__cap { padding: var(--s-sm) var(--s-md); }
   .demo__cap code { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
   .demo__cap p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--fg-secondary); }
-  .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-secondary); }
+  .k { font-family: var(--font-mono); font-size: 10px; color: var(--fg-secondary); }
   .tex-stat { font-family: var(--font-mono); font-size: 30px; font-weight: 700; color: var(--fg); }
   .h { font-weight: 700; color: var(--fg); margin: 0 0 2px; }
   .p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--fg-secondary); max-width: 38ch; }
@@ -29,11 +46,10 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 
 <main id="main" class="container container--md container--page">
   <p class="crumb"><a href="index.html">Artificer</a> · Live spec · Texture</p>
-  <h1 class="t-headline-lg">texture<span style="color:var(--accent)">.</span></h1>
+  <h1 class="t-display">texture<span style="color:var(--accent)">.</span></h1>
   <p class="t-body-lg meta" style="color:var(--fg-secondary)">The third carve — the bounded relaxation of "surfaces are flat solid fills." Opt-in, <b style="color:var(--fg)">hueless and motionless</b>: a material layer keyed to surface kind. Every demo below is the real <code>artificer-texture.css</code> class. Doctrine in <code>CLAUDE.md § Texture</code>. Toggle the theme to see the paper retunes.</p>
 
   <h2 class="section-title">Grain — tool &amp; document</h2>
@@ -61,6 +77,18 @@
       <div class="demo__stage tool tex-line tex-line--hatch"><span class="k">no runs yet</span></div>
       <div class="demo__cap"><code>.tex-line--hatch</code><p>Diagonal tooth. Empty states, disabled regions.</p></div>
     </div>
+    <div class="figure" id="off">
+      <div class="demo__stage tool" style="display:block">
+        <table class="table">
+          <tbody>
+            <tr><td>05 Run tests</td><td>Done</td></tr>
+            <tr class="tex-off"><td>06 Update changelog</td><td>Skipped</td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="btn tex-off" style="margin-top:var(--s-md)" disabled>Retry step</button>
+      </div>
+      <div class="demo__cap"><code>.tex-off</code><p>Skipped rows and disabled buttons. The one texture allowed on state, and only beside the word.</p></div>
+    </div>
     <div class="figure">
       <div class="demo__stage tool tex-line tex-line--cross"><span class="k">archived</span></div>
       <div class="demo__cap"><code>.tex-line--cross</code><p>Both diagonals. A denser quiet fill.</p></div>
@@ -76,7 +104,7 @@
   </div>
 
   <h2 class="section-title">Drafting — the maker's bench</h2>
-  <p class="meta">Six textures from the drafting table the compass icon comes off. Token ink only, no hue, no motion.</p>
+  <p class="meta">Seven textures from the drafting table the compass icon comes off. Token ink only, no hue, no motion.</p>
   <div class="grid">
     <div class="figure">
       <div class="demo__stage tool tex-grid" style="align-items:center;min-height:150px"><span class="k">canvas · 1:1</span></div>
@@ -85,6 +113,10 @@
     <div class="figure">
       <div class="demo__stage tool tex-line tex-line--arc" style="align-items:center;min-height:150px"><span class="k">no projects yet</span></div>
       <div class="demo__cap"><code>.tex-line--arc</code><p>Compass arcs from the corner, fading before the content. Empty states, onboarding.</p></div>
+    </div>
+    <div class="figure">
+      <div class="demo__stage tool tex-line tex-line--dial" style="align-items:center;min-height:150px;--tex-dial-r:128px"><span class="k">no readings yet</span></div>
+      <div class="demo__cap"><code>.tex-line--dial</code><p>A graduated instrument dial from the top-left corner: three rings, 2° ticks, a longer tick every 10°. Size on <code>--tex-dial-r</code> (184px; 128px here). Empty states, onboarding.</p></div>
     </div>
     <div class="figure">
       <div class="demo__stage tool tex-line tex-line--ray" style="align-items:center;min-height:150px"><span class="tex-stat">v0.28.0</span></div>
@@ -132,7 +164,11 @@
     <p class="p" style="font-family:var(--font-mono);max-width:60ch"><code style="color:var(--accent)">.tex-paper--whisper</code> — the ceiling: 0.32 on ink, 0.45 on paper. The flowing wordmark is a hero's texture; this is the one whole-page exception.</p>
   </div>
 
-  <p class="note">One texture per surface · never on data, status, or errors · web-layer only.</p>
+  <p class="note">One texture per surface · never on data, status, or errors, except <code>.tex-off</code> on skipped and disabled · web-layer only.</p>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

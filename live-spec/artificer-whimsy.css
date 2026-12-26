@@ -83,6 +83,13 @@
   --whimsy-night-bottom: var(--bg); /* @kind color */
   --whimsy-sky-speed:    40s; /* @kind other */    /* one sky cycle — slow drift, not a sweep */
   --whimsy-sky-opacity:  0.1; /* @kind other */    /* flowing field over the ground — a faint tint, never a fill */
+  /* Dawn for .whimsy-sky--dawn: the sun's radius and where it sits on the
+     band's bottom edge. The rays reach 3.8 and 6.2 radii. --whimsy-dawn-x
+     takes a length or a percentage only: it also feeds a calc() in the
+     horizon mask, where a keyword such as `right` is invalid. */
+  --whimsy-dawn-r:       28px; /* @kind spacing */
+  --whimsy-dawn-x:       50%; /* @kind other */
+  --whimsy-dawn-a:       24%; /* @kind other */   /* ray ink at the root — the ceiling; rays fade from here */
 
   /* Sine-wave mask for the rainbow rule (one period = 64px). */
   --whimsy-wave-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='22' viewBox='0 0 64 22'><path d='M0 11 Q 8 2 16 11 T 32 11 T 48 11 T 64 11' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/></svg>"); /* @kind other */
@@ -341,6 +348,25 @@
 }
 
 
+/* ─── Counter-line — the greeting that finishes its sentence (#343) ─────────
+   greeting() builds this from data-whimsy-greeting-counter. A real button that
+   reads as text. The second line keeps its space before it shows, so nothing
+   moves, and it fades by opacity, so screen readers always have both lines. It
+   shows once and stays. Reduced motion collapses --dur-max to 0. */
+.whimsy-counter {
+  margin: 0; padding: 0; border: 0; background: none;
+  min-height: 24px;
+  font: inherit; letter-spacing: inherit; text-align: inherit; color: inherit;
+  cursor: pointer;
+}
+.whimsy-counter > span { display: block; }
+.colophon__spine .whimsy-counter { text-align: center; }  /* the sign-off slot is centred */
+.whimsy-counter__line { opacity: 0; transition: opacity var(--dur-max) var(--ease); }
+.whimsy-counter.is-finished { cursor: default; }
+.whimsy-counter.is-finished > .whimsy-counter__line { opacity: 1; }
+@media (pointer: coarse) { .whimsy-counter { min-height: 44px; } }
+
+
 /* ─── Whimsy focus ring (opt-in · explicit request only) ───────────────────
    A burnished ring that circles a focused control — delight layered OVER
    the standard :focus-visible outline, never replacing it. The system
@@ -454,7 +480,10 @@
      • the sky and the wordmark it frames are ONE whimsy moment (rule #2) and
        rest on one timer (rule #7 — Whimsy.starfield arms it)
      • dark only: light mode hides the field and stars, leaving plain --bg
-     • never stacked with a texture (texture rule #2)
+     • never inside a small mark: at icon size stars turn to noise beside flat
+       chrome
+     • never stacked with a texture (texture rule #2); the one drawn mark a
+       sky may carry is its own dawn (.whimsy-sky--dawn, below)
    Markup: <header data-whimsy="sky"> … <a class="wordmark whimsy whimsy--brand">
    The stars layer is aria-hidden; the sky adds nothing to the a11y tree. */
 .whimsy-sky {
@@ -492,6 +521,13 @@
   -webkit-mask-image: linear-gradient(180deg, var(--fg), transparent);
           mask-image: linear-gradient(180deg, var(--fg), transparent);
 }
+/* Aurora — the same field in the cool half of the palette: green to steel to
+   purple and back, so the tile repeats without a seam (#539). Only the
+   gradient changes; ground, drift, rest and the dark-only rule are the sky's. */
+.whimsy-sky--aurora::after {
+  background-image: linear-gradient(var(--whimsy-angle),
+    var(--success), var(--steel), var(--brand-purple), var(--steel), var(--success));
+}
 @keyframes whimsy-sky-drift {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }   /* exactly one tile → seamless loop */
@@ -509,6 +545,77 @@
   position: relative;
   z-index: var(--z-raised);
 }
+
+/* Dawn — a deco sunburst on the band's bottom edge (.whimsy-sky--dawn).
+   Static: a half-sun outline, a horizon rule, and seventeen rays, long and short by
+   turns, in --accent. It is the sky's own horizon, not a stacked texture, so
+   it draws on the stars layer and needs the starfield (data-whimsy="sky" or
+   Whimsy.starfield). Dark only with the rest of the sky, since the light
+   rules below hide that layer. One sunburst, on the one sky a view may hold.
+     ::before  the rays — one conic of 17 wedges; the mask keeps every ray to
+               3.8 radii and the nine long ones to 6.2, fading to the tip
+     ::after   the sun as linework (a rim and a fainter ring) and the
+               horizon rule
+   Under a dawn the stars go plain --fg and the sparkles sit out, so the
+   band holds one metal on one ground.
+   Text over a ray: at the ray root (24% --accent on --bg) --fg holds 6.6:1
+   and --fg-secondary 4.9:1, both AA, and the ink fades from there. That is
+   under the sky's own 9:1, so keep text off the fan where the layout
+   allows: pad the band's bottom, or move the sun with --whimsy-dawn-x. */
+.whimsy-sky--dawn > .whimsy-sky__stars::before,
+.whimsy-sky--dawn > .whimsy-sky__stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --_r: var(--whimsy-dawn-r);
+  --_at: var(--whimsy-dawn-x) 100%;
+  --_ink: color-mix(in oklab, var(--accent) var(--whimsy-dawn-a), transparent);
+}
+.whimsy-sky--dawn > .whimsy-sky__stars::before {
+  background-image: repeating-conic-gradient(from -83.125deg at var(--_at),
+    var(--_ink) 0 .25deg, transparent 0 10.375deg);
+  -webkit-mask-image:
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 3.8)),
+    repeating-conic-gradient(from -83.125deg at var(--_at),
+      #000 0 .25deg, transparent 0 20.75deg),
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 6.2));
+          mask-image:
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 3.8)),
+    repeating-conic-gradient(from -83.125deg at var(--_at),
+      #000 0 .25deg, transparent 0 20.75deg),
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 6.2));
+  -webkit-mask-composite: source-over, source-in;
+          mask-composite: add, intersect;
+}
+/* The sun is linework, not a disc: a fine rim, a fainter hair ring outside
+   it, and a hair horizon that fades out 3.7 radii to each side. */
+.whimsy-sky--dawn > .whimsy-sky__stars::after {
+  --_rim: color-mix(in oklab, var(--accent) 70%, transparent);
+  --_ring: color-mix(in oklab, var(--accent) 26%, transparent);
+  background-image:
+    linear-gradient(to top, var(--_rim) var(--stroke-hair), transparent 0),
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) - var(--stroke-fine)),
+      var(--_rim) 0 var(--_r),
+      transparent 0 calc(var(--_r) * 1.16 - var(--stroke-hair)),
+      var(--_ring) 0 calc(var(--_r) * 1.16),
+      transparent 0);
+  -webkit-mask-image: linear-gradient(to right,
+    transparent calc(var(--whimsy-dawn-x) - var(--_r) * 3.7), #000 calc(var(--whimsy-dawn-x) - var(--_r) * 1.2),
+    #000 calc(var(--whimsy-dawn-x) + var(--_r) * 1.2), transparent calc(var(--whimsy-dawn-x) + var(--_r) * 3.7));
+          mask-image: linear-gradient(to right,
+    transparent calc(var(--whimsy-dawn-x) - var(--_r) * 3.7), #000 calc(var(--whimsy-dawn-x) - var(--_r) * 1.2),
+    #000 calc(var(--whimsy-dawn-x) + var(--_r) * 1.2), transparent calc(var(--whimsy-dawn-x) + var(--_r) * 3.7));
+}
+/* A dawn sky is one metal on one ground: its stars drop their tints for
+   plain --fg, and the four-point sparkles sit out. */
+.whimsy-sky--dawn .whimsy-star::before { background: var(--fg); }
+.whimsy-sky--dawn .whimsy-star--sparkle { display: none; }
 
 /* A star — the element holds position and its base opacity; ::before draws
    the tinted dot and twinkles. Tints are token roles softened toward --fg,

@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
 <title>Artificer · Spacing &amp; Depth</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="stylesheet" href="artificer.css" />
@@ -10,7 +27,7 @@
   .page { max-width: 900px; margin: 0 auto; padding: var(--s-2xl) var(--s-lg) var(--s-3xl); }
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
-  h2 { font-family: var(--font-mono); font-weight: 700; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
+  h2 { font-family: var(--font-body); font-weight: 500; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
   h2 .num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
   .scale { display: flex; flex-direction: column; gap: var(--s-sm); }
   .scale .row { display: grid; grid-template-columns: 100px 80px 1fr; gap: var(--s-md); align-items: center; background: var(--bg-raised); border-radius: var(--radius-md); padding: var(--s-sm) var(--s-md); }
@@ -45,10 +62,9 @@
 </style>
 </head>
 <body>
-<button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Spacing &amp; Depth</span></nav>
-  <h1 class="t-mono-headline-lg">spacing &amp; depth<span class="amp">.</span></h1>
+  <h1 class="t-display">spacing &amp; depth<span class="amp">.</span></h1>
   <p class="meta">An <span class="anchor">8px base grid</span>, with a 4px half-step. Generous padding — <span class="anchor">content should never feel cramped</span>. If it does, there's too much content.</p>
 
   <section>
@@ -66,22 +82,22 @@
   <section>
     <h2><span class="num">02</span> Radii</h2>
     <div class="radii">
-      <div class="r"><div class="box" style="border-radius:4px"></div><div class="meta"><b>--radius-sm · 4px</b><span>Buttons, inputs, badges</span></div></div>
-      <div class="r"><div class="box" style="border-radius:8px"></div><div class="meta"><b>--radius-md · 8px</b><span>Cards, panels</span></div></div>
-      <div class="r"><div class="box" style="border-radius:12px"></div><div class="meta"><b>--radius-lg · 12px</b><span>Overlays only (rare)</span></div></div>
+      <div class="r"><div class="box" style="border-radius:var(--radius-sm)"></div><div class="meta"><b>--radius-sm · 3px</b><span>Buttons, inputs, badges</span></div></div>
+      <div class="r"><div class="box" style="border-radius:var(--radius-md)"></div><div class="meta"><b>--radius-md · 4px</b><span>Cards, panels</span></div></div>
+      <div class="r"><div class="box" style="border-radius:var(--radius-lg)"></div><div class="meta"><b>--radius-lg · 6px</b><span>Overlays only (rare)</span></div></div>
     </div>
     <p style="font-family:var(--font-mono);font-size:13px;color:var(--fg-secondary);line-height:1.6;max-width:62ch;margin-top:var(--s-md)"><span class="anchor">Never mix</span> rounded and sharp corners in one view. Pick the radius for the surface type and commit.</p>
   </section>
 
   <section>
-    <h2><span class="num">03</span> Depth — tonal, not shadowed</h2>
+    <h2><span class="num">03</span> Depth — three jobs</h2>
     <div class="depth">
       <div class="layer l-base">Base · <code>--bg #292C33</code></div>
       <div class="layer l-raised">Raised · <code>--bg-raised #313540</code></div>
       <div class="layer l-overlay">Overlay · <code>--bg-overlay #3C4150</code> · <span style="color:var(--fg-secondary)">shadow permitted</span></div>
       <div class="layer l-inactive">Inactive · <code>--bg-inactive #1D1F21</code></div>
     </div>
-    <p style="font-family:var(--font-mono);font-size:13px;color:var(--fg-secondary);line-height:1.6;max-width:62ch;margin-top:var(--s-md)">Depth through <span class="anchor">tonal layers</span>. Shadows are banned <em>except</em> on overlays (modals, palette, dropdowns), where a subtle <code>0 4px 12px rgba(0,0,0,.35)</code> is permitted.</p>
+    <p style="font-family:var(--font-mono);font-size:13px;color:var(--fg-secondary);line-height:1.6;max-width:62ch;margin-top:var(--s-md)">Lines carry structure. Depth has <span class="anchor">three jobs</span>: what needs you and what floats sits a step up (<code>--shadow-lift</code>, <code>--shadow-overlay</code>), what you type into sits a step down (<code>--shadow-sink</code>), and what you press moves. Nothing else gets a shadow.</p>
   </section>
 
   <section>
@@ -133,6 +149,10 @@
       </ul>
     </div>
   </section>
+  <footer class="colophon" style="margin-top:var(--s-2xl)"><div class="theme-switch" data-theme-switch></div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p></footer>
 </main>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>
 </html>

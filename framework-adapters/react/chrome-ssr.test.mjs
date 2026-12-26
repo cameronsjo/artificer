@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  ThemeSwitch,
   ThemeToggle,
   AppShell,
   AppShellContent,
@@ -25,6 +26,13 @@ test('ThemeToggle renders the canonical EMPTY data-theme-toggle button', () => {
   assert.match(html, /aria-label="Toggle theme"/);
   assert.match(html, /class="theme-toggle"/);
   assert.match(html, /><\/button>/, 'button must be childless — the module injects the glyph');
+});
+
+test('ThemeSwitch renders an empty data-theme-switch host', () => {
+  assert.equal(
+    renderToStaticMarkup(h(ThemeSwitch, { className: 'x' })),
+    '<div data-theme-switch="" class="theme-switch x"></div>',
+  );
 });
 
 test('ThemeToggle inline variant adds --inline', () => {
@@ -132,8 +140,7 @@ test('SideNav sticky variant + footer slot', () => {
   );
   assert.match(html, /class="sidenav sidenav--sticky"/);
   assert.match(html, /class="sidenav__footer"/);
-  assert.match(html, /<span>Theme<\/span>/);
-  assert.match(html, /theme-toggle theme-toggle--inline/);
+  assert.match(html, /<div data-theme-switch="" class="theme-switch"><\/div>/, 'an empty host; the module fills it');
 });
 
 test('safeHref: blocks javascript: and unknown schemes, passes safe ones', async () => {

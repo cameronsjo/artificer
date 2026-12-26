@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs Artificer themes for VS Code, Ghostty, Claude Code, Helix, Neovim,
-# tmux, gitmux, glamour, gum, fzf, eza, bat, codex, Zed, WezTerm, herdr-app,
+# Vim, tmux, gitmux, glamour, gum, fzf, eza, bat, codex, Zed, WezTerm, herdr-app,
 # and Obsidian.
 #
 # Default mode: copy. The installed theme is an independent file, so nothing
@@ -53,9 +53,16 @@ fi
 VSCODE_EXT="$HOME/.vscode/extensions/cameron.artificer-theme-$VSCODE_VERSION"
 GHOSTTY_DIR="$HOME/.config/ghostty/themes"
 CLAUDE_DIR="$HOME/.claude/themes"
+# Claude Code offers every *.json directly in its themes dir as a theme, so the
+# schema goes one level down, where the /theme picker does not look (#372).
+CLAUDE_REFERENCE_DIR="$CLAUDE_DIR/reference"
 CLAUDE_COMMANDS_DIR="$HOME/.claude/commands"
 HELIX_DIR="$HOME/.config/helix/themes"
 NVIM_DIR="$HOME/.config/nvim/colors"
+VIM_DIR="$HOME/.vim/colors"
+# Vim reads ~/.vim/vimrc only when there is no ~/.vimrc.
+VIMRC="$HOME/.vimrc"
+if [[ ! -e "$VIMRC" && -e "$HOME/.vim/vimrc" ]]; then VIMRC="$HOME/.vim/vimrc"; fi
 GLAMOUR_DIR="$HOME/.config/glamour"
 GUM_DIR="$HOME/.config/gum"
 FZF_DIR="$HOME/.config/fzf"
@@ -100,6 +107,9 @@ VAULT_BAK_DIR="${ARTIFICER_VAULT_BAK_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/
 # independent activation line for it to check.
 ACTIVATIONS=(
   "helix:$HOME/.config/helix/config.toml:theme = \"artificer"
+  # Skips commented lines (a leading double quote) and takes the short forms,
+  # colo and colors.
+  "vim:$VIMRC:^[[:space:]]*([^\"[:space:]].*)?colo[a-z]*[[:space:]]+artificer-(dark|light)"
   "glamour:$HOME/.zshenv:GLAMOUR_STYLE"
   "gum:$HOME/.zshenv:gum/artificer"
   "fzf:$HOME/.zshrc:fzf/artificer"
@@ -161,11 +171,12 @@ TARGETS
   Ghostty      ~/.config/ghostty/themes/{artificer-dark,artificer-light}
                ~/.config/ghostty/themes/Artificer {Dark,Light}   (for cmux)
   Claude Code  ~/.claude/themes/{artificer-dark,artificer-light}.json
-               ~/.claude/themes/{theme.schema.json,THEME-REFERENCE.md}
+               ~/.claude/themes/reference/{theme.schema.json,THEME-REFERENCE.md}
   Commands     ~/.claude/commands/*.md             (from repo's commands/)
   Helix        ~/.config/helix/themes/artificer-{dark,light}.toml
                ~/.config/helix/themes/artificer-{dark,light}-opaque.toml
   Neovim       ~/.config/nvim/colors/artificer.lua   (one file, both modes)
+  Vim          ~/.vim/colors/artificer-{dark,light}.vim
   glamour      ~/.config/glamour/artificer-{dark,light}.json
   gum          ~/.config/gum/artificer-{dark,light}.sh
   fzf          ~/.config/fzf/artificer-{dark,light}.sh
@@ -186,6 +197,7 @@ herdr splice their colors into a config file you also own, so installing the
 whole file would clobber your own settings; flux installs into another
 repo's build output; stylus installs by pasting into the Stylus browser
 extension (see themes/stylus/README.md);
+diagram-design is pasted into a profile you also edit;
 JetBrains is an IDE plugin, installed from the packed jar (npm run pack:jetbrains).
 
 Chrome, Edge and Firefox are browser extensions, not config files: load them
@@ -348,6 +360,14 @@ verify_target() {
   fi
 }
 
+# Fails while a file that moved is still at its old path $1. $2 is where it
+# lives now.
+verify_moved() {
+  [[ -e "$1" || -L "$1" ]] || return 0
+  echo "  STALE    $1 (moved to $2)"
+  return 1
+}
+
 verify_obsidian() {
   echo "==> Obsidian"
   if [[ -d "$OBSIDIAN_VAULT/.obsidian" ]]; then
@@ -392,6 +412,10 @@ if [[ "$mode" == "verify" ]]; then
   echo "==> Claude Code"
   verify_target "cc-dark" "$THEMES/claude-code/artificer-dark.json" "$CLAUDE_DIR/artificer-dark.json" || ((++fails))
   verify_target "cc-light" "$THEMES/claude-code/artificer-light.json" "$CLAUDE_DIR/artificer-light.json" || ((++fails))
+  verify_target "cc-schema" "$THEMES/claude-code/reference/theme.schema.json" "$CLAUDE_REFERENCE_DIR/theme.schema.json" || ((++fails))
+  verify_target "cc-reference" "$THEMES/claude-code/reference/THEME-REFERENCE.md" "$CLAUDE_REFERENCE_DIR/THEME-REFERENCE.md" || ((++fails))
+  verify_moved "$CLAUDE_DIR/theme.schema.json" "$CLAUDE_REFERENCE_DIR/theme.schema.json" || ((++fails))
+  verify_moved "$CLAUDE_DIR/THEME-REFERENCE.md" "$CLAUDE_REFERENCE_DIR/THEME-REFERENCE.md" || ((++fails))
 
   echo "==> Helix"
   verify_target "helix-dark" "$THEMES/helix/artificer-dark.toml" "$HELIX_DIR/artificer-dark.toml" || ((++fails))
@@ -401,6 +425,10 @@ if [[ "$mode" == "verify" ]]; then
 
   echo "==> Neovim"
   verify_target "neovim" "$THEMES/neovim/colors/artificer.lua" "$NVIM_DIR/artificer.lua" || ((++fails))
+
+  echo "==> Vim"
+  verify_target "vim-dark" "$THEMES/vim/colors/artificer-dark.vim" "$VIM_DIR/artificer-dark.vim" || ((++fails))
+  verify_target "vim-light" "$THEMES/vim/colors/artificer-light.vim" "$VIM_DIR/artificer-light.vim" || ((++fails))
 
   echo "==> glamour"
   verify_target "glamour-dark" "$THEMES/glamour/artificer-dark.json" "$GLAMOUR_DIR/artificer-dark.json" || ((++fails))
@@ -555,6 +583,26 @@ place() {
   fi
 }
 
+# Clears the copy an older install left at $1, now that the file is placed at
+# $3. $2 is the source path it used to be installed from. An identical copy or an
+# old link of ours is removed, anything else is kept as a backup, and a link
+# another tool manages is left for its owner to remove.
+retire_moved() {
+  local old="$1" old_src="$2" new="$3" bak
+  [[ -e "$old" || -L "$old" ]] || return 0
+  if is_foreign_link "$old" "$old_src"; then
+    echo "  SKIP    $old is a symlink to $(resolve_path "$old"), managed outside this repo."
+    echo "          The file now lives at $new. Remove the old link."
+  elif [[ -L "$old" ]] || { [[ -f "$old" ]] && same_content "$old" "$new"; }; then
+    rm "$old"
+    echo "  remove  $old (moved to $new)"
+  else
+    bak="$old.bak.$(date +%Y%m%d-%H%M%S)"
+    mv "$old" "$bak"
+    echo "  backup  $old -> $bak (moved to $new)"
+  fi
+}
+
 install_obsidian() {
   echo "==> Obsidian"
   if [[ -d "$OBSIDIAN_VAULT/.obsidian" ]]; then
@@ -589,11 +637,14 @@ place "$THEMES/ghostty/artificer-dark"  "$GHOSTTY_DIR/Artificer Dark"
 place "$THEMES/ghostty/artificer-light" "$GHOSTTY_DIR/Artificer Light"
 
 echo "==> Claude Code"
-mkdir -p "$CLAUDE_DIR"
+mkdir -p "$CLAUDE_DIR" "$CLAUDE_REFERENCE_DIR"
 place "$THEMES/claude-code/artificer-dark.json"  "$CLAUDE_DIR/artificer-dark.json"
 place "$THEMES/claude-code/artificer-light.json" "$CLAUDE_DIR/artificer-light.json"
-place "$THEMES/claude-code/theme.schema.json"    "$CLAUDE_DIR/theme.schema.json"
-place "$THEMES/claude-code/THEME-REFERENCE.md"   "$CLAUDE_DIR/THEME-REFERENCE.md"
+place "$THEMES/claude-code/reference/theme.schema.json"  "$CLAUDE_REFERENCE_DIR/theme.schema.json"
+place "$THEMES/claude-code/reference/THEME-REFERENCE.md" "$CLAUDE_REFERENCE_DIR/THEME-REFERENCE.md"
+for claude_moved in theme.schema.json THEME-REFERENCE.md; do
+  retire_moved "$CLAUDE_DIR/$claude_moved" "$THEMES/claude-code/$claude_moved" "$CLAUDE_REFERENCE_DIR/$claude_moved"
+done
 
 echo "==> Claude Code commands"
 if [[ -d "$COMMANDS" ]]; then
@@ -619,6 +670,11 @@ echo "==> Neovim"
 # and abort the whole install.
 mkdir -p "$NVIM_DIR"
 place "$THEMES/neovim/colors/artificer.lua" "$NVIM_DIR/artificer.lua"
+
+echo "==> Vim"
+mkdir -p "$VIM_DIR"
+place "$THEMES/vim/colors/artificer-dark.vim"  "$VIM_DIR/artificer-dark.vim"
+place "$THEMES/vim/colors/artificer-light.vim" "$VIM_DIR/artificer-light.vim"
 
 echo "==> glamour"
 mkdir -p "$GLAMOUR_DIR"
@@ -722,6 +778,8 @@ Done. Activate:
               (:theme artificer-dark to reload live)
   neovim      :colorscheme artificer  (needs termguicolors; set background
               BEFORE the colorscheme, and re-run it after changing background)
+  vim         add 'set termguicolors', 'syntax on' and 'colorscheme artificer-dark'
+              to ~/.vimrc
   glamour     export GLAMOUR_STYLE="$HOME/.config/glamour/artificer-dark.json"
   gum         add '. ~/.config/gum/artificer-dark.sh' to ~/.zshenv
   fzf         add '. ~/.config/fzf/artificer-dark.sh' to ~/.zshrc, then compose

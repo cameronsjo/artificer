@@ -49,10 +49,10 @@
     "cyanBright": "#9bc1bf",
     "diffAddBg": "#1f3a28",
     "diffAddDim": "#1a2a20",
-    "diffAddWord": "#2d5a3a",
+    "diffAddWord": "#4b8c5d",
     "diffDelBg": "#3a1f1d",
     "diffDelDim": "#2a1816",
-    "diffDelWord": "#5a2e2a",
+    "diffDelWord": "#b86660",
     "ink": "#20203e",
     "ivory": "#f5ead0"
   },

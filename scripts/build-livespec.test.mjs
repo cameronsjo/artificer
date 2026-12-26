@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MIRROR, EXCLUDED, syncMirror, syncLandingPage, parseChangelogReleases, renderReleasesHtml } from './build-livespec.mjs';
+import { MIRROR, EXCLUDED, syncMirror, syncLandingPage, parseChangelogReleases, renderReleasesHtml, syncBootstrap, bootstrapProblem, insertBootstrap } from './build-livespec.mjs';
 
 // Test Plan for scripts/build-livespec.mjs
 // Mirrors src/ -> live-spec/ for byte-identical assets; --check mode for CI (#78).
@@ -9,6 +9,9 @@ import { MIRROR, EXCLUDED, syncMirror, syncLandingPage, parseChangelogReleases, 
 //   [x] editorial.css is now IN the mirror set (#109 reconciled)
 //   [x] reconciled files (tokens.json, v0.10.2-v0.12.0 wave) and new shared assets
 //       (artificer-tabs.js, v0.11.0) are IN the mirror set
+//   [x] a release with a Highlights section shows only those items
+//   [x] every live-spec page carries the pre-paint theme bootstrap (#534)
+//   [x] a missing, commented-out, edited, or late bootstrap is reported
 //   [x] syncMirror({check:true}) reports zero drift against the committed tree (live parity)
 
 test('MIRROR and EXCLUDED are disjoint', () => {
@@ -67,6 +70,68 @@ test('parseChangelogReleases parses versions after cutoff and skips workshop-onl
   assert.doesNotMatch(html, /character study/);
 });
 
+test('parseChangelogReleases shows only the Highlights of a release that has them', () => {
+  const md = [
+    '## v2.0.0 — Big one',
+    '### Highlights',
+    '',
+    '- **a new look.**',
+    '',
+    '### Everything',
+    '',
+    '- **feat(css): maintainer detail.**',
+    '## v1.0.0 — Small one',
+    '- **feat: plain bullet.**',
+    '### Highlights',
+    '- **last section, no heading after it.**',
+  ].join('\n');
+  const [big, small] = parseChangelogReleases(md, { after: '0.28.0' });
+  assert.deepEqual(big.summaries, ['a new look']);
+  assert.deepEqual(small.summaries, ['last section, no heading after it']);
+});
+
 test('syncLandingPage(--check) finds zero drift in the committed tree', () => {
   assert.equal(syncLandingPage({ check: true }), false);
+});
+
+const SNIPPET = `<script>
+  (function () {
+    var saved = localStorage.getItem('artificer.theme'); /* note */
+  })();
+</script>`;
+const page = (head) => `<!doctype html>\n<html><head>\n<meta charset="utf-8" />\n${head}\n</head><body></body></html>`;
+const CSS = '<link rel="stylesheet" href="artificer.css" />';
+
+test('every live-spec page carries the pre-paint theme bootstrap (#534)', () => {
+  assert.deepEqual(syncBootstrap({ check: true }), []);
+});
+
+test('bootstrapProblem accepts a re-indented copy and names each way to be wrong', () => {
+  assert.equal(bootstrapProblem(page(SNIPPET.replace(/\n/g, '\n    ') + CSS), SNIPPET), null);
+  assert.match(bootstrapProblem(page(CSS), SNIPPET), /^no pre-paint/);
+  assert.match(bootstrapProblem(page(`<!-- ${SNIPPET} -->${CSS}`), SNIPPET), /^no pre-paint/);
+  assert.match(bootstrapProblem(page(SNIPPET.replace('var', 'let') + CSS), SNIPPET), /differs/);
+  assert.match(bootstrapProblem(page(CSS + SNIPPET), SNIPPET), /before every stylesheet/);
+  assert.match(bootstrapProblem(page('<script src="x.js"></script>' + SNIPPET), SNIPPET), /before every stylesheet/);
+});
+
+test('a bootstrap written another way is recognized, never duplicated', () => {
+  const ok = (html) => assert.equal(bootstrapProblem(html, SNIPPET), null);
+  ok(page(SNIPPET.replace("*/", "*/ // why") + CSS));
+  ok(page(`<!-- before </head> -->${SNIPPET}${CSS}`));
+  ok(page(SNIPPET + CSS).replace('</head>', ''));
+  // Reported as different, not missing: the build only fills in a missing one.
+  assert.match(bootstrapProblem(page(SNIPPET.replace('<script>', '<script data-x>') + CSS), SNIPPET), /differs/);
+  assert.match(bootstrapProblem(page(SNIPPET.replaceAll("'", '"') + CSS), SNIPPET), /differs/);
+});
+
+test('bootstrapProblem ignores a theme read in <body>, which runs after first paint', () => {
+  const late = page(CSS).replace('<body>', `<body>${SNIPPET}`);
+  assert.match(bootstrapProblem(late, SNIPPET), /^no pre-paint/);
+});
+
+test('insertBootstrap puts the snippet between charset and the first stylesheet', () => {
+  const fixed = insertBootstrap(page(CSS), SNIPPET);
+  assert.equal(bootstrapProblem(fixed, SNIPPET), null);
+  assert.ok(fixed.indexOf('charset') < fixed.indexOf('<script>'));
 });

@@ -38,9 +38,9 @@ Use when wiring a new Artificer page. Runtime paths below are relative to the co
   <script src="artificer-icons.js" defer></script>
 </head>
 <body>
-  <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
   <main class="container container--md container--page">
     <!-- your content -->
+    <div class="theme-switch" data-theme-switch></div>
   </main>
 </body>
 </html>

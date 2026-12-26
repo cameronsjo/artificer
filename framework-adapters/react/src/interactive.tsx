@@ -21,15 +21,7 @@ export interface TabItem {
   disabled?: boolean;
 }
 
-export function Tabs({
-  items,
-  selectedId,
-  defaultSelectedId,
-  onSelect,
-  orientation = 'horizontal',
-  label,
-  className = '',
-}: {
+export interface TabsProps {
   items: TabItem[];
   selectedId?: string;
   defaultSelectedId?: string;
@@ -37,7 +29,18 @@ export function Tabs({
   orientation?: 'horizontal' | 'vertical';
   label: string;
   className?: string;
-}) {
+}
+
+/** The ref points at the root wrapper `<div>` (tablist + panels). */
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({
+  items,
+  selectedId,
+  defaultSelectedId,
+  onSelect,
+  orientation = 'horizontal',
+  label,
+  className = '',
+}, ref) {
   const baseId = React.useId();
   const [uncontrolled, setUncontrolled] = React.useState(
     () => defaultSelectedId ?? items[0]?.id ?? '',
@@ -63,7 +66,7 @@ export function Tabs({
   };
 
   return (
-    <div className={className || undefined}>
+    <div ref={ref} className={className || undefined}>
       <div
         className="tabs"
         role="tablist"
@@ -111,7 +114,7 @@ export function Tabs({
       })}
     </div>
   );
-}
+});
 
 function fallbackNextIndex(key: string, current: number, count: number, orientation: 'horizontal' | 'vertical'): number | null {
   if (count <= 0) return null;
@@ -133,21 +136,24 @@ export interface OptionItem {
   danger?: boolean;
 }
 
-export function Listbox({
-  items,
-  selectedId,
-  onSelect,
-  variant = 'listbox',
-  label,
-  className = '',
-}: {
+export interface ListboxProps {
   items: OptionItem[];
   selectedId?: string;
   onSelect?: (item: OptionItem) => void;
   variant?: 'listbox' | 'menu';
   label: string;
   className?: string;
-}) {
+}
+
+/** The ref points at the root `role="listbox"` (or `role="menu"`) `<div>`. */
+export const Listbox = React.forwardRef<HTMLDivElement, ListboxProps>(function Listbox({
+  items,
+  selectedId,
+  onSelect,
+  variant = 'listbox',
+  label,
+  className = '',
+}, ref) {
   const isMenu = variant === 'menu';
   const [cursor, setCursor] = React.useState(() =>
     Math.max(0, items.findIndex((it) => it.id === selectedId)),
@@ -197,6 +203,7 @@ export function Listbox({
 
   return (
     <div
+      ref={ref}
       role={isMenu ? 'menu' : 'listbox'}
       aria-label={label}
       className={cx(isMenu ? 'menu' : 'listbox', className)}
@@ -222,11 +229,14 @@ export function Listbox({
       ))}
     </div>
   );
-}
+});
 
-export function Menu(props: Omit<React.ComponentProps<typeof Listbox>, 'variant'>) {
-  return <Listbox {...props} variant="menu" />;
-}
+export type MenuProps = Omit<ListboxProps, 'variant'>;
+
+/** The ref points at the root `role="menu"` `<div>`. */
+export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(props, ref) {
+  return <Listbox {...props} ref={ref} variant="menu" />;
+});
 
 function fallbackNextOption(key: string, current: number, count: number, wrap: boolean): number | null {
   if (count <= 0) return null;
@@ -245,21 +255,24 @@ export interface TreeNode {
   children?: TreeNode[];
 }
 
-export function Tree({
-  nodes,
-  selectedId,
-  defaultExpandedIds = [],
-  onSelect,
-  label,
-  className = '',
-}: {
+export interface TreeProps {
   nodes: TreeNode[];
   selectedId?: string;
   defaultExpandedIds?: string[];
   onSelect?: (node: TreeNode) => void;
   label: string;
   className?: string;
-}) {
+}
+
+/** The ref points at the root `role="tree"` `<ul>`. */
+export const Tree = React.forwardRef<HTMLUListElement, TreeProps>(function Tree({
+  nodes,
+  selectedId,
+  defaultExpandedIds = [],
+  onSelect,
+  label,
+  className = '',
+}, ref) {
   const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set(defaultExpandedIds));
   const [focusedId, setFocusedId] = React.useState<string>(() => selectedId ?? nodes[0]?.id ?? '');
   const refs = React.useRef<Map<string, HTMLLIElement | null>>(new Map());
@@ -351,11 +364,11 @@ export function Tree({
     });
 
   return (
-    <ul role="tree" aria-label={label} className={cx('tree', className)} onKeyDown={onKeyDown}>
+    <ul ref={ref} role="tree" aria-label={label} className={cx('tree', className)} onKeyDown={onKeyDown}>
       {renderNodes(nodes)}
     </ul>
   );
-}
+});
 
 function fallbackTreeAction(key: string, expanded: boolean, isParent: boolean): string | null {
   if (key === 'ArrowRight') return isParent ? (expanded ? 'first-child' : 'expand') : null;
