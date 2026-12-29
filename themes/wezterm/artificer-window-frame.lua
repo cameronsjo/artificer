@@ -28,8 +28,8 @@ M.dark = {
 }
 
 M.light = {
-  active_titlebar_bg   = '#eddcc0',
-  inactive_titlebar_bg = '#f5ead0',
+  active_titlebar_bg   = '#f7eddd',
+  inactive_titlebar_bg = '#f0e2cd',
 }
 
 return M

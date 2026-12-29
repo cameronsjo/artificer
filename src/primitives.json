@@ -278,7 +278,14 @@
       "classes": [
         "btn"
       ],
-      "recipe": "Button"
+      "recipe": "Button",
+      "variants": [
+        {
+          "class": "btn--hold",
+          "minted": "2.0.0",
+          "note": "acts after a 1-second hold, or two presses; needs data-hold and artificer-motion.js"
+        }
+      ]
     },
     "card": {
       "kind": "component",
@@ -478,6 +485,13 @@
         "row-link",
         "group-row"
       ],
+      "variants": [
+        {
+          "class": "table--inset",
+          "minted": "2.0.0",
+          "note": "room at both ends of a row that holds buttons"
+        }
+      ],
       "recipe": "Table"
     },
     "kv": {
@@ -663,7 +677,14 @@
       "classes": [
         "popover"
       ],
-      "recipe": "Combobox / dropdown / palette"
+      "recipe": "Combobox / dropdown / palette",
+      "variants": [
+        {
+          "class": "popover--grow",
+          "minted": "2.0.0",
+          "note": "grows from the corner named in --grow-from"
+        }
+      ]
     },
     "tooltip": {
       "kind": "component",
@@ -939,6 +960,7 @@
       "classes": [
         "sploot",
         "sploot-host",
+        "sploot-wake",
         "sploot__body",
         "sploot__helmet",
         "sploot__layer",
@@ -952,11 +974,18 @@
       ],
       "js": {
         "module": "artificer-sploot.js",
-        "api": "ArtificerSploot.hydrate() / observe() / markup() / toGlyphs()",
+        "api": "ArtificerSploot.hydrate() / observe() / nap() / markup() / toGlyphs()",
         "hook": "data-sploot"
       },
       "recipe": "Brand critter / mascot / Sploot",
-      "demo": "live-spec/sploot.html"
+      "demo": "live-spec/sploot.html",
+      "variants": [
+        {
+          "class": "sploot--nap",
+          "minted": "2.0.0",
+          "note": "set by nap() from data-sploot-nap: sleeps until pressed or pointed at"
+        }
+      ]
     },
     "theme-switch": {
       "kind": "component",
@@ -1046,12 +1075,189 @@
         "supersedes": "hand-rolled scroll-progress rules on reading pages"
       }
     },
+    "focus-dim": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "focus-dim"
+      ],
+      "js": {
+        "module": "artificer-reading.js",
+        "api": "ArtificerReading.follow()",
+        "hook": ".prose.focus-dim"
+      },
+      "recipe": "Dim what you are not on (dark only)",
+      "demo": "live-spec/room-reader.html",
+      "adoption": {
+        "supersedes": "hand-rolled dimming of the rows, paragraphs or groups around the current one"
+      }
+    },
+    "menu-host": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "menu-host",
+        "menu__sub"
+      ],
+      "js": {
+        "module": "artificer-motion.js",
+        "api": "ArtificerMotion.submenus()",
+        "hook": "data-submenus"
+      },
+      "recipe": "Submenu",
+      "demo": "live-spec/details.html#triangle"
+    },
+    "swipe-row": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "swipe-row",
+        "swipe-row__main",
+        "swipe-row__actions"
+      ],
+      "js": {
+        "module": "artificer-motion.js",
+        "api": "ArtificerMotion.swipeMore()",
+        "hook": "data-swipe-more"
+      },
+      "recipe": "Swipe actions on a row",
+      "demo": "live-spec/details.html#swipe"
+    },
+    "roll": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "roll__slot",
+        "roll__digit"
+      ],
+      "js": {
+        "module": "artificer-motion.js",
+        "api": "ArtificerMotion.roll()"
+      },
+      "recipe": "Number that changes / count that confirms",
+      "demo": "live-spec/details.html#roll"
+    },
+    "icon-swap": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "icon-swap"
+      ],
+      "recipe": "Icon that confirms (copy to check)",
+      "demo": "live-spec/details.html#swap"
+    },
+    "progress-ring": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "progress-ring",
+        "progress-ring__track",
+        "progress-ring__arc",
+        "progress-ring__tick"
+      ],
+      "recipe": "Progress ring with a check",
+      "demo": "live-spec/details.html#ring"
+    },
+    "stagger": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "stagger"
+      ],
+      "recipe": "More items on request",
+      "demo": "live-spec/details.html#stagger"
+    },
+    "nest": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "nest"
+      ],
+      "recipe": "Rounded box inside a rounded box",
+      "demo": "live-spec/details.html#nest"
+    },
+    "drag-row": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "drag-row",
+        "drag-row__grip",
+        "drag-row__name"
+      ],
+      "recipe": "Drag to reorder",
+      "demo": "live-spec/details.html#drag"
+    },
+    "avatar-group": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "avatar-group"
+      ],
+      "recipe": "Group of people",
+      "demo": "live-spec/details.html#avatars"
+    },
+    "carousel": {
+      "kind": "component",
+      "minted": "2.0.0",
+      "classes": [
+        "carousel",
+        "carousel__item"
+      ],
+      "recipe": "Carousel",
+      "demo": "live-spec/details.html#carousel"
+    },
+    "whimsy-decode": {
+      "kind": "carve",
+      "minted": "2.0.0",
+      "classes": [
+        "whimsy-decode",
+        "whimsy-decode__text",
+        "whimsy-decode__noise"
+      ],
+      "js": {
+        "module": "artificer-whimsy.js",
+        "api": "Whimsy.decode()"
+      },
+      "recipe": "Scrambled text / decode",
+      "demo": "live-spec/details.html#still"
+    },
+    "whimsy-gild": {
+      "kind": "carve",
+      "minted": "2.0.0",
+      "classes": [
+        "whimsy-gild"
+      ],
+      "js": {
+        "module": "artificer-whimsy.js",
+        "api": "Whimsy.gild()",
+        "hook": "data-whimsy"
+      },
+      "recipe": "A checklist worth finishing / gilded finish",
+      "demo": "live-spec/details.html#gild"
+    },
+    "whimsy-constellation": {
+      "kind": "carve",
+      "minted": "2.0.0",
+      "classes": [
+        "whimsy-constellation",
+        "whimsy-constellation__lines",
+        "whimsy-constellation__star"
+      ],
+      "js": {
+        "module": "artificer-whimsy.js",
+        "api": "Whimsy.constellation()",
+        "hook": "data-whimsy"
+      },
+      "recipe": "Something to play with on an empty page / constellation",
+      "demo": "live-spec/details.html#constellation"
+    },
     "editorial": {
       "kind": "carve",
       "minted": "0.10.1",
       "classes": [
         "surface-editorial",
         "editorial-hero",
+        "editorial-hero--sky",
         "editorial-hero__kicker",
         "editorial-hero__standfirst",
         "editorial-hero__title",
@@ -1061,8 +1267,14 @@
         "entry__meta",
         "entry__title",
         "prose",
-        "reveal",
         "grain"
+      ],
+      "variants": [
+        {
+          "class": "editorial-hero--sky",
+          "minted": "2.0.0",
+          "note": "a sunrise in light and a moonrise in dark; no script, never moves"
+        }
       ]
     },
     "whimsy": {
@@ -1084,7 +1296,7 @@
       ],
       "js": {
         "module": "artificer-whimsy.js",
-        "api": "Whimsy.hydrate() / watch() / celebrate() / run() / starfield()",
+        "api": "Whimsy.hydrate() / watch() / celebrate() / run() / starfield() / hop()",
         "hook": "data-whimsy"
       },
       "recipe": "Make it fun / playful / celebratory / rainbow",
@@ -1828,17 +2040,31 @@
     "2.0.0": {
       "title": "thin lines, no boxes and a little depth: a new look for every surface, the three-word theme switch, and status patterns for consoles",
       "minted": [
+        "avatar-group",
         "board",
         "brackets",
+        "carousel",
         "cmd-row",
+        "drag-row",
+        "focus-dim",
         "glyph-marks",
+        "icon-swap",
         "index-label",
         "lifecycle",
         "log",
+        "menu-host",
+        "nest",
+        "progress-ring",
         "reading-progress",
+        "roll",
+        "stagger",
         "stroke-weights",
+        "swipe-row",
         "theme-switch",
-        "tick-scale"
+        "tick-scale",
+        "whimsy-constellation",
+        "whimsy-decode",
+        "whimsy-gild"
       ],
       "breaking": [
         {
@@ -1847,6 +2073,13 @@
           "from": "added to every [data-theme-toggle] button by artificer-theme.js",
           "to": "gone",
           "why": "a rule or a test that selects it no longer matches; style .theme-toggle, or move to .theme-switch"
+        },
+        {
+          "kind": "remove",
+          "what": ".reveal",
+          "from": "a 300ms fade when an editorial page opened",
+          "to": "gone",
+          "why": "pages show at once; a leftover class does nothing, so remove it when convenient"
         },
         {
           "kind": "repurpose",

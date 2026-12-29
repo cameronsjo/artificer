@@ -28,7 +28,6 @@
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
   h2 { font-family: var(--font-body); font-weight: 500; font-size: 20px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
-  h2 .num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
   .scale { display: flex; flex-direction: column; gap: var(--s-sm); }
   .scale .row { display: grid; grid-template-columns: 100px 80px 1fr; gap: var(--s-md); align-items: center; background: var(--bg-raised); border-radius: var(--radius-md); padding: var(--s-sm) var(--s-md); }
   .scale .name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; color: var(--accent); }
@@ -68,7 +67,7 @@
   <p class="meta">An <span class="anchor">8px base grid</span>, with a 4px half-step. Generous padding — <span class="anchor">content should never feel cramped</span>. If it does, there's too much content.</p>
 
   <section>
-    <h2><span class="num">01</span> Scale</h2>
+    <h2>Scale</h2>
     <div class="scale">
       <div class="row"><span class="name">--s-xs</span><span class="val">4px</span><span class="bar" style="width:4px"></span></div>
       <div class="row"><span class="name">--s-sm</span><span class="val">8px</span><span class="bar" style="width:8px"></span></div>
@@ -80,7 +79,7 @@
   </section>
 
   <section>
-    <h2><span class="num">02</span> Radii</h2>
+    <h2>Radii</h2>
     <div class="radii">
       <div class="r"><div class="box" style="border-radius:var(--radius-sm)"></div><div class="meta"><b>--radius-sm · 3px</b><span>Buttons, inputs, badges</span></div></div>
       <div class="r"><div class="box" style="border-radius:var(--radius-md)"></div><div class="meta"><b>--radius-md · 4px</b><span>Cards, panels</span></div></div>
@@ -90,7 +89,7 @@
   </section>
 
   <section>
-    <h2><span class="num">03</span> Depth — three jobs</h2>
+    <h2>Depth — three jobs</h2>
     <div class="depth">
       <div class="layer l-base">Base · <code>--bg #292C33</code></div>
       <div class="layer l-raised">Raised · <code>--bg-raised #313540</code></div>
@@ -101,7 +100,7 @@
   </section>
 
   <section>
-    <h2><span class="num">04</span> Density caps</h2>
+    <h2>Density caps</h2>
     <p style="font-family:var(--font-mono);font-size:13px;color:var(--fg-secondary);line-height:1.6;max-width:62ch;margin-bottom:var(--s-md)">AuDHD working memory ceilings. Blow past these and the UI becomes noise.</p>
     <div class="caps callout">
       <ul>
@@ -117,7 +116,7 @@
   </section>
 
   <section>
-    <h2><span class="num">05</span> Progressive disclosure</h2>
+    <h2>Progressive disclosure</h2>
     <div class="disclosure">
       <div class="d card">
         <span class="n">LEVEL 01</span>
@@ -138,7 +137,7 @@
   </section>
 
   <section>
-    <h2><span class="num">06</span> Motion</h2>
+    <h2>Motion</h2>
     <div class="caps callout">
       <ul>
         <li><span class="anchor">--dur-instant · 80ms</span> — micro state changes (hover color).</li>

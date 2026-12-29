@@ -13,18 +13,18 @@
 	<colors>
 		<option name="CARET_COLOR" value="dbbb6f" />
 		<option name="CARET_ROW_COLOR" value="313540" />
-		<option name="SELECTION_BACKGROUND" value="c4932a55" />
+		<option name="SELECTION_BACKGROUND" value="dbbb6f55" />
 		<option name="SELECTION_FOREGROUND" value="e8e6e1" />
 		<option name="GUTTER_BACKGROUND" value="292c33" />
 		<option name="LINE_NUMBERS_COLOR" value="666666" />
 		<option name="LINE_NUMBER_ON_CARET_ROW_COLOR" value="e8e6e1" />
-		<option name="INDENT_GUIDE" value="4a4f5c" />
-		<option name="SELECTED_INDENT_GUIDE" value="5a606e" />
-		<option name="VISUAL_INDENT_GUIDE" value="4a4f5c" />
+		<option name="INDENT_GUIDE" value="665a48" />
+		<option name="SELECTED_INDENT_GUIDE" value="9c8658" />
+		<option name="VISUAL_INDENT_GUIDE" value="665a48" />
 		<option name="WHITESPACES" value="666666" />
-		<option name="TEARLINE_COLOR" value="4a4f5c" />
-		<option name="RIGHT_MARGIN_COLOR" value="4a4f5c" />
-		<option name="FOLDED_TEXT_BORDER_COLOR" value="4a4f5c" />
+		<option name="TEARLINE_COLOR" value="665a48" />
+		<option name="RIGHT_MARGIN_COLOR" value="665a48" />
+		<option name="FOLDED_TEXT_BORDER_COLOR" value="665a48" />
 		<option name="DOCUMENTATION_COLOR" value="313540" />
 		<option name="ADDED_LINES_COLOR" value="4a8a5e" />
 		<option name="MODIFIED_LINES_COLOR" value="c4808a" />
@@ -295,7 +295,7 @@
 		<option name="MATCHED_BRACE_ATTRIBUTES">
 			<value>
 				<option name="FOREGROUND" value="dbbb6f" />
-				<option name="BACKGROUND" value="c4932a30" />
+				<option name="BACKGROUND" value="dbbb6f30" />
 				<option name="FONT_TYPE" value="1" />
 			</value>
 		</option>

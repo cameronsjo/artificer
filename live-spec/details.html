@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<!-- Pre-paint theme bootstrap, verbatim from src/theme-bootstrap.html. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('artificer.theme');
+      var pinned = saved === 'light' || saved === 'dark';
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = pinned ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', pinned ? theme : 'light dark');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark'); /* fail-safe to brand surface, never light */
+    }
+  })();
+</script>
+<title>Artificer · Details</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<link rel="stylesheet" href="artificer.css"/>
+<link rel="stylesheet" href="artificer-whimsy.css"/>
+<link rel="stylesheet" href="print.css" media="print"/>
+<script src="artificer-theme.js" defer></script>
+<script src="artificer-icons.js" defer></script>
+<script src="artificer-focus.js" defer></script>
+<script src="artificer-tabs.js" defer></script>
+<script src="artificer-options.js" defer></script>
+<script src="artificer-copy.js" defer></script>
+<script src="artificer-whimsy.js" defer></script>
+<script src="artificer-sploot.js" defer></script>
+<script src="artificer-motion.js" defer></script>
+<style>
+  /* One row per detail: its name beside the thing to press. */
+  .demo { display: grid; gap: var(--s-sm) var(--s-xl); padding-block: var(--s-lg); scroll-margin-top: var(--s-lg); }
+  .demo > * { min-width: 0; }
+  .demo .subsection-title, .demo .meta { margin: 0; }
+  .demo .note:empty::before, .demo .hint:empty::before { content: "\200b"; } /* holds the line, so a message moves nothing */
+  .accordion ul { margin: 0; padding-left: var(--s-md); }
+  .demo .end { text-align: right; }
+  .demo .table td:not(.num), .words td { font-family: var(--font-body); }
+  .swipe-row { border-block: 1px solid var(--border); }
+  .swipe-row__main { padding: var(--s-sm); }
+  .steps, #filesBack, #showMore { margin-top: var(--s-md); }
+  @media (min-width: 720px) { .demo { grid-template-columns: 1fr 2fr; } }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<main id="main" class="container container--md container--page">
+  <p class="crumb"><a href="README.html">Artificer</a></p>
+  <h1 class="t-display">details<span style="color:var(--accent)">.</span></h1>
+  <p class="meta">Press each one. With reduced motion on, nothing moves.</p>
+
+  <h2 class="section-title" id="deleting">Deleting</h2>
+  <div class="demo" id="hold">
+    <div>
+      <h3 class="subsection-title">Hold to delete</h3>
+      <p class="meta">Hold for 1 second, or press twice.</p>
+    </div>
+    <div>
+    <button class="btn btn--destructive btn--hold" data-hold id="holdDemo">Hold to delete</button>
+    <p class="note" id="holdSaid" role="status"></p>
+  
+    </div>
+  </div>
+  <div class="demo" id="collapse">
+    <div>
+      <h3 class="subsection-title">Delete collapse</h3>
+      <p class="meta">Delete a file. The gap closes.</p>
+    </div>
+    <div>
+    <table class="table table--inset">
+      <thead><tr><th>File</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody id="files">
+          <tr><td>notes-monday.md</td><td class="end"><button class="btn btn--ghost btn--icon" type="button" data-remove aria-label="Delete notes-monday.md"><i data-icon="trash-2"></i></button></td></tr>
+          <tr><td>notes-tuesday.md</td><td class="end"><button class="btn btn--ghost btn--icon" type="button" data-remove aria-label="Delete notes-tuesday.md"><i data-icon="trash-2"></i></button></td></tr>
+          <tr><td>notes-friday.md</td><td class="end"><button class="btn btn--ghost btn--icon" type="button" data-remove aria-label="Delete notes-friday.md"><i data-icon="trash-2"></i></button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn btn--secondary" type="button" id="filesBack">Restore files</button>
+  
+    </div>
+  </div>
+  <div class="demo" id="swipe">
+    <div>
+      <h3 class="subsection-title">Swipe actions</h3>
+      <p class="meta">Swipe the row left, or press Actions.</p>
+    </div>
+    <div>
+    <div class="swipe-row">
+      <div class="swipe-row__main"><span class="grow" style="flex:1">Renew the domain</span><button class="btn btn--secondary btn--sm" type="button" data-swipe-more>Actions</button></div>
+      <div class="swipe-row__actions"><button class="btn btn--secondary btn--sm" type="button">Archive</button><button class="btn btn--destructive btn--sm" type="button">Delete</button></div>
+    </div>
+  
+    </div>
+  </div>
+
+  <h2 class="section-title" id="menus">Menus and tooltips</h2>
+  <div class="demo" id="grow">
+    <div>
+      <h3 class="subsection-title">Menus grow from their button</h3>
+    </div>
+    <div>
+    <div class="menu-host" style="min-height:44px">
+      <button class="btn btn--secondary" type="button" id="growBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="growMenu">Sort by</button>
+      <div class="popover popover--grow menu__sub" id="growMenu" style="top:calc(100% + var(--s-xs));left:0" hidden>
+        <div class="menu nest" role="menu" aria-label="Sort by" data-options>
+          <button class="menu__option" role="menuitem" type="button">Newest</button>
+          <button class="menu__option" role="menuitem" type="button">Name</button>
+          <button class="menu__option" role="menuitem" type="button">Size</button>
+        </div>
+      </div>
+    </div>
+  
+    </div>
+  </div>
+  <div class="demo" id="triangle">
+    <div>
+      <h3 class="subsection-title">Safe triangle</h3>
+      <p class="meta">Open Move to, then head diagonally for Archive. It stays open.</p>
+    </div>
+    <div>
+    <div class="menu-host" data-submenus>
+      <div class="menu nest" role="menu" aria-label="File" data-options style="background:var(--bg-sheet);box-shadow:var(--shadow-popover);width:180px">
+        <button class="menu__option" role="menuitem" type="button">Rename</button>
+        <button class="menu__option" role="menuitem" type="button" aria-haspopup="menu" aria-controls="moveMenu">Move to</button>
+        <button class="menu__option" role="menuitem" type="button" aria-haspopup="menu" aria-controls="shareMenu">Share</button>
+        <button class="menu__option" role="menuitem" type="button">Duplicate</button>
+      </div>
+      <div class="popover popover--grow menu__sub" id="moveMenu" hidden>
+        <div class="menu nest" role="menu" aria-label="Move to" data-options>
+          <button class="menu__option" role="menuitem" type="button">Projects</button>
+          <button class="menu__option" role="menuitem" type="button">Reading</button>
+          <button class="menu__option" role="menuitem" type="button">Recipes</button>
+          <button class="menu__option" role="menuitem" type="button">Archive</button>
+        </div>
+      </div>
+      <div class="popover popover--grow menu__sub" id="shareMenu" hidden>
+        <div class="menu nest" role="menu" aria-label="Share" data-options>
+          <button class="menu__option" role="menuitem" type="button">Copy link</button>
+          <button class="menu__option" role="menuitem" type="button">Email</button>
+        </div>
+      </div>
+    </div>
+  
+    </div>
+  </div>
+  <div class="demo" id="tooltips">
+    <div>
+      <h3 class="subsection-title">Instant tooltips</h3>
+      <p class="meta">The first one waits. The next shows at once.</p>
+    </div>
+    <div>
+    <div class="cluster">
+      <span class="has-tooltip"><button class="btn btn--secondary" type="button" aria-describedby="tip-bold">Bold</button><span class="tooltip tooltip--top" role="tooltip" id="tip-bold">⌘ B</span></span>
+      <span class="has-tooltip"><button class="btn btn--secondary" type="button" aria-describedby="tip-italic">Italic</button><span class="tooltip tooltip--top" role="tooltip" id="tip-italic">⌘ I</span></span>
+      <span class="has-tooltip"><button class="btn btn--secondary" type="button" aria-describedby="tip-link">Link</button><span class="tooltip tooltip--top" role="tooltip" id="tip-link">⌘ K</span></span>
+    </div>
+  
+    </div>
+  </div>
+
+  <h2 class="section-title" id="feedback">Feedback</h2>
+  <div class="demo" id="roll">
+    <div>
+      <h3 class="subsection-title">Rolling numbers</h3>
+    </div>
+    <div>
+    <div class="cluster">
+      <button class="btn btn--secondary" type="button" id="less">Remove 7</button>
+      <span class="t-headline-md num" id="count" role="status">1,204</span>
+      <button class="btn btn--secondary" type="button" id="more">Add 7</button>
+    </div>
+  
+    </div>
+  </div>
+  <div class="demo" id="swap">
+    <div>
+      <h3 class="subsection-title">Icon swap</h3>
+    </div>
+    <div>
+    <div class="cmd-row" data-copy-row>
+      <code class="cmd-row__text">npm run deploy</code>
+      <button class="btn btn--secondary" type="button"><span class="icon-swap" aria-hidden="true"><i data-icon="copy"></i><i data-icon="check"></i></span>Copy</button>
+      <span class="cmd-row__status" role="status"></span>
+    </div>
+  
+    </div>
+  </div>
+  <div class="demo" id="ring">
+    <div>
+      <h3 class="subsection-title">Checkmark draw</h3>
+    </div>
+    <div>
+    <div class="cluster">
+      <span class="progress-ring" id="upload" role="progressbar" aria-label="Uploading photo.png" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="progress-ring__track" cx="12" cy="12" r="10"/><circle class="progress-ring__arc" cx="12" cy="12" r="10" pathLength="1"/><path class="progress-ring__tick" d="M7.5 12.5l3 3 6-6.5" pathLength="1"/></svg></span>
+      <span id="ringSaid" role="status">photo.png</span>
+      <button class="btn btn--secondary" type="button" id="ringGo">Upload</button>
+    </div>
+  
+    </div>
+  </div>
+  <div class="demo" id="shake">
+    <div>
+      <h3 class="subsection-title">Error shake</h3>
+      <p class="meta">Any code but 246810 is wrong.</p>
+    </div>
+    <div>
+    <form id="codeForm" class="stack stack--sm" style="max-width:280px" novalidate>
+      <div class="field">
+        <label for="code">Six-digit code</label>
+        <input class="input num" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeSaid"/>
+        <span class="hint" id="codeSaid" role="status"></span>
+      </div>
+      <button class="btn btn--secondary" type="submit">Check code</button>
+    </form>
+  
+    </div>
+  </div>
+  <div class="demo" id="optimistic">
+    <div>
+      <h3 class="subsection-title">Optimistic change</h3>
+      <p class="meta">The star fills before the save finishes.</p>
+    </div>
+    <div>
+    <div class="cluster">
+      <button class="btn btn--secondary" type="button" id="star" aria-pressed="false"><span class="icon-swap" aria-hidden="true"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg></span><span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg></span></span>Star</button>
+      <label class="checkbox"><input type="checkbox" id="offline"/>Make the save fail</label>
+      <span class="note" id="starSaid" role="status"></span>
+    </div>
+  
+    </div>
+  </div>
+
+  <h2 class="section-title" id="views">Changing views</h2>
+  <div class="demo" id="tabs">
+    <div>
+      <h3 class="subsection-title">Sliding tabs</h3>
+    </div>
+    <div>
+    <div class="tabs" data-tabs aria-label="Project">
+      <button type="button" aria-controls="v1" aria-selected="true">Overview</button><button type="button" aria-controls="v2">Recent activity</button><button type="button" aria-controls="v3">Files</button>
+    </div>
+    <p id="v1">What the project is for.</p><p id="v2">What changed this week.</p><p id="v3">Everything in it.</p>
+  
+    </div>
+  </div>
+  <div class="demo" id="expand">
+    <div>
+      <h3 class="subsection-title">Expand the element</h3>
+      <p class="meta">Press the card.</p>
+    </div>
+    <div>
+    <div id="stage" style="min-height:160px">
+      <button class="card" type="button" id="cardSmall" style="width:200px;text-align:left;cursor:pointer;color:inherit;font:inherit"><b>Garden plan</b></button>
+      <section class="card stack stack--sm" id="cardBig" aria-labelledby="bigTitle" hidden><h4 id="bigTitle" style="margin:0">Garden plan</h4><p style="margin:0">Tomatoes go in after the last frost.</p><div><button class="btn btn--secondary" type="button" id="cardClose">Close</button></div></section>
+    </div>
+  
+    </div>
+  </div>
+  <div class="demo" id="stagger">
+    <div>
+      <h3 class="subsection-title">Staggered entrance</h3>
+      <p class="meta">Only when you ask for more, never on page load.</p>
+    </div>
+    <div>
+    <ul class="list-group" id="lines" style="list-style:none;margin:0;padding:0"><li class="list-group__item">Monday</li></ul>
+    <button class="btn btn--secondary" type="button" id="showMore">Show 4 more</button>
+  
+    </div>
+  </div>
+
+  <h2 class="section-title" id="depth">Depth and grouping</h2>
+  <div class="demo" id="nest">
+    <div>
+      <h3 class="subsection-title">Concentric corners</h3>
+      <p class="meta">The outer corner is the inner corner plus the gap.</p>
+    </div>
+    <div>
+    <div class="nest" style="--nest-gap:var(--s-md);--nest-radius:var(--radius-lg);background:var(--bg-overlay);max-width:240px"><div style="height:56px;border-radius:var(--radius-lg);background:var(--bg)"></div></div>
+  
+    </div>
+  </div>
+  <div class="demo" id="drag">
+    <div>
+      <h3 class="subsection-title">Drag lift</h3>
+      <p class="meta">Drag a row, or press the arrows.</p>
+    </div>
+    <div>
+    <ul id="order" style="list-style:none;margin:0;padding:0">
+      <li class="drag-row"><span class="drag-row__grip" aria-hidden="true"><i data-icon="menu"></i></span><span class="drag-row__name">Design</span><button class="btn btn--ghost btn--icon" type="button" data-move="-1" aria-label="Move Design up"><i data-icon="chevron-up"></i></button><button class="btn btn--ghost btn--icon" type="button" data-move="1" aria-label="Move Design down"><i data-icon="chevron-down"></i></button></li>
+      <li class="drag-row"><span class="drag-row__grip" aria-hidden="true"><i data-icon="menu"></i></span><span class="drag-row__name">Build</span><button class="btn btn--ghost btn--icon" type="button" data-move="-1" aria-label="Move Build up"><i data-icon="chevron-up"></i></button><button class="btn btn--ghost btn--icon" type="button" data-move="1" aria-label="Move Build down"><i data-icon="chevron-down"></i></button></li>
+      <li class="drag-row"><span class="drag-row__grip" aria-hidden="true"><i data-icon="menu"></i></span><span class="drag-row__name">Test</span><button class="btn btn--ghost btn--icon" type="button" data-move="-1" aria-label="Move Test up"><i data-icon="chevron-up"></i></button><button class="btn btn--ghost btn--icon" type="button" data-move="1" aria-label="Move Test down"><i data-icon="chevron-down"></i></button></li>
+    </ul>
+  
+    </div>
+  </div>
+  <div class="demo" id="avatars">
+    <div>
+      <h3 class="subsection-title">Avatar fan-out</h3>
+      <p class="meta">Point at them.</p>
+    </div>
+    <div>
+    <span class="cluster"><span class="avatar-group" role="group" aria-label="Watching: Ada, Ben, Cy, Dee"><span class="avatar" title="Ada">A</span><span class="avatar" title="Ben">B</span><span class="avatar" title="Cy">C</span><span class="avatar" title="Dee">D</span></span><span>watching</span></span>
+  
+    </div>
+  </div>
+  <div class="demo" id="carousel">
+    <div>
+      <h3 class="subsection-title">Carousel depth</h3>
+      <p class="meta">Scroll sideways, or press the arrows.</p>
+    </div>
+    <div>
+    <div class="carousel" id="rooms" tabindex="0" role="group" aria-label="Rooms">
+      <div class="carousel__item card"><b>Console</b><br/>Watch runs and read their logs</div>
+      <div class="carousel__item card"><b>Workbench</b><br/>Paste text in, get text out</div>
+      <div class="carousel__item card"><b>Reader</b><br/>One article, set for reading</div>
+      <div class="carousel__item card"><b>Settings</b><br/>Change a project</div>
+    </div>
+    <div class="cluster steps"><button class="btn btn--secondary btn--icon" type="button" data-carousel-step="-1" aria-controls="rooms" aria-label="Previous room"><i data-icon="chevron-left"></i></button><button class="btn btn--secondary btn--icon" type="button" data-carousel-step="1" aria-controls="rooms" aria-label="Next room"><i data-icon="chevron-right"></i></button></div>
+  
+    </div>
+  </div>
+
+  <h2 class="section-title" id="whimsy">Whimsy</h2>
+  <div class="demo" id="decode">
+    <div>
+      <h3 class="subsection-title">Text decode</h3>
+      <p class="meta">Short display text only.</p>
+    </div>
+    <div>
+      <div class="cluster"><span class="t-headline-md" id="decodeMe">artificer</span><button class="btn btn--secondary" type="button" id="decodeGo">Decode</button></div>
+    </div>
+  </div>
+  <div class="demo" id="hop">
+    <div>
+      <h3 class="subsection-title">The gold stop hops</h3>
+      <p class="meta">Press the name.</p>
+    </div>
+    <div class="t-headline-lg">
+      <button class="wordmark" type="button" data-whimsy="hop">artificer</button>
+    </div>
+  </div>
+  <div class="demo" id="nap">
+    <div>
+      <h3 class="subsection-title">Sploot naps</h3>
+      <p class="meta">Wake Sploot. Leave it alone and it dozes off again.</p>
+    </div>
+    <div>
+      <button class="sploot-wake sploot-host" type="button" aria-label="Wake Sploot"><span data-sploot="sleep" data-sploot-nap data-sploot-decorative></span></button>
+    </div>
+  </div>
+  <div class="demo" id="constellation">
+    <div>
+      <h3 class="subsection-title">Draw a constellation</h3>
+      <p class="meta">Press stars to join them up.</p>
+    </div>
+    <div class="stack">
+      <div id="sky" data-whimsy="constellation" aria-label="Stars to join"></div>
+      <div><button class="btn btn--secondary" type="button" data-constellation-clear aria-controls="sky">Clear the sky</button></div>
+    </div>
+  </div>
+  <div class="demo" id="gild">
+    <div>
+      <h3 class="subsection-title">A gilded finish</h3>
+      <p class="meta">Tick all three.</p>
+    </div>
+    <div>
+      <div id="gildList" class="stack stack--sm" role="group" aria-label="Steps" data-whimsy="gild">
+        <label class="checkbox"><input type="checkbox"/>Measure</label>
+        <label class="checkbox"><input type="checkbox"/>Cut</label>
+        <label class="checkbox"><input type="checkbox"/>Polish</label>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="still">No new code</h2>
+  <table class="table words">
+    <thead><tr><th>Detail</th><th>In Artificer</th></tr></thead>
+    <tbody>
+      <tr><td>Tabular numbers</td><td><code>.num</code></td></tr>
+      <tr><td>Stage the focus</td><td><code>.scrim</code> dims the page, with no blur</td></tr>
+      <tr><td>Toast stack</td><td><a href="notifications.html"><code>.toast-region</code></a>, three at most</td></tr>
+      <tr><td>Rubber band scroll</td><td>The device does it</td></tr>
+      <tr><td>Pulse to confirm</td><td>The number rolls. A pulse means urgent</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title" id="checklist">Checklist</h2>
+  <div class="accordion">
+    <details><summary>Words</summary><div class="accordion__body"><ul>
+      <li>Cut any text people don’t need in order to act.</li>
+      <li>Use one word per idea, everywhere. No code names.</li>
+      <li>Put extra help in a tooltip, not under the label.</li>
+      <li>Say each fact once per page.</li>
+      <li>Give a field one label. Add a hint only for a limit people can’t guess.</li>
+      <li>Name the action on a button: “Create project”, not “Submit”.</li>
+      <li>No small label above a heading, no all caps.</li>
+      <li>Number only real steps, and write 1, not 01.</li>
+      <li>Say what went wrong and what to do. Never “Oops! Something went wrong”.</li>
+      <li>No arrows in a button’s label.</li>
+    </ul></div></details>
+    <details><summary>Honest details</summary><div class="accordion__body"><ul>
+      <li>Never make up a number, a quote or a customer.</li>
+      <li>Write dates one way and numbers one way.</li>
+      <li>Use real photos and real logos. Never draw a stand-in.</li>
+      <li>Pick an icon for its meaning. No sparkles, no emoji.</li>
+      <li>Show a live dot only on data that is live.</li>
+      <li>No symbols between words, and no odd characters.</li>
+    </ul></div></details>
+    <details><summary>Less</summary><div class="accordion__body"><ul>
+      <li>Use as few borders as you can. Never put a box in a box.</li>
+      <li>Never color a left border.</li>
+      <li>Use color only for meaning. Size and weight come first.</li>
+      <li>Use as few type sizes as you can.</li>
+      <li>No glows, no gradients and no grid backgrounds. The Texture layer’s grids are fine when someone asks for one.</li>
+      <li>Badges are for exceptions.</li>
+      <li>Drop counts, times and tiles nobody acts on. Hide a section that doesn’t apply.</li>
+    </ul></div></details>
+    <details><summary>Layout</summary><div class="accordion__body"><ul>
+      <li>Keep related things close and groups apart.</li>
+      <li>Put a control next to what it changes.</li>
+      <li>Let one thing stand out per view, above the fold on a laptop.</li>
+      <li>Keep every page the same width.</li>
+      <li>Line up every edge. Buttons side by side are the same height.</li>
+      <li>Nothing shifts when something loads, is pointed at or is picked.</li>
+      <li>Style the scrollbar inside a panel.</li>
+    </ul></div></details>
+    <details><summary>Behavior</summary><div class="accordion__body"><ul>
+      <li>Make the full row clickable. It lights up under the pointer.</li>
+      <li>Use one filled button per view.</li>
+      <li>Show a summary first, then “Show more”.</li>
+      <li>Use one skeleton, shaped like what replaces it.</li>
+      <li>Never open a modal from a modal.</li>
+      <li>Keep tabs and filters in the URL.</li>
+      <li>Make it feel like one app: reuse the component, and change its sibling pages too.</li>
+      <li>No toast for what the person can already see happened.</li>
+    </ul></div></details>
+    <details><summary>What moves</summary><div class="accordion__body"><ul>
+      <li>Only the thing that changed.</li>
+      <li>A menu grows from the button that opened it.</li>
+      <li>A card lifts while it is held, not when pointed at.</li>
+      <li>Waiting shows a skeleton or real progress, never a spinner.</li>
+      <li>With reduced motion on, nothing.</li>
+    </ul></div></details>
+    <details><summary>How it moves</summary><div class="accordion__body"><ul>
+      <li>Three speeds: 80ms for small, 160ms for most, 300ms for big.</li>
+      <li>Fast start, soft landing. Never a slow start.</li>
+      <li>A staggered list lands within 300ms in total.</li>
+      <li>Bounce belongs to a finger, so it is left to the device.</li>
+      <li>Move, scale or fade. Don’t animate size or position.</li>
+    </ul></div></details>
+  </div>
+
+  <footer class="colophon" id="wipe">
+    <div class="demo">
+      <div><h2 class="subsection-title">Theme wipe</h2></div>
+      <div class="theme-switch" data-theme-switch></div>
+    </div>
+<p class="colophon__fine">Analytics by <a style="text-decoration:underline" href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> — cookieless, aggregate page views only; no cookies, no visitor profiles. Hosted on GitHub Pages, which logs visitor IP addresses per <a style="text-decoration:underline" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
+  </footer>
+</main>
+<script>
+  addEventListener('DOMContentLoaded', function () {
+    var M = ArtificerMotion, $ = function (id) { return document.getElementById(id); };
+    ArtificerTabs.observe(); ArtificerOptions.observe(); ArtificerCopy.observe(); M.observe();
+
+    $('holdDemo').addEventListener('artificer:hold', function () { $('holdSaid').textContent = 'Deleted.'; });
+
+    var files = $('files'), saved = files.innerHTML;
+    files.addEventListener('click', function (e) { if (e.target.closest('[data-remove]')) M.collapse(e.target.closest('tr')); });
+    $('filesBack').addEventListener('click', function () { files.innerHTML = saved; });
+
+    var growBtn = $('growBtn'), growMenu = $('growMenu');
+    function showMenu(on, back) {
+      growMenu.hidden = !on; growBtn.setAttribute('aria-expanded', on);
+      if (on) growMenu.querySelector('[tabindex="0"]').focus(); else if (back) growBtn.focus();
+    }
+    growBtn.addEventListener('click', function () { showMenu(growMenu.hidden, true); });
+    growMenu.addEventListener('click', function () { showMenu(false, true); });
+    growMenu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showMenu(false, true); }
+    });
+    growMenu.addEventListener('focusout', function (e) {
+      if (!growMenu.contains(e.relatedTarget) && e.relatedTarget !== growBtn) showMenu(false);
+    });
+
+    var n = 1204;
+    function step(by) { n += by; M.roll($('count'), n.toLocaleString('en-US')); }
+    $('more').addEventListener('click', function () { step(7); });
+    $('less').addEventListener('click', function () { step(-7); });
+
+    $('ringGo').addEventListener('click', function () {
+      var ring = $('upload'), p = 0;
+      ring.classList.remove('is-done'); this.disabled = true; $('ringSaid').textContent = 'Uploading photo.png';
+      var id = setInterval(function () {
+        p = Math.min(100, p + 8);
+        ring.style.setProperty('--progress', p / 100); ring.setAttribute('aria-valuenow', p);
+        if (p < 100) return;
+        clearInterval(id); ring.classList.add('is-done'); $('ringGo').disabled = false; $('ringSaid').textContent = 'Uploaded photo.png';
+      }, 120);
+    });
+
+    $('codeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = $('code'), ok = input.value === '246810', said = $('codeSaid');
+      input.setAttribute('aria-invalid', !ok); said.className = ok ? 'hint' : 'error';
+      said.textContent = ok ? 'Code accepted.' : 'That code didn’t match. Enter the newest one from your app.';
+      if (!ok) { M.shake(input); input.focus(); }
+    });
+
+    var star = M.optimistic({
+      value: false,
+      show: function (on) { $('star').setAttribute('aria-pressed', on); $('star').firstElementChild.classList.toggle('is-swapped', on); $('starSaid').textContent = ''; },
+      save: function () { return new Promise(function (ok, no) { setTimeout($('offline').checked ? no : ok, 900); }); },
+      onError: function () { $('starSaid').textContent = 'Not saved. Check your connection and try again.'; }
+    });
+    $('star').addEventListener('click', function () { star.set(this.getAttribute('aria-pressed') !== 'true'); });
+
+    var small = $('cardSmall'), big = $('cardBig');
+    small.addEventListener('click', function () { M.expand(small, function () { small.hidden = true; big.hidden = false; return big; }); });
+    $('cardClose').addEventListener('click', function () { M.expand(big, function () { big.hidden = true; small.hidden = false; return small; }); });
+
+    $('showMore').addEventListener('click', function () {
+      var list = $('lines'), open = list.children.length > 1;
+      while (list.children.length > 1) list.lastChild.remove();
+      list.classList.toggle('stagger', !open);
+      if (!open) ['Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(function (d) {
+        var li = document.createElement('li'); li.className = 'list-group__item'; li.textContent = d; list.append(li);
+      });
+      this.textContent = open ? 'Show 4 more' : 'Show less';
+    });
+
+    var order = $('order');
+    order.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-move]'); if (!b) return;
+      var li = b.closest('li'), other = b.dataset.move === '1' ? li.nextElementSibling : li.previousElementSibling;
+      if (!other) return;
+      if (b.dataset.move === '1') other.after(li); else other.before(li);
+      b.focus();
+    });
+    order.addEventListener('pointerdown', function (e) {
+      var li = e.target.closest('li'); if (!li || e.target.closest('button')) return;
+      if (e.pointerType !== 'mouse' && !e.target.closest('.drag-row__grip')) return; // a finger on the row scrolls the page
+      li.setPointerCapture(e.pointerId); li.classList.add('is-lifted');
+      function move(ev) {
+        var up = li.previousElementSibling, down = li.nextElementSibling;
+        if (up && ev.clientY < up.getBoundingClientRect().bottom) up.before(li);
+        else if (down && ev.clientY > down.getBoundingClientRect().top) down.after(li);
+        if (!li.hasPointerCapture(ev.pointerId)) li.setPointerCapture(ev.pointerId);
+      }
+      function drop() { li.classList.remove('is-lifted'); order.removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); }
+      order.addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    });
+
+    $('decodeGo').addEventListener('click', function () { Whimsy.decode($('decodeMe')); });
+  });
+</script>
+<!-- Counts visits to cameronsjo.github.io/artificer/. Copying this page? Delete this script and the analytics line in the footer. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
+</body>
+</html>

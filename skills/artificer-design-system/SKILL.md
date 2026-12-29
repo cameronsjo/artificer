@@ -25,7 +25,7 @@ Choose per page before writing CSS; one project may contain both kinds.
 
 | Surface | Body | Size | Other text |
 |---|---|---|---|
-| Tool: dashboards, consoles, settings, tables | `--font-mono` (JetBrains Mono) | 14px | Labels and controls use `--font-interface` (Recursive) |
+| Tool: dashboards, consoles, settings, tables | `--font-mono` (JetBrains Mono) | 14px dark, 16px light | Labels and controls use `--font-interface` (Recursive) |
 | Document: reports, READMEs, onboarding, prose | `--font-body` (Bricolage Grotesque) | 15–16px | Code, paths, identifiers, and numerals stay mono |
 
 If a prose page needs repeated overrides from mono back to sans, change its body

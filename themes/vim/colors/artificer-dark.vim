@@ -54,7 +54,7 @@ hi! link FoldColumn LineNr
 hi! link CursorLineFold LineNr
 hi! link CursorLineSign LineNr
 hi CursorLineNr guifg=#e8e6e1 guibg=NONE guisp=NONE gui=bold ctermfg=254 ctermbg=NONE cterm=bold
-hi VertSplit guifg=#4a4f5c guibg=NONE guisp=NONE gui=NONE ctermfg=239 ctermbg=NONE cterm=NONE
+hi VertSplit guifg=#665a48 guibg=NONE guisp=NONE gui=NONE ctermfg=59 ctermbg=NONE cterm=NONE
 hi Folded guifg=#c5c8c6 guibg=#3c4150 guisp=NONE gui=NONE ctermfg=251 ctermbg=238 cterm=NONE
 hi Conceal guifg=#666666 guibg=NONE guisp=NONE gui=NONE ctermfg=241 ctermbg=NONE cterm=NONE
 hi! link NonText Conceal
@@ -67,7 +67,7 @@ hi Directory guifg=#b8cad4 guibg=NONE guisp=NONE gui=NONE ctermfg=251 ctermbg=NO
 hi Visual guifg=NONE guibg=#474d60 guisp=NONE gui=NONE ctermfg=NONE ctermbg=239 cterm=NONE
 hi! link VisualNOS Visual
 hi Search guifg=#e8e6e1 guibg=#525a70 guisp=NONE gui=NONE ctermfg=254 ctermbg=240 cterm=NONE
-hi CurSearch guifg=#20203e guibg=#c4932a guisp=NONE gui=bold ctermfg=235 ctermbg=172 cterm=bold
+hi CurSearch guifg=#20203e guibg=#dbbb6f guisp=NONE gui=bold ctermfg=235 ctermbg=179 cterm=bold
 hi! link IncSearch CurSearch
 hi MatchParen guifg=#e3c885 guibg=NONE guisp=#dbbb6f gui=bold,underline ctermfg=186 ctermbg=NONE cterm=bold,underline
 hi QuickFixLine guifg=NONE guibg=#3c4150 guisp=NONE gui=NONE ctermfg=NONE ctermbg=238 cterm=NONE
@@ -79,14 +79,14 @@ hi! link PopupNotification Pmenu
 hi PmenuKind guifg=#c5c8c6 guibg=#3c4150 guisp=NONE gui=NONE ctermfg=251 ctermbg=238 cterm=NONE
 hi! link PmenuExtra PmenuKind
 hi PmenuMatch guifg=#e8e6e1 guibg=#3c4150 guisp=NONE gui=bold,underline ctermfg=254 ctermbg=238 cterm=bold,underline
-hi PmenuSel guifg=#20203e guibg=#c4932a guisp=NONE gui=bold ctermfg=235 ctermbg=172 cterm=bold
+hi PmenuSel guifg=#20203e guibg=#dbbb6f guisp=NONE gui=bold ctermfg=235 ctermbg=179 cterm=bold
 hi! link PmenuKindSel PmenuSel
 hi! link PmenuExtraSel PmenuSel
 hi! link PmenuMatchSel PmenuSel
 hi! link PopupSelected PmenuSel
 hi! link WildMenu PmenuSel
 hi PmenuSbar guifg=NONE guibg=#3c4150 guisp=NONE gui=NONE ctermfg=NONE ctermbg=238 cterm=NONE
-hi PmenuThumb guifg=NONE guibg=#5a606e guisp=NONE gui=NONE ctermfg=NONE ctermbg=59 cterm=NONE
+hi PmenuThumb guifg=NONE guibg=#9c8658 guisp=NONE gui=NONE ctermfg=NONE ctermbg=101 cterm=NONE
 hi PmenuShadow guifg=#666666 guibg=#1d1f21 guisp=NONE gui=NONE ctermfg=241 ctermbg=234 cterm=NONE
 hi StatusLine guifg=#e8e6e1 guibg=#474d60 guisp=NONE gui=bold ctermfg=254 ctermbg=239 cterm=bold
 hi StatusLineNC guifg=#c5c8c6 guibg=#3c4150 guisp=NONE gui=NONE ctermfg=251 ctermbg=238 cterm=NONE

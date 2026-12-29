@@ -15,14 +15,14 @@
 palette = "artificer"
 
 [palettes.artificer]
-accent      = "#7a5a10"  # the thing wanting attention — cwd, prompt char
-accent-lift = "#866010"  # accent one rung up, for a hover/active twin
+accent      = "#714b14"  # the thing wanting attention — cwd, prompt char
+accent-lift = "#573606"  # accent one rung up, for a hover/active twin
 fg          = "#20203e"  # ordinary prompt text
-muted       = "#5a7a8a"  # timings, counts, anything you read second
-border      = "#cbb88a"  # separators and quiet chrome
+muted       = "#4a5c69"  # timings, counts, anything you read second
+border      = "#ceb27e"  # separators and quiet chrome
 steel       = "#406278"  # paths and directories
 brand       = "#5a35b0"  # the language/runtime modules
-cyan        = "#3a6a68"  # vcs branch
+cyan        = "#2f5f5d"  # vcs branch
 success     = "#2a5a3a"  # clean state, exit 0
 attention   = "#a04500"  # dirty state, staged-but-uncommitted
 urgent      = "#8a2418"  # exit non-zero, conflict

@@ -1,4 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 /**
  * App chrome — the shared shell every Artificer tool-SPA composes: appbar,
  * nav drawer, sidenav (flat or collapsible sections), and the theme switch.

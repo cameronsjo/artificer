@@ -42,7 +42,7 @@ export declare function GridAuto({ min, className, style, ...rest }: React.HTMLA
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 export declare const Button: React.ForwardRefExoticComponent<React.ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: ButtonVariant;
-    size?: "sm";
+    size?: 'sm';
 } & React.RefAttributes<HTMLButtonElement>>;
 interface FieldControlProps {
     id?: string;

@@ -25,6 +25,7 @@ export const MIRROR = [
   'artificer-focus.js',
   'artificer-icons.js',
   'artificer-log.js',
+  'artificer-motion.js',
   'artificer-options.js',
   'artificer-reading.js',
   'artificer-sploot.js',

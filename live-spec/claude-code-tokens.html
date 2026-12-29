@@ -30,7 +30,6 @@
   h1 .amp { color: var(--accent); }
 
   h2 { font-family: var(--font-body); font-weight: 500; font-size: 18px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); border-bottom: 1px solid var(--border); padding-bottom: var(--s-sm); }
-  h2 .num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
 
   /* Controls */
   .controls { display: flex; gap: var(--s-sm); align-items: center; margin-bottom: var(--s-xl); flex-wrap: wrap; }
@@ -178,7 +177,7 @@
 
   <!-- 00 ANSI Palette (Ghostty layer) ─────────────────────────── -->
   <section class="section">
-    <h2><span class="num">00</span> ANSI palette (Ghostty flow-through)</h2>
+    <h2>ANSI palette (Ghostty flow-through)</h2>
     <p style="font-size:12px;color:var(--fg-secondary);max-width:68ch;margin:0 0 var(--s-md)">
       Under <code>dark-ansi</code> base, unmapped Claude Code tokens fall through to this 16-color palette.
       Response body text, inline code, syntax highlighting, and shell output all render through these ANSI colors,
@@ -193,7 +192,7 @@
 
   <!-- 01 Prompt Input ─────────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">01</span> Prompt input border modes</h2>
+    <h2>Prompt input border modes</h2>
     <div class="mock-panel terminal-canvas">
       <div class="mock-panel-label">Border color changes with mode — bg is always terminal canvas</div>
 
@@ -232,7 +231,7 @@
 
   <!-- 02 Brief labels ─────────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">02</span> Brief labels &amp; message sender</h2>
+    <h2>Brief labels &amp; message sender</h2>
     <div class="mock-panel terminal-canvas">
       <div class="brief-row">
         <span class="brief-sender" id="lbl-you">You</span>
@@ -254,7 +253,7 @@
 
   <!-- 03 Spinner & status ──────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">03</span> Spinner &amp; status text</h2>
+    <h2>Spinner &amp; status text</h2>
     <div class="mock-panel terminal-canvas">
       <div class="spinner-mock">
         <div class="spinner-icon" id="spinner-claude"></div>
@@ -287,7 +286,7 @@
 
   <!-- 04 Text hierarchy ────────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">04</span> Text hierarchy</h2>
+    <h2>Text hierarchy</h2>
     <div class="mock-panel terminal-canvas">
       <div class="status-row">
         <span id="txt-text" class="status-text" style="font-size:15px;font-weight:700">Primary text — the default foreground</span>
@@ -314,7 +313,7 @@
 
   <!-- 05 Status indicators ─────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">05</span> Status indicators</h2>
+    <h2>Status indicators</h2>
     <div class="mock-panel terminal-canvas">
       <div class="status-row">
         <div class="status-dot" id="dot-success"></div>
@@ -351,7 +350,7 @@
 
   <!-- 06 Permission dialog ─────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">06</span> Permission dialog</h2>
+    <h2>Permission dialog</h2>
     <div class="mock-panel terminal-canvas">
       <div id="permission-box" class="permission-mock">
         <div class="permission-title" id="permission-title">Allow tool use?</div>
@@ -368,7 +367,7 @@
 
   <!-- 07 Diff view ─────────────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">07</span> Diff view</h2>
+    <h2>Diff view</h2>
     <div class="mock-panel terminal-canvas">
       <div class="diff-view" tabindex="0" role="region" aria-label="Diff view (scrollable)">
         <div class="diff-line" id="diff-ctx-top"><span class="ln">42</span><span class="sig"> </span><span>function parseTokens(src) {</span></div>
@@ -384,7 +383,7 @@
 
   <!-- 08 Subagent colors ───────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">08</span> Subagent colors</h2>
+    <h2>Subagent colors</h2>
     <div class="mock-panel">
       <div class="subagent-grid" id="subagent-grid">
         <div class="loading-placeholder">Loading…</div>
@@ -395,7 +394,7 @@
 
   <!-- 09 Rainbow palette ───────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">09</span> Rainbow palette</h2>
+    <h2>Rainbow palette</h2>
     <div class="mock-panel">
       <div class="rainbow-strip" id="rainbow-strip">
         <div class="loading-placeholder">Loading…</div>
@@ -406,7 +405,7 @@
 
   <!-- 10 Message backgrounds ───────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">10</span> Message &amp; fullscreen backgrounds</h2>
+    <h2>Message &amp; fullscreen backgrounds</h2>
     <div class="grid-2">
       <div>
         <div id="bg-user" class="bg-panel">
@@ -441,7 +440,7 @@
 
   <!-- 11 Selection & rate limit ────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">11</span> Selection &amp; rate limit</h2>
+    <h2>Selection &amp; rate limit</h2>
     <div class="grid-2">
       <div class="mock-panel">
         <div class="mock-panel-label">Selection background</div>
@@ -464,7 +463,7 @@
 
   <!-- 12 Full token table ──────────────────────────────────────── -->
   <section class="section">
-    <h2><span class="num">12</span> Full token table</h2>
+    <h2>Full token table</h2>
     <div class="mock-panel" style="padding: var(--s-sm);">
       <table class="tok-table">
         <thead>
@@ -670,25 +669,25 @@ var ansiPalette = {
     ]
   },
   light: {
-    bg: '#f5ead0', fg: '#20203e',
-    cursor: '#7a5a10', cursorText: '#f5ead0',
-    selBg: '#c4932a', selFg: '#f5ead0',
+    bg: '#f0e2cd', fg: '#20203e',
+    cursor: '#714b14', cursorText: '#f0e2cd',
+    selBg: '#dbbb6f', selFg: '#20203e',
     colors: [
-      { pos: 0,  name: 'black',         hex: '#f5ead0', role: 'canvas bg' },
+      { pos: 0,  name: 'black',         hex: '#f0e2cd', role: 'canvas bg' },
       { pos: 1,  name: 'red',           hex: '#8a2418', role: 'errors, urgent' },
       { pos: 2,  name: 'green',         hex: '#2a5a3a', role: 'success, diffs +' },
-      { pos: 3,  name: 'yellow',        hex: '#7a5a10', role: 'accent, warnings' },
+      { pos: 3,  name: 'yellow',        hex: '#714b14', role: 'accent, warnings' },
       { pos: 4,  name: 'blue',          hex: '#406278', role: 'inline code (normal), steel info' },
       { pos: 5,  name: 'magenta',       hex: '#4a25a0', role: 'brand purple, keywords' },
-      { pos: 6,  name: 'cyan',          hex: '#3a6a68', role: 'strings, links' },
+      { pos: 6,  name: 'cyan',          hex: '#2f5f5d', role: 'strings, links' },
       { pos: 7,  name: 'white',         hex: '#20203e', role: 'foreground text' },
       { pos: 8,  name: 'brightBlack',   hex: '#8a8070', role: 'comments, disabled' },
       { pos: 9,  name: 'brightRed',     hex: '#a04540', role: 'urgent bright' },
-      { pos: 10, name: 'brightGreen',   hex: '#3a7050', role: 'success bright' },
-      { pos: 11, name: 'brightYellow',  hex: '#8a6618', role: 'accent bright' },
+      { pos: 10, name: 'brightGreen',   hex: '#2f6545', role: 'success bright' },
+      { pos: 11, name: 'brightYellow',  hex: '#573606', role: 'accent bright' },
       { pos: 12, name: 'brightBlue',    hex: '#2e4a5a', role: 'inline code (bright), steel' },
       { pos: 13, name: 'brightMagenta', hex: '#6a30d0', role: 'brand purple bright' },
-      { pos: 14, name: 'brightCyan',    hex: '#4a8280', role: 'cyan bright' },
+      { pos: 14, name: 'brightCyan',    hex: '#3a6a68', role: 'cyan bright' },
       { pos: 15, name: 'brightWhite',   hex: '#20203e', role: 'ink/bold' },
     ]
   }
@@ -697,7 +696,7 @@ var ansiPalette = {
 var currentMode = 'dark';
 var themes = { dark: null, light: null };
 // Canvas background per mode — updated when JSON loads from clawd_background token
-var canvasBg = { dark: '#292c33', light: '#f5ead0' };
+var canvasBg = { dark: '#292c33', light: '#f0e2cd' };
 
 function loadTheme(mode) {
   currentMode = mode;

@@ -28,6 +28,14 @@ export interface WhimsyApi {
   greeting(root?: ParentNode): void;
   /** Pure: the greeting line + class set for a date. */
   greetingFor(date?: Date | null, opts?: { default?: string; defaultClass?: string; counter?: string }): unknown;
+  /** Scramble a short line, then lock it into words (default 800ms). Restarts when called again. Returns a cancel fn. */
+  decode(el: Element | null, opts?: { ms?: number }): () => void;
+  /** The gold stop of a `.wordmark` hops along the word and back. Needs `data-whimsy="hop"` on it, which also wires the press. */
+  hop(el: Element | null): void;
+  /** Double gold line under a finished checklist. Reads the checkboxes inside, or takes `done`. */
+  gild(el: Element | null, done?: boolean): void;
+  /** Fill `el` with stars to join by pressing them. `stars` are [x, y] percentages. Idempotent. */
+  constellation(el: Element | null, opts?: { stars?: ReadonlyArray<readonly [number, number]> }): { clear(): void } | null;
   /** Ignite, then settle after N hue-cycles. Returns a cancel fn. */
   run(el: Element | null, opts?: { loops?: number; settle?: 'static' | 'glacial' }): () => void;
   /** Freeze long-lived whimsy: 'static' (motion off) or 'glacial' (one slow drift). */

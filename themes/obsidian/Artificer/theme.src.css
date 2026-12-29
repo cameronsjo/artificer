@@ -67,11 +67,11 @@
   --art-fg:              #e8e6e1;
   --art-fg-secondary:    #c5c8c6;
   --art-fg-disabled:     #666666;
-  --art-border:          #4a4f5c;
+  --art-border:          #665a48;   /* brass, not grey (ADR 0052) */
 
   --art-accent:          #e0b558;
   --art-accent-bright:   #ddb96b;
-  --art-accent-fill:     #c4932a;
+  --art-accent-fill:     #dbbb6f;   /* one gold fill in both modes; ink on it 8.49:1 */
   --art-attention:       #e5afb7;
   --art-attention-fill:  #c4808a;
   --art-urgent:          #c08070;          /* v0.6: softened from #e8836f          */
@@ -118,14 +118,14 @@
   --text-warning:                 var(--art-attention);
   --text-accent:                  var(--art-accent);
   --text-accent-hover:            var(--art-accent-bright);
-  --text-selection:               color-mix(in oklch, var(--art-accent-fill) 35%, transparent);
-  --text-highlight-bg:            color-mix(in oklch, var(--art-accent-fill) 28%, transparent);
+  --text-selection:               color-mix(in oklch, var(--art-accent-fill) 28%, transparent);
+  --text-highlight-bg:            color-mix(in oklch, var(--art-accent-fill) 22%, transparent);
 
   /* Interactive — accent / "primary" actions */
   --interactive-normal:           var(--art-bg-raised);
   --interactive-hover:            color-mix(in oklch, var(--art-fg) 10%, var(--art-bg-raised));
   --interactive-accent:           var(--art-accent-fill);
-  --interactive-accent-hover:     var(--art-accent-bright);
+  --interactive-accent-hover:     color-mix(in srgb, white 14%, var(--art-accent-fill));
 
   /* Tags */
   --tag-color:        var(--art-accent);
@@ -213,34 +213,34 @@
 
 
 /* ═══════════════════════════════════════════════════════════════════════
-   TOKENS — LIGHT (cream paper)
+   TOKENS — LIGHT (champagne)
    ═══════════════════════════════════════════════════════════════════════ */
 .theme-light {
-  /* Cream paper alternative. The dark theme is the canonical face; this
-     mode trades drama for readability — paper-quiet, navy ink, with the
-     same gold accent used sparingly as ribbon. Surfaces step down (not up)
-     because cream is a paper metaphor; raised/overlay are deeper cream. */
-  --art-bg:              #f5ead0;   /* ivory, the paper                  */
-  --art-bg-raised:       #ebdfc0;   /* slightly deeper cream             */
-  --art-bg-overlay:      #e4d4b0;   /* recessed well, deep cream (v0.6.4: was #fdf6e3) */
-  --art-bg-inactive:     #e0d3a8;   /* code blocks, sunken               */
-  --art-fg:              #1a1410;   /* near-black, AAA on cream          */
-  --art-fg-secondary:    #5a4f3e;   /* warm grey-brown                   */
-  --art-fg-disabled:     #9a8d72;   /* muted                              */
-  --art-border:          #c9b888;   /* warm tan border                    */
+  /* Champagne room (ADR 0052, the Obsidian side of ADR 0049). Light is for
+     reading. What is raised is LIGHTER than the page; a step down is darker.
+     Values match themes/_palette.json except urgent, steel and brand purple,
+     which keep the deeper cuts this theme already had (PALETTE.md). */
+  --art-bg:              #f0e2cd;   /* champagne, the page               */
+  --art-bg-raised:       #f7eddd;   /* a step up                         */
+  --art-bg-overlay:      #fdfaf3;   /* menus, palette, modals: floats    */
+  --art-bg-inactive:     #dfccae;   /* frame, and the base of a step down */
+  --art-fg:              #20203e;   /* midnight indigo ink, 12.31:1      */
+  --art-fg-secondary:    #4a3d30;   /* 8.23:1                            */
+  --art-fg-disabled:     #8a8070;
+  --art-border:          #ceb27e;   /* brass hairline                    */
 
-  --art-accent:          #7a4f08;   /* burnished gold, deep enough for AAA on cream */
-  --art-accent-bright:   #8a5a10;
-  --art-accent-fill:     #b07820;   /* solid gold for primary fills       */
-  --art-attention:       #8a4818;   /* warm burnt-sienna                  */
+  --art-accent:          #714b14;   /* gold ink, 6.06:1                  */
+  --art-accent-bright:   #573606;
+  --art-accent-fill:     #dbbb6f;   /* one gold fill in both modes; never text here */
+  --art-attention:       #8f3450;   /* rose, 5.93:1; no longer the accent's brown */
   --art-attention-fill:  #c4808a;
   --art-urgent:          #7a1810;   /* deep oxblood                       */
   --art-urgent-fill:     #a02018;
   --art-urgent-text:     #7a1810;   /* v0.19.0 #122-B: error-text role. Keeps the
-                                       oxblood (8.93:1 on cream, already AAA) rather
+                                       oxblood (8.38:1 on champagne, already AAA) rather
                                        than canonical mint #8a2418 (7.49) — a documented
                                        Obsidian divergence; both clear AA. — packet §B */
-  --art-success:         #3a6b48;   /* v0.6: deep apothecary, locked      */
+  --art-success:         #2a5a3a;   /* apothecary, 6.28:1; canonical value */
   --art-success-fill:    #2a5a3a;   /* v0.10.2 #80: AA success fill, ivory-on 6.70:1 */
   --art-steel:           #1d3a4a;   /* deep teal-navy                     */
   --art-steel-fill:      #4a6878;
@@ -276,18 +276,18 @@
   --text-warning:   var(--art-attention);
   --text-accent:    var(--art-accent);
   --text-accent-hover: var(--art-accent-bright);
-  --text-selection: color-mix(in oklch, var(--art-accent-fill) 32%, transparent);
-  --text-highlight-bg: color-mix(in oklch, var(--art-accent-fill) 28%, transparent);
+  --text-selection: color-mix(in oklch, var(--art-accent-fill) 60%, transparent);
+  --text-highlight-bg: color-mix(in oklch, var(--art-accent-fill) 55%, transparent);
 
   --interactive-normal:       var(--art-bg-raised);
   --interactive-hover:        color-mix(in oklch, var(--art-fg) 8%, var(--art-bg-raised));
   --interactive-accent:       var(--art-accent-fill);
-  --interactive-accent-hover: var(--art-accent-bright);
+  --interactive-accent-hover: color-mix(in srgb, white 14%, var(--art-accent-fill));
 
   --link-color: var(--art-accent);
   --link-color-hover: var(--art-accent-bright);
   --link-decoration:           underline; /* v0.19.0 #122-E: persistent on light too —
-                                             link-vs-body is 2.56:1 here, below the 3:1
+                                             link-vs-body is 2.03:1 here, below the 3:1
                                              WCAG 1.4.1 floor, so the underline carries the
                                              non-colour cue. Blocks are independent; dark's
                                              copy (L195) does not cascade. ADR 0004. */
@@ -313,21 +313,20 @@
 
   /* Line and depth (ADR 0048), mixed from the tokens above. */
   --art-edge:            rgba(255, 255, 255, 0.6);
-  --art-bg-sheet:        color-mix(in srgb, white 65%, var(--art-bg));
-  --art-shadow-sink:     inset 0 1px 2px rgba(74, 60, 30, 0.2);
-  --art-shadow-pop:      inset 0 1px 0 var(--art-edge), 0 2px 8px rgba(74, 60, 30, 0.2);
-  --modal-shadow: inset 0 1px 0 var(--art-edge), 0 2px 4px rgba(74, 60, 30, 0.14), 0 24px 48px -18px rgba(74, 60, 30, 0.4);
+  --art-bg-sheet:        var(--art-bg-overlay);
+  --art-shadow-sink:     inset 0 1px 2px rgba(86, 58, 22, 0.13);
+  --art-shadow-pop:      0 0 0 1px rgba(86, 58, 22, 0.1), 0 2px 5px rgba(86, 58, 22, 0.12);
+  --modal-shadow:        0 0 0 1px rgba(86, 58, 22, 0.12), 0 2px 8px -2px rgba(86, 58, 22, 0.16);
 
-  /* Light: note/question move to --art-steel-fill (4.47:1). --art-accent and
-     --art-attention are both brown on cream (OKLab ΔE 0.038), so warning and
-     note were not distinct. */
+  /* Same tiers as dark. Attention is rose now, so note and question take the
+     accent here too instead of --art-steel-fill. */
   --callout-info:      var(--art-steel);
   --callout-todo:      var(--art-steel);
   --callout-summary:   var(--art-steel);
   --callout-quote:     var(--art-brand-purple);
   --callout-tip:       var(--art-success);
   --callout-success:   var(--art-success);
-  --callout-question:  var(--art-steel-fill);
+  --callout-question:  var(--art-accent);
   --callout-warning:   var(--art-attention);
   --callout-important: var(--art-attention);
   --callout-failure:   var(--art-urgent);
@@ -335,13 +334,13 @@
   --callout-bug:       var(--art-urgent);
   --callout-example:   var(--art-brand-purple);
   --callout-abstract:  var(--art-steel);
-  --callout-note:      var(--art-steel-fill);
+  --callout-note:      var(--art-accent);
   --callout-tldr:      var(--art-steel);
   --callout-hint:      var(--art-success);
   --callout-check:     var(--art-success);
   --callout-done:      var(--art-success);
-  --callout-help:      var(--art-steel-fill);
-  --callout-faq:       var(--art-steel-fill);
+  --callout-help:      var(--art-accent);
+  --callout-faq:       var(--art-accent);
   --callout-caution:   var(--art-attention);
   --callout-attention: var(--art-attention);
   --callout-fail:      var(--art-urgent);
@@ -351,7 +350,7 @@
 
   /* Translucent frame backing — when Obsidian's "Translucent window" is
      enabled, .titlebar and .app-container read this. Without a mapping,
-     the default kicks in and reads wrong against cream. Match the
+     the default kicks in and reads wrong against champagne. Match the
      opaque .app-container value from v0.6.2 so the frame stays
      consistent across translucent / opaque modes. */
   --workspace-background-translucent: var(--art-bg-inactive);
@@ -367,6 +366,10 @@
   --art-bg-rail:         color-mix(in srgb, var(--art-bg-inactive) 35%, var(--art-bg));
   --art-bg-well:         color-mix(in srgb, var(--art-bg-inactive) 55%, var(--art-bg));
   --art-border-control:  color-mix(in srgb, var(--art-fg-secondary) 72%, var(--art-bg));
+  /* The brass line (ADR 0049): the edge of a field, the line under a table
+     head. At least 3:1 on every surface. A line color; the one text use is the prose
+     lens verb in light. */
+  --art-metal:           color-mix(in srgb, var(--art-accent) 75%, var(--art-accent-fill));
 
   /* Headings */
   --h1-color: var(--art-fg);
@@ -421,7 +424,7 @@
   --table-border-color:             var(--art-border);
   --table-header-background:        transparent;
   --table-header-background-hover:  var(--art-bg-raised);
-  --table-header-border-color:      var(--art-border);
+  --table-header-border-color:      var(--art-metal);
   --table-header-color:             var(--art-fg-secondary);
   --table-header-weight:            500;
   --table-row-background-hover:     var(--art-bg-raised);
@@ -1016,8 +1019,8 @@ body.theme-light.art-h1-gold-whimsy :is(.markdown-rendered, .markdown-preview-vi
 body.theme-light.art-h1-gold-whimsy .inline-title,
 body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
   background-image: linear-gradient(100deg,
-    oklch(0.56 0.12 72), oklch(0.68 0.13 84), oklch(0.47 0.12 66),
-    oklch(0.73 0.11 88), oklch(0.56 0.12 72));
+    oklch(0.54 0.12 72), oklch(0.66 0.13 84), oklch(0.45 0.12 66),
+    oklch(0.71 0.11 88), oklch(0.54 0.12 72));
 }
 
 /* Bold anchor words — Artificer rule #4. Slightly heavier and inherits fg */
@@ -1103,8 +1106,8 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
 }
 
 /* v0.7.0: the .art-cascade-deep no-op and its Style Settings control were
-   dropped at the planned v0.7.0 boundary (the recessed #e4d4b0 overlay has
-   been the default since v0.6.4). Opted-in v0.6.1–v0.6.3 users see no change
+   dropped at the planned v0.7.0 boundary (a recessed overlay had been the
+   default since v0.6.4; ADR 0052 later made it the lightest surface). Opted-in v0.6.1–v0.6.3 users see no change
    — the value they toggled is already the default. */
 
 /* Blockquote — a double rule above and below, no box and no left bar (#564,
@@ -1258,7 +1261,7 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
 }
 .markdown-rendered input[type="checkbox"]:checked {
   background: var(--art-accent-fill);
-  border-color: var(--art-accent-fill);
+  border-color: var(--art-metal);
 }
 .markdown-rendered input[type="checkbox"]:checked::after {
   content: ""; position: absolute;
@@ -1284,11 +1287,11 @@ body.theme-light.art-h1-gold-whimsy .cm-s-obsidian .cm-header-1 {
   background: rgba(0, 0, 0, 0.55);
 }
 .theme-light .modal-bg, .theme-light .prompt-bg {
-  background: rgba(13, 27, 42, 0.4);
+  background: rgba(32, 32, 62, 0.4);
 }
 .prompt-input {
   background: var(--art-bg-well);
-  border: 0 solid var(--art-border-control);
+  border: 0 solid var(--art-metal);
   border-bottom-width: 1px;
   border-radius: var(--radius-s) var(--radius-s) 0 0;
   box-shadow: var(--art-shadow-sink);
@@ -1332,11 +1335,13 @@ button.mod-warning:active {
   transform: translateY(1px);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
+/* A switch that is on: the pale gold track needs an edge on a light sheet. */
+.checkbox-container.is-enabled { box-shadow: inset 0 0 0 1px var(--art-metal); }
 /* What you type into sits a step down, with one visible edge under it.
    Property fields stay bare: they are cells, not form fields. */
 :is(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="email"], textarea):not([class*="metadata-"]):not(.prompt-input) {
   background: var(--art-bg-well);
-  border: 0 solid var(--art-border-control);
+  border: 0 solid var(--art-metal);
   border-bottom-width: 1px;
   border-radius: var(--radius-s) var(--radius-s) 0 0;
   box-shadow: var(--art-shadow-sink);
@@ -1504,8 +1509,8 @@ body {
                                         Full chroma by intention — prose highlighting
                                         exists to be visually different, and muting it
                                         undercuts the feature. The dark face clears AA
-                                        for all five categories at 1.0; on the cream
-                                        face verb (4.20:1) and conjunction (4.28:1) sit
+                                        for all five categories at 1.0; on the champagne
+                                        face verb (4.28:1) and conjunction (4.34:1) sit
                                         just under the 4.5 AA floor — an eyes-open
                                         owner override of the AA floor (ADR 0002)
                                         (both clear AA-large 3.0) — dial this slider
@@ -1541,7 +1546,7 @@ body {
   --yaae-dimmed-color-dark:          var(--art-fg-disabled);
 }
 .theme-light {
-  --art-prose-l: calc(0.300 + 0.215 * var(--art-prose-intensity));
+  --art-prose-l: calc(0.300 + 0.195 * var(--art-prose-intensity));
   --art-prose-c: calc(0.150 * var(--art-prose-intensity));
   --yaae-pos-adjective-color-light:   oklch(var(--art-prose-l) var(--art-prose-c) var(--art-prose-adjective-h));
   --yaae-pos-noun-color-light:        oklch(var(--art-prose-l) var(--art-prose-c) var(--art-prose-noun-h));
@@ -1555,10 +1560,10 @@ body {
    2026-09-01). Token-bound, not ramp-bound: fixed palette tokens per category,
    noun/conjunction unpainted; the intensity slider does not apply by
    construction. Class-less :not() arm = the no-Style-Settings default, same
-   pattern as the D-heading default. Light verb rides --art-accent-fill
-   (#b07820, 3.16:1 on cream — text-AA fail, AA-large pass): owner ruling
-   2026-09-01 ("Lane A all day"), an eyes-open AA-floor override per the
-   ADR 0002 posture — see ADR 0040. */
+   pattern as the D-heading default. Light verb rides --art-metal (4.03:1 on
+   the page: AA-large, not AA). It used --art-accent-fill until ADR 0052 made
+   that fill too pale to read. The owner had turned down the darker accent as
+   flat (ADR 0040), so this is the brightest gold that still reads. */
 body.art-prose-artificer,
 body:not(.art-prose-cameron):not(.art-prose-apothecary):not(.art-prose-spectral):not(.art-prose-dusk):not(.art-prose-botanical) {
   --yaae-pos-adjective-color-dark:   var(--art-steel);
@@ -1566,10 +1571,10 @@ body:not(.art-prose-cameron):not(.art-prose-apothecary):not(.art-prose-spectral)
   --yaae-pos-adverb-color-dark:      var(--art-attention);
   --yaae-pos-verb-color-dark:        var(--art-accent);
   --yaae-pos-conjunction-color-dark: currentColor;
-  --yaae-pos-adjective-color-light:   var(--art-steel-fill); /* Lane 2 v0.9.1: full steel #1d3a4a read as ink-adjacent; steel-fill #4a6878 = 4.96:1 on cream, AA pass */
+  --yaae-pos-adjective-color-light:   var(--art-steel-fill); /* Lane 2 v0.9.1: full steel #1d3a4a read as ink-adjacent; steel-fill #4a6878 = 4.65:1 on champagne, AA pass */
   --yaae-pos-noun-color-light:        currentColor;
   --yaae-pos-adverb-color-light:      var(--art-attention);
-  --yaae-pos-verb-color-light:        var(--art-accent-fill);
+  --yaae-pos-verb-color-light:        var(--art-metal);
   --yaae-pos-conjunction-color-light: currentColor;
 }
 
@@ -1709,7 +1714,7 @@ body:not(.is-mobile).theme-light.art-tex-fiber .cm-sizer::before { mix-blend-mod
 /* 1b · PANE CHROME — its own switch (body.art-tex-chrome, Style Settings
    "Chrome grain"), DECOUPLED from the document surface: texture shifts
    perceived luminance (white grain lifts the dark face, ink grain sinks the
-   cream face), and the content surface must keep the luminance lead — the
+   champagne face), and the content surface must keep the luminance lead — the
    owner runs chrome grain with the document surface flat. Chrome is one
    substrate, always the speckle tile at --tex-paper-grain.
    The view header, scrollbar gutter, and status bar are
@@ -1850,15 +1855,15 @@ body:not(.is-mobile).theme-light.art-tex-raised .internal-embed.media-embed {
   --whimsy-home-speed:    var(--whimsy-settle-speed);
   --whimsy-wave-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='22' viewBox='0 0 64 22'><path d='M0 11 Q 8 2 16 11 T 32 11 T 48 11 T 64 11' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/></svg>");
 }
-/* Light face: the spectrum darkens to read on cream; silver inverts to ink. */
+/* Light face: the spectrum darkens to read on champagne; silver inverts to ink. */
 body.theme-light {
   --whimsy-l: 0.52; --whimsy-c: 0.135;
   --whimsy-gradient-silver: linear-gradient(var(--whimsy-angle),
     oklch(0.42 0.012 75), oklch(0.26 0.012 75), oklch(0.46 0.012 75),
     oklch(0.22 0.012 75), oklch(0.42 0.012 75));
   --whimsy-gradient-gold: linear-gradient(var(--whimsy-angle),
-    oklch(0.56 0.12 72), oklch(0.68 0.13 84), oklch(0.47 0.12 66),
-    oklch(0.73 0.11 88), oklch(0.56 0.12 72));
+    oklch(0.54 0.12 72), oklch(0.66 0.13 84), oklch(0.45 0.12 66),
+    oklch(0.71 0.11 88), oklch(0.54 0.12 72));
 }
 
 @keyframes whimsy-flow { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
@@ -2026,12 +2031,13 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
 /* ═══════════════════════════════════════════════════════════════════════
    NOTICE TOASTS
    ═══════════════════════════════════════════════════════════════════════ */
-/* A notice floats, so it is a step up; a double rule carries its tier. */
+/* A notice floats, so it is the same panel as a menu or a link preview. Most
+   carry no tier and get no line; a tier outlines the panel, as .notif does on
+   the web. The clear edge holds the space and shows in forced colors. */
 .notice {
   background: var(--art-bg-sheet);
-  border: 0 double var(--art-notice-rule, var(--art-border-control));
-  border-block-width: 3px;
-  border-radius: 0;
+  border: 1px solid var(--art-notice-edge, transparent);
+  border-radius: var(--radius-m);
   padding: 10px 14px;
   font-family: var(--font-interface, var(--art-font-interface));
   font-size: 13px;
@@ -2039,9 +2045,9 @@ body.art-whimsy-gold     { --whimsy-home-gradient: var(--whimsy-gradient-gold); 
   box-shadow: var(--modal-shadow);
   font-variant-numeric: tabular-nums;
 }
-.notice.mod-success { --art-notice-rule: var(--text-success); }
-.notice.mod-warning { --art-notice-rule: var(--art-accent); }
-.notice.mod-error   { --art-notice-rule: var(--text-error); }
+.notice.mod-success { --art-notice-edge: var(--text-success); }
+.notice.mod-warning { --art-notice-edge: var(--art-accent); }
+.notice.mod-error   { --art-notice-edge: var(--text-error); }
 
 /* ═══════════════════════════════════════════════════════════════════════
    EMBEDDED NOTES, IMAGES, MERMAID
@@ -2459,7 +2465,7 @@ body.code-line-numbers .markdown-rendered pre > code .line::before {
 .callout + .callout { border-top-width: 0; margin-top: calc(-1 * var(--size-4-4)); }
 .callout-title { color: color-mix(in srgb, var(--callout-color) 85%, var(--art-fg)); }
 /* Obsidian 1.15 has no [data-callout=note] rule, so note read the default.
-   Note takes the system default tier (accent; --art-steel-fill in light). */
+   Note takes the system default tier (accent). */
 .callout[data-callout="note"] { --callout-color: var(--callout-note); }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2646,7 +2652,7 @@ settings:
     type: variable-themed-color
     format: hex
     default-dark: '#e0b558'
-    default-light: '#7a4f08'
+    default-light: '#714b14'
   -
     id: art-accent-bright
     title: Accent (hover)
@@ -2654,15 +2660,15 @@ settings:
     type: variable-themed-color
     format: hex
     default-dark: '#ddb96b'
-    default-light: '#8a5a10'
+    default-light: '#573606'
   -
     id: art-accent-fill
     title: Accent fill
     description: Solid gold for primary buttons and badges. Defaults match in both modes.
     type: variable-themed-color
     format: hex
-    default-dark: '#c4932a'
-    default-light: '#b07820'
+    default-dark: '#dbbb6f'
+    default-light: '#dbbb6f'
   -
     id: art-attention
     title: Attention (rose)
@@ -2670,7 +2676,7 @@ settings:
     type: variable-themed-color
     format: hex
     default-dark: '#e5afb7'
-    default-light: '#8a4818'
+    default-light: '#8f3450'
   -
     id: art-urgent
     title: Urgent (terracotta)
@@ -2681,12 +2687,12 @@ settings:
     default-light: '#7a1810'
   -
     id: art-success
-    title: Success (olive)
+    title: Success (green)
     description: Sync confirmations, success toasts, code strings.
     type: variable-themed-color
     format: hex
     default-dark: '#5fa073'
-    default-light: '#3a6b48'
+    default-light: '#2a5a3a'
   -
     id: art-steel
     title: Steel (cool blue)
@@ -2801,21 +2807,21 @@ settings:
     type: variable-themed-color
     format: hex
     default-dark: '#5fa073'
-    default-light: '#3a6b48'
+    default-light: '#2a5a3a'
   -
     id: code-function
     title: Function color
     type: variable-themed-color
     format: hex
     default-dark: '#e0b558'
-    default-light: '#7a4f08'
+    default-light: '#714b14'
   -
     id: code-comment
     title: Comment color
     type: variable-themed-color
     format: hex
     default-dark: '#666666'
-    default-light: '#9a8d72'
+    default-light: '#8a8070'
   -
     id: code-property
     title: Property color
@@ -2851,7 +2857,7 @@ settings:
     type: variable-themed-color
     format: hex
     default-dark: '#e8e6e1'
-    default-light: '#1a1410'
+    default-light: '#20203e'
   -
     id: bold-weight
     title: Bold weight
@@ -2866,7 +2872,7 @@ settings:
     type: variable-themed-color
     format: hex
     default-dark: '#e8e6e1'
-    default-light: '#1a1410'
+    default-light: '#20203e'
   -
     id: blockquote-font-style
     title: Blockquote font style
@@ -2895,7 +2901,7 @@ settings:
   -
     id: art-prose-palette
     title: Palette
-    description: Colour assignment per category. Artificer ★ is the house default — fixed palette tokens (verb gold, adjective steel, adverb rose/sienna; noun and conjunction unpainted); the intensity slider applies to the ramp presets only.
+    description: Colour assignment per category. Artificer ★ is the house default — fixed palette tokens (verb gold, adjective steel, adverb rose; noun and conjunction unpainted); the intensity slider applies to the ramp presets only.
     type: class-select
     # Mirrors Lane 2 v0.9.0 (its ruling 2026-09-01): art-prose-artificer is
     # the shipped default — do NOT "correct" it back to a ramp preset in a

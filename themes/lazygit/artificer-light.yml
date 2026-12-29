@@ -13,12 +13,12 @@ theme:
   inactiveBorderColor:
     - "#8a8070"
   searchingActiveBorderColor:
-    - "#7a5a10"
+    - "#714b14"
     - bold
   optionsTextColor:
     - "#5a35b0"
   selectedLineBgColor:
-    - "#e4d4b0"
+    - "#fdfaf3"
   cherryPickedCommitBgColor:
     - "#d8e4cc"
   cherryPickedCommitFgColor:
@@ -26,4 +26,4 @@ theme:
   unstagedChangesColor:
     - "#8a2418"
   defaultFgColor:
-    - "#4a3f2a"
+    - "#4a3d30"

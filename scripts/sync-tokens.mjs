@@ -63,6 +63,7 @@ export const NAME_MAP = {
   // anchor — mode-agnostic single value
   ink: { path: ['anchor', 'ink'], shape: 'value' },
   ivory: { path: ['anchor', 'ivory'], shape: 'value' },
+  ivoryRaised: { path: ['anchor', 'ivoryRaised'], shape: 'value' },
 };
 
 // palette[mode][key]:mode pairs the sync intentionally skips — treated as
@@ -100,11 +101,9 @@ export const PALETTE_ONLY = new Set([
 ]);
 
 // tokens.json color leaves with no palette counterpart — derived/pointer values
-// (urgentFill mirrors urgent; onColor.* are text-on-fill pairings; ivoryRaised
-// has no palette entry). Documented so the totality guard doesn't flag them.
+// (urgentFill mirrors urgent; onColor.* are text-on-fill pairings). Documented so the totality guard doesn't flag them.
 export const TOKENS_ONLY = new Set([
   'semantic.urgentFill',
-  'anchor.ivoryRaised',
   'onColor.onAccent',
   'onColor.onAttention',
   'onColor.onUrgent',

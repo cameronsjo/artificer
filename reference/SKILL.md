@@ -39,6 +39,7 @@ Don't use Artificer for:
 | `overlay.html` | Modal, popover, tooltip, scrim. Six-rung z-index scale. Pairs with `artificer-focus.js`. |
 | `forms-extended.html` | Field anatomy, validation, fieldsets, helper/error text. The twelve non-negotiable rules. |
 | `data-display.html` | Tables, key-value lists, stat cards, progress. Tabular-nums everywhere. |
+| `details.html` | Small interactions to try: hold to delete, submenus, rolling numbers, theme wipe, and the rest. |
 | `status.html` | Stage board, lifecycle track and pips, command row, log tail, slide-over inspector. |
 | `states.html` | Empty, loading, error — by duration. Skeleton sizing rules. |
 | `a11y.html` | WCAG 2.2 audit, contrast ratios, focus rings, the a11y shipping checklist. |
@@ -106,7 +107,9 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | Scale under a quota bar / tick gauge | `.tick-scale` under a `.progress` (+ `.tick-scale--threshold` with `style="--tick-at: 80%"`, + `.tick-scale__labels`) — `aria-hidden`; name the limit in the bar's text. Tick spacing on `--tick-step` (5%). — `states.html#tick-scale` |
 | Page layout (sidebar/main) | `layout.html` — `.page-shell`, `.container` + `.container--{sm\|md\|lg}` (the base class is required — it carries width, centering, and inline padding; the size modifier only sets max-width; add `.container--page` on a top-level `<main>` for page block padding) |
 | Blog / editorial / document top nav / masthead | `.masthead` (`artificer-editorial.css`) — non-sticky, no border; document counterpart to `.appbar`. Brand via `.wordmark`, theme switch at the foot of the page, not here — `navigation.html` |
+| Title block for an article, with a drawing | `.editorial-hero.editorial-hero--sky` (`artificer-editorial.css`) — a line-drawn sunrise in light and moonrise in dark, in `--metal`. No JS, never moves. One per view; on phones it sits under the words. |
 | Reading progress bar on an article | `.reading-progress` (`artificer-editorial.css`) + `data-reading-progress="<article id>"` + `aria-hidden="true"` with `artificer-reading.js`, then call `ArtificerReading.observe(document)`; a fixed 3px `--accent` bar, separate from the masthead. Opt-in, long articles only, one per page, never on a tool surface — `navigation.html#reading-progress` |
+| Dim what you are not on (dark only) | `.focus-dim` on `.prose` (with `artificer-reading.js`, then `ArtificerReading.observe(document)`), on a `.table`, or on the parent of a form's fieldsets. In dark, what you are on stays lit and the rest steps back to `--fg-quiet`; light never dims. Badges, errors and buttons keep their color. For a long article, a table people work row by row, or a form with several groups — `room-reader.html` |
 | Stacking children | `layout.html` — `.stack` (vertical), `.cluster` (horizontal wrap) |
 | Card grid | `layout.html` — `.grid-auto` with `--min: 240px`, never hand-rolled flexbox |
 | Command palette / ⌘K / "search anything" | `.palette` (= `.palette__search` combobox input + `.listbox` body) on a `.scrim` — `ArtificerOptions.combobox(input, list)` + `ArtificerFocus.trap()`, Esc closes; 5–7 results visible — `components-extended.html` |
@@ -148,6 +151,27 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | Stage board / kanban | `.board` > `.board__col` (`.board__head` + `.board__count`, `.board__list` of `.board__item`, `.board__empty`); stacks below 800px, many stages go in a `.scroll-x` — `status.html#board` |
 | Lifecycle / where in the process is it | `.pips` (one line) or `.lifecycle` on inline SVG (names, side loop, off-ramp); `.is-done` is filled, `.is-current` is a ring, the rest are hollow, so it reads without color. `role="img"` + a label naming the stage — `status.html#lifecycle` |
 | Command to copy | `.cmd-row` + `.cmd-row__text`/`.cmd-row__status` with `data-copy-row` + `artificer-copy.js`; the status names what was copied — `status.html#command` |
+| Hold to delete | `.btn--destructive.btn--hold` + `data-hold` + `artificer-motion.js`; listen for `artificer:hold`. Held 1 second, or pressed twice. For a delete that cannot be undone; when undo is possible, prefer undo — `details.html#hold` |
+| Removing a row | `ArtificerMotion.collapse(row)` fades it, closes the gap, and moves focus to the next row; returns a promise — `details.html#collapse` |
+| Swipe actions on a row | `.swipe-row` > `.swipe-row__main` (with a visible `data-swipe-more` button) + `.swipe-row__actions`; never the swipe alone — `details.html#swipe` |
+| Menu that grows from its button | `.popover.popover--grow` with `style="--grow-from: top right"` naming the corner nearest the button — `details.html#grow` |
+| Submenu | `.menu-host` + `data-submenus`; the parent item has `aria-haspopup="menu"` + `aria-controls`, and the panel is `.popover.menu__sub` beside the `.menu`, `hidden`. One level — `details.html#triangle` |
+| Number that changes / count that confirms | `ArtificerMotion.roll(el, value)` on a `.num`; digits roll up or down. For changes the person made, not live feeds (`.live-value`) — `details.html#roll` |
+| Icon that confirms (copy to check) | `.icon-swap` around two icons, `.is-swapped` shows the second; `artificer-copy.js` sets it for you — `details.html#swap` |
+| Progress ring with a check | `.progress-ring` (`role="progressbar"`, `--progress` 0 to 1, `.is-done`) for a small upload or save with a real percentage; otherwise `.progress` — `details.html#ring` |
+| Wrong code / refused submit | `ArtificerMotion.shake(input)` once on submit, plus `aria-invalid` and a message that says what to do. Never while typing — `details.html#shake` |
+| Like / star / toggle that saves | `ArtificerMotion.optimistic({ value, show, save, onError })`; shows at once, puts the last saved value back if the save fails — `details.html#optimistic` |
+| Card that opens into a page | `ArtificerMotion.expand(card, () => page)`; the card grows into what you return. Call it the other way round to close — `details.html#expand` |
+| More items on request | `.stagger` on the list when someone pressed "Show more". Never on page load — `details.html#stagger` |
+| Rounded box inside a rounded box | `.nest` with `--nest-radius` (inner) and `--nest-gap`; outer radius is their sum — `details.html#nest` |
+| Drag to reorder | `.drag-row` of `.drag-row__grip`, `.drag-row__name` and Move up and Move down icon buttons; add `.is-lifted` while held — `details.html#drag` |
+| Group of people | `.avatar-group` of up to five `.avatar`, `role="group"` + a label that names them; spreads on hover — `details.html#avatars` |
+| Carousel | `.carousel` (`tabindex="0"`, a label, `--carousel-item` width) of `.carousel__item`, with `data-carousel-step` buttons beside it. Last resort: use a list or grid when every item matters — `details.html#carousel` |
+| Scrambled text / decode | `Whimsy.decode(el)` (`artificer-whimsy.js`) on short display text, on request. It is the view's one Whimsy moment — `details.html#still` |
+| Make the wordmark playful / hopping stop | `<button class="wordmark" data-whimsy="hop">`: a press sends the gold stop along the word and back. Not in an app bar, which clips it, and not on a link that leaves the page. One Whimsy moment per view — `details.html#hop` |
+| Sploot that naps / wakes when pressed | `<button class="sploot-wake sploot-host" aria-label="Wake Sploot"><span data-sploot="sleep" data-sploot-nap data-sploot-decorative></span></button>`. One Whimsy moment per view — `details.html#nap` |
+| Something to play with on an empty page / constellation | `<div data-whimsy="constellation">`: stars to join with gold lines. Clear with `<button data-constellation-clear aria-controls="…">`. One Whimsy moment per view — `details.html#constellation` |
+| A checklist worth finishing / gilded finish | `data-whimsy="gild"` around the checkboxes: the last tick draws a double gold line. For a list a person works through, never a form or a status. One Whimsy moment per view — `details.html#gild` |
 | Log tail / live output | `.log` + `.log__body`/`.log__line`/`.log__time`/`.log__new` with `data-log` + `artificer-log.js`; follows the end until the reader scrolls up, then counts new lines — `status.html#log` |
 | Slide-over inspector / detail drawer | `.modal.modal--side` in a `.scrim.scrim--flush`, `ArtificerFocus.trap()`, and `inert` on the page behind; a pane that stays beside the list is `.split-pane--inspector` — `status.html#inspector` |
 | Age / time in stage | `.badge--ghost` on time; `.badge--attention` + `.dot` + the word "slow" past the threshold — `status.html#board` |
@@ -164,8 +188,8 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | Theme switch | `<div class="theme-switch" data-theme-switch></div>` — the module fills it with Dark, Light and Auto. Always last: the foot of the side menu or of the page. Never in a header, never floating |
 | Tabular number | `.num` utility — sets `font-variant-numeric: tabular-nums`; drop on the cell, or the parent for a whole table — `data-display.html` |
 | Short hint paragraph under a figure or field | `.note` — sister of `.meta`, smaller (label-sm); interface face on tool surfaces, body face on documents |
-| Eyebrow / overline label | `.eyebrow` (+ `.eyebrow--accent`) — small label over a heading, block, or demo — `typography.html#doc-chrome` |
-| Numbered section head / index label | `<h2 class="index-label"><span class="index-label__n">03</span> queue</h2>` renders `03 / queue.` — section heads only; the class draws the slash and the gold stop. — `typography.html#doc-chrome` |
+| Eyebrow / overline label | `.eyebrow` (+ `.eyebrow--accent`) — the only title of a callout or a figure bar. Never above a heading — `typography.html#doc-chrome` |
+| Numbered section head / index label | `<h2 class="index-label"><span class="index-label__n">03</span> queue</h2>` renders `03 / queue.` — for pages that already have one. New screens leave the number out — `typography.html#doc-chrome` |
 | Doc-page subsection header | `<h3 class="subsection-title">` — mono 700 body-md; sibling under `.section-title` — `typography.html#doc-chrome` |
 | Callout / standing note | `.callout` + `.callout__title` (+ `--steel`/`--attention`/`--urgent`) — an inset tier rule inside a bordered raised box (never a `border-left` on a rounded box); the title names the tier in text — `typography.html#doc-chrome` |
 | Inline static alert inside a card or form | `.alert` + `.alert__body`/`.alert__title`/`.alert__msg` (+ `--urgent`/`--attention`/`--info`/`--success`); React: `Alert` |
@@ -291,6 +315,9 @@ TYPE --font-mono JetBrains Mono
                                   · Labels, controls, badges, form fields, nav
                                     — on both tool AND document surfaces
                                   · --font-sans is a legacy alias of --font-body
+                --font-display Poiret One
+                                  · Page titles and big single numbers, 2rem and up
+                                  · One thin weight; digits are not fixed-width
 
                 Decision rule. >3 paragraphs of running prose → document → sans body.
                 Mostly chrome around data → tool → mono body. Same project can mix.

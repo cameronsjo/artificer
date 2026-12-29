@@ -1,7 +1,7 @@
 # Artificer · Design System Handoff
 
 Cameron's personal design system, packaged for use in real codebases.
-**v2.0.0 · 2026** — a new look: thin lines in place of boxes, a little depth, titles in Bricolage Grotesque and mono kept for data. The theme control is three words, Dark, Light and Auto. New pieces for consoles: a stage board, progress pips, a log tail and a command row. A page that upgrades looks different, so read `docs/UPGRADE.md` first. See `CHANGELOG.md` for what changed.
+**v2.0.0 · 2026** — a new look: thin lines in place of boxes, a little depth, titles in Poiret One, headings in Bricolage Grotesque and mono kept for data. The theme control is three words, Dark, Light and Auto. New pieces for consoles: a stage board, progress pips, a log tail and a command row. A page that upgrades looks different, so read `docs/UPGRADE.md` first. See `CHANGELOG.md` for what changed.
 
 ---
 
@@ -160,6 +160,7 @@ import 'artificer/artificer-options.js' // only if using .menu/.listbox/.palette
 import 'artificer/artificer-tree.js'  // only if using .tree (ships the APG tree keyboard)
 import 'artificer/artificer-log.js'   // only if using .log (follow the end, count new lines)
 import 'artificer/artificer-copy.js'  // only if using .cmd-row (copy a command)
+import 'artificer/artificer-motion.js' // only for the scripted details (live-spec/details.html)
 import 'artificer/artificer-reading.js' // only if using .reading-progress (needs artificer-editorial.css)
 import 'artificer/artificer-sploot.js' // only if drawing Sploot (<span data-sploot>)
 ```
@@ -247,9 +248,10 @@ These are starters, not the whole system. They cover the 80% case; for new patte
 
 ## Fonts
 
-Artificer ships three SIL OFL font families, self-hosted as WOFF2 in `src/assets/fonts/`. **Pick the face by role** (see CLAUDE.md → "First decision — what surface is this?"):
+Artificer ships four SIL OFL font families, self-hosted as WOFF2 in `src/assets/fonts/`. **Pick the face by role** (see CLAUDE.md → "First decision — what surface is this?"):
 
 - **JetBrains Mono** (weights 400 / 500 / 700) — body face on **tool surfaces** (dashboards, consoles, terminals, settings panels, data tables). Always used for code, identifiers, file paths, and numerals — even in document surfaces.
+- **Poiret One** — `--font-display`, page titles and big single numbers, 2rem and up. One thin weight.
 - **Bricolage Grotesque** — `--font-body`, the prose face on **document surfaces** (writeups, READMEs, reports, design docs). One variable file, weights 200–800, with an optical-size axis that tightens headlines automatically.
 - **Recursive** — `--font-interface`, the chrome face: labels, controls, badges, form fields, nav, tabular UI numerals — on **both** tool and document surfaces. One variable file, weights 300–1000, with a slant axis for italics; its digits are fixed-width by default.
 
@@ -257,7 +259,7 @@ Both replaced iA Writer Quattro S/V (ADR 0046). `--font-sans` remains resolvable
 
 A useful rule of thumb: if the page has more than ~3 paragraphs of running prose, it's a document — set body in `--font-body`. If it's mostly chrome around data, it's a tool — set body in JetBrains Mono. Mixing within a project is normal: the settings page is a tool, the README explaining it is a document.
 
-All three are self-hosted from the bundled WOFF2 files (they are also on Google Fonts and Fontsource). The stacks fall back through Source Sans 3 → system-ui, so the page still renders if fonts haven't loaded yet.
+All four are self-hosted from the bundled WOFF2 files (they are also on Google Fonts and Fontsource). The stacks fall back through Source Sans 3 → system-ui, so the page still renders if fonts haven't loaded yet.
 
 Full loading recipes and the axis notes: **[`FONTS.md`](FONTS.md)**. Upstream sources: [arrowtype/recursive](https://github.com/arrowtype/recursive) and [ateliertriay/bricolage](https://github.com/ateliertriay/bricolage).
 

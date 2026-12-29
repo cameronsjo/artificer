@@ -56,6 +56,10 @@
       "types": "./types/reading.d.ts",
       "default": "./src/artificer-reading.js"
     },
+    "./motion.js": {
+      "types": "./types/motion.d.ts",
+      "default": "./src/artificer-motion.js"
+    },
     "./icons.js": {
       "types": "./types/icons.d.ts",
       "default": "./src/artificer-icons.js"

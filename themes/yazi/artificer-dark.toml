@@ -24,7 +24,7 @@
 #      visible hole through the canvas.
 #   3. SPEND GOLD SPARINGLY. #dbbb6f marks only what momentarily demands
 #      input: the cwd, the hovered row, input/pick/confirm borders, which-key
-#      candidates. Persistent chrome stays on #4a4f5c, directories on
+#      candidates. Persistent chrome stays on #665a48, directories on
 #      #9fb6c4. The scarcity is what makes gold read as focus.
 
 #:schema https://yazi-rs.github.io/schemas/theme.json
@@ -39,7 +39,7 @@ find_keyword  = { fg = "#e3c885", bold = true, italic = true, underline = true }
 find_position = { fg = "#dbbb6f", bg = "reset", bold = true, italic = true }
 
 # Persistent chrome: quiet, never gold.
-border_style = { fg = "#4a4f5c" }
+border_style = { fg = "#665a48" }
 
 # Syntax colours for the file preview, borrowed from the bat tmTheme this same
 # installer places at $HOME/.config/bat/themes/. Without it the preview falls
@@ -96,7 +96,7 @@ unset_alt  = { fg = "#a04540", bg = "#3c4150" }
 # The permission triple is shared with eza's ur/uw/ux slots, so the two file
 # listers agree on what r/w/x look like.
 [status]
-perm_sep   = { fg = "#4a4f5c" }
+perm_sep   = { fg = "#665a48" }
 perm_type  = { fg = "#7da6a4" }
 perm_read  = { fg = "#dbbb6f" }
 perm_write = { fg = "#d6936a" }
@@ -128,17 +128,17 @@ btn_no  = { fg = "#e8e6e1" }
 
 # : Quiet borders — panels you read rather than answer {{{
 [tasks]
-border  = { fg = "#4a4f5c" }
+border  = { fg = "#665a48" }
 title   = { fg = "#e8e6e1" }
 hovered = { fg = "#dbbb6f", bold = true }
 
 [cmp]
-border   = { fg = "#4a4f5c" }
+border   = { fg = "#665a48" }
 active   = { fg = "#313540", bg = "#dbbb6f" }
 inactive = { fg = "#e8e6e1" }
 
 [spot]
-border   = { fg = "#4a4f5c" }
+border   = { fg = "#665a48" }
 title    = { fg = "#e8e6e1" }
 tbl_col  = { fg = "#9fb6c4" }
 tbl_cell = { fg = "#313540", bg = "#dbbb6f" }
@@ -155,7 +155,7 @@ tbl_cell = { fg = "#313540", bg = "#dbbb6f" }
 cand            = { fg = "#dbbb6f" }
 rest            = { fg = "#5a7a8a" }
 desc            = { fg = "#e8e6e1" }
-separator_style = { fg = "#4a4f5c" }
+separator_style = { fg = "#665a48" }
 # }}}
 
 # : Git status column {{{

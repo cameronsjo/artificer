@@ -101,20 +101,21 @@ gutters around the work body) and `surface` (the terminal) a rung each:
 | | chrome | canvas | surface | raised (active tab, row) | popover |
 |---|---|---|---|---|---|
 | dark | `bgInactive` | `bg` | `terminalBg` | `bgOverlay` | `bgOverlay` |
-| light | `bgRaised` | `bgOverlay` | `terminalBg` | `bg` | `bgOverlay` |
+| light | `bgInactive` | `bgFloat` | `terminalBg` | `bg` | `bgOverlay` |
 
 On dark the chrome recedes and the terminal comes forward, the same order as
 the app's own default. On light the terminal sits as paper in a deeper tan
-well, and chrome stays on `bgRaised` so `dim` text keeps 4.5:1 on the bars.
+well, and chrome stays on `bgInactive` so `dim` text keeps 4.5:1 on the bars.
 The active tab goes lighter while the app's hover goes darker, so the two
 never look alike.
 
 `dim` (branch names, hints, counts) holds 4.5:1 on the bars and the terminal
 and 3:1 on every other surface it sits on, including under the app's selected
 overlay (tightest: 3.49 on a selected raised row, dark). It is a warm grey:
-7.42:1 on chrome and 5.50 on the terminal in dark, 5.78 and 6.51 in light. These
-two files match the ones [Astrolabe](https://github.com/cameronsjo/astrolabe)
-builds in, byte for byte, so an install never undoes the app's own (#613). The status dots are gold
+7.42:1 on chrome and 5.50 on the terminal in dark, 4.96 and 6.10 in light. These
+two files have to match the ones [Astrolabe](https://github.com/cameronsjo/astrolabe)
+builds in, byte for byte, so an install never undoes the app's own (#613). The
+light file changed with ADR 0049, so Astrolabe needs the new copy. The status dots are gold
 for working, the text-tier red for blocked, green for done; `idle` and
 `unknown` take the same color as `dim` and hold 3:1 even on a selected row.
 The primary button (`solid`) and the focus ring are pinned as well. Hover,

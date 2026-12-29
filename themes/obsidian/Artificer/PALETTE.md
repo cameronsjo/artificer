@@ -46,9 +46,9 @@ These are intentional. Don't flatten them unless we discuss it.
 | Inactive pane treatment | Subtle desaturation | Dramatic 0.55 opacity / 0.6 saturate | Obsidian's split-view is core to focus; recession needs to be visible at a glance (ADR 0021) |
 | Light-mode root | `body` selector | `.workspace` selector | Obsidian's editor surface is `.workspace`; `body` doesn't actually paint behind it |
 | Callout color contract | Hex tokens | Full colors (`var(--art-*)`) | Obsidian 1.15 reads `--callout-color` in `color-mix(…)` and `color:`; the pre-1.15 `r, g, b` tuples are invalid there |
-| Callout success tier | No success tier (`--success` misses 3:1 on raised) | `--art-success` for tip/success/check/done | Approved deviation (PR #563): this theme's `--art-success` is lighter, 3.95:1 dark / 4.69:1 light on raised |
+| Callout success tier | No success tier (`--success` misses 3:1 on raised) | `--art-success` for tip/success/check/done | Approved deviation (PR #563): this theme's `--art-success` is lighter, 3.95:1 dark / 6.91:1 light on raised |
 | Callout brand-purple tier | Not a callout tier | `--art-brand-purple` for quote/example/cite | Approved deviation (PR #563): Obsidian has more callout types than the system's four tiers |
-| Light note callouts | Accent (gold) | `--art-steel-fill` | Light accent and attention are both brown on cream; see § Callout tiers |
+| Light urgent, steel, brand purple | `#8a2418`, `#2e4a5a`, `#4a25a0` | `#7a1810`, `#1d3a4a`, `#3a1880` | Older, deeper cuts of the same hues. Every other light color matches the system since ADR 0052 |
 | Prose-highlight tokens | n/a (no codegen) | OKLCH **hue** tokens + shared L/C (`--art-prose-*-h` + `--art-prose-l/c`) | The intensity slider must retune chroma *and* contrast together; flat hex can't do that. See § Prose below (ADR 0023) |
 
 ### Callout tiers (PR #563)
@@ -62,19 +62,20 @@ matrices). `scripts/obsidian-callouts.test.mjs` pins the token-only contract.
 
 | Callout types | Dark token | Dark ratio | Light token | Light ratio |
 |---|---|---|---|---|
-| info, todo, summary, abstract, tldr, unknown | `--art-steel` | 5.81:1 | `--art-steel` | 9.02:1 |
-| note, question, help, faq | `--art-accent` | 6.37:1 | `--art-steel-fill` | 4.47:1 |
-| warning, important, caution, attention | `--art-attention` | 6.50:1 | `--art-attention` | 5.25:1 |
-| failure, error, bug, fail, missing, danger | `--art-urgent` | 3.83:1 | `--art-urgent` | 8.06:1 |
-| tip, success, hint, check, done | `--art-success` | 3.95:1 | `--art-success` | 4.69:1 |
-| quote, example, cite | `--art-brand-purple` | 6.57:1 | `--art-brand-purple` | 9.77:1 |
+| info, todo, summary, abstract, tldr, unknown | `--art-steel` | 5.81:1 | `--art-steel` | 10.31:1 |
+| note, question, help, faq | `--art-accent` | 6.37:1 | `--art-accent` | 6.66:1 |
+| warning, important, caution, attention | `--art-attention` | 6.50:1 | `--art-attention` | 6.53:1 |
+| failure, error, bug, fail, missing, danger | `--art-urgent` | 3.83:1 | `--art-urgent` | 9.21:1 |
+| tip, success, hint, check, done | `--art-success` | 3.95:1 | `--art-success` | 6.91:1 |
+| quote, example, cite | `--art-brand-purple` | 6.57:1 | `--art-brand-purple` | 11.17:1 |
 
 Residuals, recorded rather than fixed (no other token holds 3:1 and stays
 distinct): dark attention / brand-purple ΔE 0.076 and steel / brand-purple
-0.081; light steel-fill / success 0.084. Dark error uses `--art-urgent` for
+0.081. In light the closest pair is attention / urgent, 0.100. Dark error uses `--art-urgent` for
 the rule; `--art-urgent-text` (6.12:1) was the same pink as attention
-(ΔE 0.028). In light, `--art-accent` and `--art-attention` are both brown on
-cream (ΔE 0.038), so the note family takes `--art-steel-fill` there.
+(ΔE 0.028). Light notes were `--art-steel-fill` until ADR 0052: accent and
+attention were both brown then (ΔE 0.038). Attention is rose now, so notes are
+the accent in both modes.
 
 Known limit: a plugin that defines its own callout type with a pre-1.15
 `--callout-color: r, g, b` triplet renders with a transparent rule and a

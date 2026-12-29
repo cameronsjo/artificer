@@ -9,6 +9,7 @@ for the pin / versioning contract and the step-by-step migration table.
 Thin lines, no boxes and a little depth: a new look for every surface, the three-word theme switch, and status patterns for consoles.
 
 - **Breaking (remove):** .theme-toggle--icon. Was: added to every [data-theme-toggle] button by artificer-theme.js. Now: gone. A rule or a test that selects it no longer matches; style .theme-toggle, or move to .theme-switch.
+- **Breaking (remove):** .reveal. Was: a 300ms fade when an editorial page opened. Now: gone. Pages show at once; a leftover class does nothing, so remove it when convenient.
 - **Breaking (repurpose):** [data-theme-toggle]. Was: an icon, visible as soon as the page loads. Now: a word (Dark, Light or Auto), visibility: hidden until artificer-theme.js sets data-theme-mode. A page that drives the button with its own script must set data-theme-mode or the button stays hidden.
 - **Breaking (rebind):** .stat, .chart, .filter-bar, .callout, .list-group and fieldset.card. Was: a raised box with a border on every side. Now: hairlines, no fill, and little or no side padding. Content now lines up with the page edge, so padding or a background you added to match the old box looks wrong.
 - **Breaking (rebind):** .section-title, .subsection-title, .dash__title, .modal__title and labels. Was: --font-mono titles; labels in capitals. Now: --font-body titles; --font-interface labels in sentence case. Text widths change, so re-check dense layouts.

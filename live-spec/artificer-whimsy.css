@@ -707,3 +707,47 @@
     display: none;
   }
 }
+
+/* ── Decode ── Whimsy.decode(el): the real text holds the space unseen while
+   the noise is drawn over it, so nothing beside it moves. */
+.whimsy-decode { position: relative; }
+.whimsy-decode__text  { opacity: 0; }
+.whimsy-decode__noise { position: absolute; inset: 0; white-space: pre; overflow: hidden; }
+
+/* ── Whimsy moments ── each answers a press, then stops (openspec/). Gold only. */
+
+/* The gold stop hops: Whimsy.hop(). An inline pseudo ignores transforms. */
+.wordmark[data-whimsy~="hop"]::after { display: inline-block; }
+button.wordmark { padding: 0; border: 0; background: none; font-size: inherit; cursor: pointer; }
+
+/* A gilded finish: Whimsy.gild(). The line's space is always held. */
+.whimsy-gild { position: relative; padding-bottom: var(--s-md); }
+.whimsy-gild::after {
+  content: ""; position: absolute; inset: auto 0 0; height: var(--s-xs);
+  border-block: var(--stroke-hair) solid var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+.whimsy-gild.is-gilded::after { transform: none; transition: transform var(--dur-max) var(--ease); }
+
+/* Draw a constellation: Whimsy.constellation(). */
+.whimsy-constellation {
+  position: relative; height: 180px; overflow: hidden;
+  background: var(--bg-well); border-radius: var(--radius-md);
+}
+.whimsy-constellation__lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.whimsy-constellation__lines line {
+  stroke: var(--accent); stroke-width: var(--stroke-hair); stroke-dasharray: 1;
+  animation: whimsy-join var(--dur-max) var(--ease);
+}
+@keyframes whimsy-join { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.whimsy-constellation__star {
+  position: absolute; width: 44px; height: 44px; min-width: 0; min-height: 0;
+  margin: -22px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.whimsy-constellation__star::after {
+  content: ""; position: absolute; inset: 20px; border-radius: 50%;
+  background: var(--fg-secondary); transition: transform var(--dur-fast) var(--ease);
+}
+.whimsy-constellation__star:hover::after,
+.whimsy-constellation__star[aria-pressed="true"]::after { transform: scale(1.5); }
+.whimsy-constellation__star[aria-pressed="true"]::after { background: var(--accent); }

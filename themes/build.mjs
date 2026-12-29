@@ -111,7 +111,7 @@ const write = (relPath, content) => {
 
 const claudeCodeTheme = (mode) => {
   const P = mode === 'dark' ? D : L;
-  const onAccent = P.ink; // ink in BOTH modes per $notes.onAccentDark/onAccentLight (ink 5.65:1 on accentFill, ivory 2.32)
+  const onAccent = P.ink; // ink in BOTH modes per $notes.onAccentDark/onAccentLight (ink 8.49:1 on accentFill, ivory 2.32)
   return {
     $schema: './reference/theme.schema.json',
     name: mode === 'dark' ? 'Artificer Dark' : 'Artificer Light',
@@ -228,12 +228,13 @@ const claudeCodeTheme = (mode) => {
       // LIGHTER than them; text legibility on the panel is the secondary
       // constraint, not the primary one. Do not "fix" this to a darker fill.
       composerSidebarBackground: mode === 'dark' ? P.bgOverlay : P.bgRaised,
-      bashMessageBackgroundColor: mode === 'dark' ? '#2e2b25' : '#e4d4a8',
-      memoryBackgroundColor: mode === 'dark' ? '#252a30' : '#dcc99c',
-      selectionBg: P.accentFill,
+      bashMessageBackgroundColor: mode === 'dark' ? '#2e2b25' : '#e6d5ba',
+      memoryBackgroundColor: mode === 'dark' ? '#252a30' : '#dfccae',
+      // Dark takes the quiet bronze: bone text on the brighter gold fill (ADR 0049) fails.
+      selectionBg: mode === 'dark' ? P.selectionFill : P.accentFill,
 
       rate_limit_fill: P.accentFill,
-      rate_limit_empty: mode === 'dark' ? '#2a2d36' : '#e0d0a8',
+      rate_limit_empty: mode === 'dark' ? '#2a2d36' : '#e0cfb2',
 
       briefLabelYou: P.steel,
       briefLabelClaude: P.accent,
@@ -396,7 +397,7 @@ write('ghostty/artificer-light', ghosttyTheme('light'));
 
 const vscodeTheme = (mode) => {
   const P = mode === 'dark' ? D : L;
-  const onAccent = P.ink; // ink in BOTH modes per $notes.onAccentDark/onAccentLight (ink 5.65:1 on accentFill, ivory 2.32)
+  const onAccent = P.ink; // ink in BOTH modes per $notes.onAccentDark/onAccentLight (ink 8.49:1 on accentFill, ivory 2.32)
   // Syntax role resolver: syntaxToken() maps role → token name; P[tokenName]
   // resolves to the per-mode hex.
   const sx = (role) => P[syntaxToken(role)];
@@ -831,7 +832,7 @@ const jetbrainsPalette = (mode) => {
     return aa;
   };
   // ink in BOTH modes: _palette.json $notes.onAccentLight rules it (ink measures
-  // 5.65:1 on accentFill in either mode; ivory 2.32). VS Code's emitter still
+  // 8.49:1 on accentFill in either mode; ivory 2.32). VS Code's emitter still
   // flips to ivory in light — that is the stale one, not this.
   const onAccent = 'ink';
   return { P, t, sx, alpha, onAccent };
@@ -2823,15 +2824,14 @@ write('herdr/artificer-light.toml', herdrTheme('light'));
 //   dark   chrome bgInactive < canvas bg < surface terminalBg
 //          Work comes forward and chrome recedes (rule #6 recession), the same
 //          order as the app's own derived default.
-//   light  canvas bgOverlay < chrome bgRaised < surface terminalBg (= bg)
-//          The terminal sits as ivory paper in a deeper tan well. Chrome stays
-//          on bgRaised because a deeper chrome rung puts `dim` under 4.5:1 on
-//          the bars, so light's order differs from dark's on purpose.
+//   light  canvas bgFloat < chrome bgInactive < surface terminalBg (= bg)
+//          The terminal sits as champagne paper in a deeper tan well. bgRaised
+//          and bgOverlay are lighter than the page in light (ADR 0049), so the
+//          two receding planes use the darker rungs.
 //
 // raised (active tab, active row) is bgOverlay on dark and bg on light, so on
 // light the active tab goes lighter while the app's black-alpha hover goes
-// darker. popover is bgOverlay in both; on light it sits close to chrome and
-// its border carries the edge. hover, selected, border fills and input stay
+// darker. popover is bgOverlay in both, the lightest paper in light. hover, selected, border fills and input stay
 // the app's own alpha overlays, which follow any background.
 // Status dots: working gold, blocked the text-tier red, done green. The
 // primary button (`solid`, ink on paper and paper on ink), the focus `ring`
@@ -2844,20 +2844,23 @@ write('herdr/artificer-light.toml', herdrTheme('light'));
 // app's `selected` overlay. The quiet dots (`idle`, `unknown`) share its color:
 // they are graphics with a 3:1 floor.
 //
-// HERDR_APP holds the five colors Astrolabe (cameronsjo/astrolabe, the fork of
+// HERDR_APP holds the colors Astrolabe (cameronsjo/astrolabe, the fork of
 // herdr-app) tuned on the live app, and Cameron prefers (#613). Its warm grey
-// replaced a blue-grey that read as a link, and the greens and the light gold
-// clear 4.5:1 as text. They are literals, not palette keys: nothing else uses
-// them. Astrolabe builds these two files in, so keep them byte for byte the same.
-// A different file here would be written over the app's own by install.sh, and
-// the app would write it back on its next launch.
+// replaced a blue-grey that read as a link. They are literals, not palette keys:
+// nothing else uses them. Light's accent and done were literals too, tuned for
+// the ivory page; on champagne the palette's own accent and success are the
+// stronger pair, so light keeps only the grey (ADR 0049). "Done" is also a word
+// on chrome and canvas, so it needs 4.5:1 there; successBright gave 4.1.
+// Astrolabe builds these two files in, so keep them byte for byte the same: a
+// file changed here has to be copied into Astrolabe too. Until it is, install.sh
+// writes this one over the app's own and the app writes it back on its next launch.
 // scripts/herdr-app-theme.test.mjs enforces every floor above.
 //
 // Generated from themes/_palette.json — edit there + re-run build.mjs.
 
 const HERDR_APP = {
   dark:  { quiet: '#b3ada3', done: '#8aba99' },
-  light: { quiet: '#5b5141', done: '#346548', accent: '#75560f' },
+  light: { quiet: '#5b5141' },
 };
 
 const herdrAppTheme = (mode) => {
@@ -2873,7 +2876,7 @@ const herdrAppTheme = (mode) => {
   };
   const S = mode === 'dark'
     ? { chrome: 'bgInactive', canvas: 'bg', raised: 'bgOverlay', popover: 'bgOverlay', accent: 'accent', ...HERDR_APP.dark }
-    : { chrome: 'bgRaised', canvas: 'bgOverlay', raised: 'bg', popover: 'bgOverlay', accent: 'accent', ...HERDR_APP.light };
+    : { chrome: 'bgInactive', canvas: 'bgFloat', raised: 'bg', popover: 'bgOverlay', accent: 'accent', done: 'success', ...HERDR_APP.light };
   return JSON.stringify({
     background: hex('terminalBg'),
     foreground: hex('fg'),

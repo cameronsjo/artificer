@@ -19,6 +19,7 @@
   /* Typography — bound to Artificer's bundled variable faces (ADR 0046) */
   --font-mono:      'JetBrains Mono', 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-body:      'Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-display:   'Poiret One', 'Poiret One Fallback', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-interface: 'Recursive', 'Recursive Fallback', 'Source Sans 3', system-ui, -apple-system, sans-serif;
   --font-sans:      'Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Source Sans 3', system-ui, -apple-system, sans-serif;
 

@@ -20,21 +20,21 @@
  */
 
 :root {
-  --grey-50: #f5ead0;
-  --grey-100: #eddcc0;
-  --grey-200: #e4d4b0;
-  --grey-300: #cbb88a;
-  --grey-400: #b8a674;
-  --grey-500: #5a7a8a;
-  --grey-600: #4a3f2a;
-  --grey-700: #4a3f2a;
+  --grey-50: #f0e2cd;
+  --grey-100: #f7eddd;
+  --grey-200: #fdfaf3;
+  --grey-300: #ceb27e;
+  --grey-400: #a78652;
+  --grey-500: #4a5c69;
+  --grey-600: #4a3d30;
+  --grey-700: #4a3d30;
   --grey-800: #20203e;
   --grey-900: #20203e;
-  --grey-50-hsl: 42.2, 64.9%, 88.8%;
+  --grey-50-hsl: 36, 53.8%, 87.3%;
   --grey-900-hsl: 240, 31.9%, 18.4%;
-  --primary-h: 41.9deg;
-  --primary-s: 76.8%;
-  --primary-l: 27.1%;
+  --primary-h: 35.5deg;
+  --primary-s: 69.9%;
+  --primary-l: 26.1%;
   --primary-invert: #f5ead0;
   --danger-h: 6.3deg;
   --danger-s: 70.4%;
@@ -52,15 +52,15 @@
   --info-s: 32.4%;
   --info-l: 26.7%;
   --info-invert: #f5ead0;
-  --border-hover: #b8a674;
-  --border-light: #cbb88a;
-  --border-light-hover: #b8a674;
-  --link-hover-border: #b8a674;
+  --border-hover: #a78652;
+  --border-light: #ceb27e;
+  --border-light-hover: #a78652;
+  --link-hover-border: #a78652;
   --link-active-border: #20203e;
 }
 
 :root ::selection {
-  background: #c4932a;
+  background: #dbbb6f;
   color: #20203e;
 }
 
@@ -68,8 +68,8 @@
   --grey-50: #292c33;
   --grey-100: #313540;
   --grey-200: #3c4150;
-  --grey-300: #4a4f5c;
-  --grey-400: #5a606e;
+  --grey-300: #665a48;
+  --grey-400: #9c8658;
   --grey-500: #c5c8c6;
   --grey-600: #c5c8c6;
   --grey-700: #c5c8c6;
@@ -97,10 +97,10 @@
   --info-s: 24.6%;
   --info-l: 77.6%;
   --info-invert: #20203e;
-  --border-hover: #5a606e;
-  --border-light: #4a4f5c;
-  --border-light-hover: #5a606e;
-  --link-hover-border: #5a606e;
+  --border-hover: #9c8658;
+  --border-light: #665a48;
+  --border-light-hover: #9c8658;
+  --link-hover-border: #9c8658;
   --link-active-border: #e8e6e1;
 }
 

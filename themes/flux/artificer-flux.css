@@ -33,7 +33,7 @@
 [data-theme=dark] {
   --color-base-100: #313540;
   --color-base-200: #292c33;
-  --color-base-300: #4a4f5c;
+  --color-base-300: #665a48;
   --color-primary: #dbbb6f;
   --color-primary-content: #20203e;
   --color-secondary: #b095e0;
@@ -88,16 +88,16 @@
 }
 
 [data-theme=light] {
-  --color-base-100: #eddcc0;
-  --color-base-200: #f5ead0;
-  --color-base-300: #cbb88a;
-  --color-primary: #7a5a10;
+  --color-base-100: #f7eddd;
+  --color-base-200: #f0e2cd;
+  --color-base-300: #ceb27e;
+  --color-primary: #714b14;
   --color-primary-content: #f5ead0;
   --color-secondary: #4a25a0;
   --color-secondary-content: #f5ead0;
-  --color-accent: #3a6a68;
+  --color-accent: #2f5f5d;
   --color-accent-content: #f5ead0;
-  --color-neutral: #dbcca0;
+  --color-neutral: #d9c5a2;
   --color-neutral-content: #20203e;
   --color-info: #2e4a5a;
   --color-info-content: #f5ead0;
@@ -114,7 +114,7 @@
   background-color: #4a25a0 !important;  /* status planning */
 }
 [data-theme=light] [style*="background-color: rgb(107, 114, 128)"] {
-  background-color: #516c7e !important;  /* status todo / prio low */
+  background-color: #435362 !important;  /* status todo / prio low */
 }
 [data-theme=light] [style*="background-color: rgb(59, 130, 246)"] {
   background-color: #2e4a5a !important;  /* status in_progress + epic 1 */
@@ -123,7 +123,7 @@
   background-color: #2a5a3a !important;  /* status done + epic 2 */
 }
 [data-theme=light] [style*="background-color: rgb(245, 158, 11)"] {
-  background-color: #7a5a10 !important;  /* epic 3 / prio medium */
+  background-color: #714b14 !important;  /* epic 3 / prio medium */
 }
 [data-theme=light] [style*="background-color: rgb(139, 92, 246)"] {
   background-color: #5a35b0 !important;  /* epic 4 */
@@ -132,14 +132,14 @@
   background-color: #8a2418 !important;  /* epic 5 / prio high */
 }
 [data-theme=light] [style*="background-color: rgb(6, 182, 212)"] {
-  background-color: #3a6a68 !important;  /* epic 6 */
+  background-color: #2f5f5d !important;  /* epic 6 */
 }
 [data-theme=light] [style*="background-color: rgb(236, 72, 153)"] {
   background-color: #824772 !important;  /* epic 7 */
 }
 [data-theme=light] [style*="background-color: rgb(132, 204, 22)"] {
-  background-color: #606637 !important;  /* epic 8 */
+  background-color: #575930 !important;  /* epic 8 */
 }
 [data-theme=light] [style*="background-color: rgb(156, 163, 175)"] {
-  background-color: #516c7e !important;  /* epic unassigned */
+  background-color: #435362 !important;  /* epic unassigned */
 }

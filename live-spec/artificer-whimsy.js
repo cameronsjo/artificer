@@ -386,6 +386,8 @@
       if (plain[j].dataset.whimsyCleared === "1") continue;
       plain[j].classList.add("whimsy");
     }
+    root.querySelectorAll('[data-whimsy~="gild"]').forEach(function (el) { gild(el); });
+    root.querySelectorAll('[data-whimsy~="constellation"]').forEach(function (el) { constellation(el); });
     // Skies last: splitWave rewrites textContent, which would wipe a stars
     // layer already inserted into a node marked data-whimsy="sky wave".
     var skies = root.querySelectorAll('[data-whimsy~="sky"]');
@@ -687,7 +689,157 @@
     return function () { mo.disconnect(); };
   }
 
+  /* ── Decode ── scramble a short line, then lock it into words ──────────────
+     Display text only, and only on request, never on page load. The real text
+     stays in the element, invisible, so it holds the space and screen readers
+     never hear the noise. Calling again restarts it. Returns a cancel fn. */
+  var NOISE = "abcdefghijklmnopqrstuvwxyz0123456789#%&*+=?";
+  var decoding = new WeakMap();
+
+  function decode(el, opts) {
+    if (!el) return function () {};
+    if (decoding.has(el)) decoding.get(el)();
+    var text = el.textContent;
+    if (!text.trim() || el.childElementCount || prefersReducedMotion()) return function () {};
+    var time = (opts && opts.ms) || 800;
+    var real = document.createElement("span");
+    var noise = document.createElement("span");
+    real.className = "whimsy-decode__text";
+    noise.className = "whimsy-decode__noise";
+    noise.setAttribute("aria-hidden", "true");
+    real.textContent = text;
+    el.textContent = "";
+    el.classList.add("whimsy-decode");
+    el.appendChild(real);
+    el.appendChild(noise);
+
+    var began = Date.now();
+    function paint() {
+      var share = (Date.now() - began) / time;
+      if (share >= 1) { finish(); return; }
+      var locked = Math.floor(share * text.length);
+      noise.textContent = text.slice(0, locked) + text.slice(locked).replace(/\S/g, function () {
+        return NOISE.charAt(Math.floor(Math.random() * NOISE.length));
+      });
+    }
+    var id = window.setInterval(paint, 40);
+    function finish() {
+      window.clearInterval(id);
+      decoding.delete(el);
+      el.classList.remove("whimsy-decode");
+      el.textContent = text;
+    }
+    decoding.set(el, finish);
+    paint();
+    return finish;
+  }
+
+  /* The gold stop of a .wordmark hops along the word and back. One hop at a
+     time. A curve that rises and falls needs ease-out up and ease-in down. */
+  var hops = new WeakMap();
+  function hop(el) {
+    if (!el || !el.animate || prefersReducedMotion()) return;
+    if (hops.has(el) && hops.get(el).playState === "running") return;
+    var word = document.createRange();
+    word.selectNodeContents(el);
+    var width = word.getBoundingClientRect().width;
+    var height = parseFloat(getComputedStyle(el).fontSize);
+    var stops = [0, -width / 2, -width, -width / 2, 0];
+    var frames = [];
+    stops.forEach(function (x, i) {
+      var top = i % 4 ? -height * 0.6 : 0; // on the letters, or home on the line
+      frames.push({ transform: "translate(" + x + "px," + top + "px)", easing: "ease-out" });
+      if (i < 4) frames.push({ transform: "translate(" + (x + stops[i + 1]) / 2 + "px," + -height * 1.1 + "px)", easing: "ease-in" });
+    });
+    hops.set(el, el.animate(frames, { duration: 1100, pseudoElement: "::after" }));
+  }
+
+  /* A double gold line under a finished checklist. gild(el) reads the
+     checkboxes inside; gild(el, true/false) sets it. */
+  function gild(el, done) {
+    if (!el) return;
+    if (done === undefined) {
+      done = !!el.querySelector('input[type="checkbox"]') && !el.querySelector('input[type="checkbox"]:not(:checked)');
+    }
+    el.classList.add("whimsy-gild");
+    el.classList.toggle("is-gilded", !!done);
+  }
+
+  /* Stars as buttons, joined by gold lines in the order they are pressed.
+     Positions are percentages, left to right, so Tab follows the eye. */
+  var STARS = [[9, 62], [21, 30], [34, 52], [46, 22], [55, 66], [67, 38], [78, 72], [90, 26]];
+  var SVG = "http://www.w3.org/2000/svg";
+  var constellations = new WeakMap();
+  function constellation(el, opts) {
+    if (!el) return null;
+    if (constellations.has(el)) return constellations.get(el);
+    var stars = (opts && opts.stars) || STARS;
+    var svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "whimsy-constellation__lines");
+    svg.setAttribute("aria-hidden", "true");
+    var last = -1, joined = {};
+    function join(a, b) {
+      var pair = Math.min(a, b) + "-" + Math.max(a, b);
+      if (a < 0 || a === b || joined[pair]) return;
+      joined[pair] = true;
+      var line = document.createElementNS(SVG, "line");
+      [a, b].forEach(function (s, end) {
+        line.setAttribute("x" + (end + 1), stars[s][0] + "%");
+        line.setAttribute("y" + (end + 1), stars[s][1] + "%");
+      });
+      line.setAttribute("pathLength", "1");
+      svg.appendChild(line);
+    }
+    var buttons = stars.map(function (at, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "whimsy-constellation__star";
+      b.style.left = at[0] + "%";
+      b.style.top = at[1] + "%";
+      b.setAttribute("aria-label", "Star " + (i + 1));
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        b.setAttribute("aria-pressed", "true");
+        join(last, i);
+        last = i;
+      });
+      return b;
+    });
+    el.classList.add("whimsy-constellation");
+    el.setAttribute("role", "group");
+    if (!el.hasAttribute("aria-label") && !el.hasAttribute("aria-labelledby")) el.setAttribute("aria-label", "Stars to join");
+    el.replaceChildren.apply(el, [svg].concat(buttons));
+    var sky = {
+      clear: function () {
+        svg.replaceChildren();
+        last = -1;
+        joined = {};
+        buttons.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      }
+    };
+    constellations.set(el, sky);
+    return sky;
+  }
+
+  // One listener each for every moment on the page, now or later.
+  function wireMoments() {
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      hop(e.target.closest('.wordmark[data-whimsy~="hop"]'));
+      var clear = e.target.closest("[data-constellation-clear]");
+      var sky = clear && constellations.get(document.getElementById(clear.getAttribute("aria-controls")));
+      if (sky) sky.clear();
+    });
+    document.addEventListener("change", function (e) {
+      if (e.target.closest) gild(e.target.closest('[data-whimsy~="gild"]'));
+    });
+  }
+
   var api = {
+    hop: hop,
+    gild: gild,
+    constellation: constellation,
+    decode: decode,
     hydrate: hydrate,
     observe: observe,
     watch: watch,
@@ -721,7 +873,7 @@
   // function declaration. observe() itself falls back to a single
   // hydrate()+greeting() pass when MutationObserver is unavailable, so no
   // separate branch is needed here.
-  function autoInit() { observe(document.body); }
+  function autoInit() { wireMoments(); observe(document.body); }
 
   // DOM auto-run — guarded so `import`ing the module in Node (the unit test)
   // doesn't touch a document that isn't there.

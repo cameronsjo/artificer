@@ -26,8 +26,8 @@ cursor_fg       = "#292c33"
 cursor_border   = "#e3c885"
 selection_bg    = "#7a5a10"
 selection_fg    = "#e8e6e1"
-scrollbar_thumb = "#4a4f5c"
-split           = "#4a4f5c"
+scrollbar_thumb = "#665a48"
+split           = "#665a48"
 compose_cursor  = "#d6936a"
 
 # Terminal programs have no syntax layer — these sixteen slots are where bat,

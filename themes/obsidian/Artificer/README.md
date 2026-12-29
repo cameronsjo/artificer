@@ -1,6 +1,6 @@
 # Artificer for Obsidian
 
-A dark-by-default theme drawn in thin lines. Burnished gold accents, AAA contrast, small corners, a little depth, and a carefully restrained palette of attention colors. Includes a paper-cream light mode.
+A dark-by-default theme drawn in thin lines. Burnished gold accents, AAA contrast, small corners, a little depth, and a carefully restrained palette of attention colors. Includes a champagne light mode.
 
 Personal design system, ported. Built around four ideas: lines group things instead of boxes, headings earn their weight, inactive panes fade to 0.55 opacity / 0.6 saturation, and color is reserved for things that mean something.
 
@@ -83,9 +83,9 @@ D  All gold             Default. Every heading H1-H6 in the burnished accent ("O
 
 Switch in Style Settings → Typography → Heading style, or apply `theme-heading-{a,b,c,d}` to `<body>` directly.
 
-## Cream mode
+## Light mode
 
-Click the theme toggle (sun/moon) and Artificer flips to a paper-cream light mode (`#f5ead0` background, `#1a1410` ink). The accent shifts darker (`#7a5a10`) for AAA contrast on cream. All eight accent colors have separate light defaults — see `--art-*` tokens at the top of `theme.css`.
+Click the theme toggle (sun/moon) and Artificer flips to a champagne light mode (`#f0e2cd` background, `#20203e` ink). The accent shifts darker (`#714b14`, 6.06:1) so gold text stays readable. All eight accent colors have separate light defaults — see `--art-*` tokens at the top of `theme.css`.
 
 ## Customizing further
 
@@ -93,7 +93,7 @@ Click the theme toggle (sun/moon) and Artificer flips to a paper-cream light mod
 
 1. **Font @font-face** — bundled JetBrains Mono, Bricolage Grotesque and Recursive.
 2. **`:root` source tokens** — `--art-bg`, `--art-accent`, `--art-attention`, etc. Change these and everything downstream follows.
-3. **`.theme-light` overrides** — cream-mode source tokens.
+3. **`.theme-light` overrides** — light source tokens.
 4. **Obsidian variable mapping** — `--background-primary: var(--art-bg)`, etc.
 5. **Component overrides** — sidebar, tabs, editor, callouts, search, palette, modals, status bar, graph, settings, tables, callouts, code, frontmatter, hover popover, context menu, tooltip, notice, embeds, mermaid, footnotes, dataview, kanban, excalidraw, sync, vim.
 6. **Style Settings class rules** — `body.theme-tabs-filled`, `body.code-line-numbers`, etc.

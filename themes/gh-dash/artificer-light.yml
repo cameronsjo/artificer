@@ -8,15 +8,15 @@
 
 colors:
   text:
-    primary:   "#4a3f2a"
+    primary:   "#4a3d30"
     secondary: "#8a8070"
-    inverted:  "#f5ead0"
+    inverted:  "#f0e2cd"
     faint:     "#8a8070"
-    warning:   "#7a5a10"
+    warning:   "#714b14"
     success:   "#2a5a3a"
   background:
-    selected:  "#e4d4b0"
+    selected:  "#fdfaf3"
   border:
-    primary:   "#cbb88a"
-    secondary: "#b8a674"
-    faint:     "#dcc99c"
+    primary:   "#ceb27e"
+    secondary: "#a78652"
+    faint:     "#dfccae"

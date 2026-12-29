@@ -53,7 +53,6 @@
   .deco-mark { position: absolute; top: 4px; right: 0; width: 72px; height: 72px; opacity: 0.8; }
 
   h2 { font-family: var(--font-body); font-weight: 500; font-size: 22px; line-height: 1.35; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
-  h2 .num { font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
   h3 { font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1.4; margin: var(--s-xl) 0 var(--s-sm); }
 
   p { max-width: 65ch; margin: 0 0 var(--s-md); }
@@ -128,7 +127,7 @@
         <div class="bd">Gold stays the <span class="anchor">functional</span> accent (interactive). Purple is the <span class="anchor">personal signature</span> — wordmarks, masthead rules, brand surfaces. Together they read as one voice, so the 2-color rule holds.</div>
         <div class="chips">
           <span class="chip"><span class="sw" style="background:#3d1f7a"></span>#3D1F7A royal</span>
-          <span class="chip"><span class="sw" style="background:#c4932a"></span>#C4932A champagne</span>
+          <span class="chip"><span class="sw" style="background:#dbbb6f"></span>#DBBB6F gold</span>
           <span class="chip"><span class="sw" style="background:#f5ead0"></span>#F5EAD0 ivory</span>
         </div>
       </div>
@@ -136,7 +135,7 @@
   </header>
 
   <section>
-    <h2><span class="num">01</span> What this is for</h2>
+    <h2>What this is for</h2>
     <p>Artificer is designed for one specific user — someone who <span class="anchor">scans instead of reads</span>, holds <span class="anchor">3–4 items</span> in working memory, and pays amplified cognitive cost at every decision. Everything here optimizes for that brain.</p>
     <p>If you're picking a pretty theme for a marketing site, wrong system. If you're building <span class="anchor">tools</span> — command surfaces, dashboards, editors, agent interfaces — stay.</p>
 
@@ -147,26 +146,26 @@
   </section>
 
   <section>
-    <h2><span class="num">02</span> The Jazz Age palette, explained</h2>
+    <h2>The Jazz Age palette, explained</h2>
     <p>The accents borrow from 1920s–50s screen-print poster work: <span class="anchor">burnished gold</span> (glamour, brass, the thing that glitters), <span class="anchor">brick</span> (lipstick, danger, neon), <span class="anchor">dusty rose</span> (silk, blush, the softer counterweight), and <span class="anchor">steel blue</span> (rivets, denim, the honest middle). Gold is the primary — the only color that means <em>you can act on this</em>.</p>
     <p>Every accent has two forms: a <span class="anchor">text-safe</span> value (tuned for AAA contrast on the current background) and a <span class="anchor">fill</span> value (the original saturated hex, used as button/badge background where legibility lives in the on-color text). Both themes map to the same semantic tokens.</p>
   </section>
 
   <section>
-    <h2><span class="num">03</span> Three principles</h2>
+    <h2>Three principles</h2>
     <div class="principles">
       <div class="p card">
-        <span class="n">01 · SCAN</span>
+        <span class="n">SCAN</span>
         <span class="t">Anchors, not prose</span>
         <span class="d">Bold <span class="anchor">3–5 anchor words</span> per paragraph. A page scanned only for bolded words should still make sense.</span>
       </div>
       <div class="p card">
-        <span class="n">02 · TRIAGE</span>
+        <span class="n">TRIAGE</span>
         <span class="t">Greyscale by default</span>
         <span class="d">Max 2 semantic colors on screen at once. Color means something. Decorative color is banned.</span>
       </div>
       <div class="p card">
-        <span class="n">03 · RESTRAINT</span>
+        <span class="n">RESTRAINT</span>
         <span class="t">Max 5–7 per list</span>
         <span class="d">Palette, sidebar, dropdown — everything capped. Beyond the cap: progressive disclosure or type-to-filter.</span>
       </div>
@@ -174,156 +173,161 @@
   </section>
 
   <section>
-    <h2><span class="num">04</span> Navigate the system</h2>
+    <h2>Navigate the system</h2>
     <p>Every page is a live spec. Read them in any order — they're all scan-first.</p>
     <div class="nav-grid">
       <a class="nav-card" href="colors.html">
-        <span class="n">01 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Colors</span>
         <span class="d">Ghostty surfaces, Jazz Age accents. Both themes, AAA-tuned. The rules that keep triage working.</span>
       </a>
       <a class="nav-card" href="typography.html">
-        <span class="n">02 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Typography</span>
         <span class="d">JetBrains Mono + Recursive + Bricolage Grotesque. Scan hierarchy via weight and color, not size.</span>
       </a>
       <a class="nav-card" href="spacing.html">
-        <span class="n">03 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Spacing &amp; depth</span>
         <span class="d">8px grid. Tonal layers instead of shadows. Focus-pane opacity rules.</span>
       </a>
       <a class="nav-card" href="components.html">
-        <span class="n">04 · COMPONENTS</span>
+        <span class="n">COMPONENTS</span>
         <span class="t">Buttons · cards · forms</span>
         <span class="d">The primitives, with states and variants. One primary CTA per screen, always.</span>
       </a>
       <a class="nav-card" href="patterns.html">
-        <span class="n">05 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Palette · sidebar · tabs</span>
         <span class="d">Command palette, sidebar, tabs. The surfaces that carry Artificer's working-memory caps.</span>
       </a>
       <a class="nav-card" href="notifications.html">
-        <span class="n">06 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Notifications</span>
         <span class="d">Four tiers: urgent, attention, info, background. Don't interrupt if action isn't required.</span>
       </a>
       <a class="nav-card" href="icons.html">
-        <span class="n">07 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Icons</span>
         <span class="d">Lucide-rooted set, 16px / 1.5 stroke. Inherits color via <code>currentColor</code>. One per UI row.</span>
       </a>
       <a class="nav-card" href="voice-and-tone.html">
-        <span class="n">08 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Voice &amp; tone</span>
         <span class="d">Empty states, errors, success, loading. The 7-point checklist and a glossary of words to swap.</span>
       </a>
       <a class="nav-card" href="layout.html">
-        <span class="n">09 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Layout primitives</span>
         <span class="d">Stack, cluster, grid-auto, container, page-shell. Five composable utilities — no bespoke flexbox.</span>
       </a>
       <a class="nav-card" href="motion.html">
-        <span class="n">10 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Motion</span>
         <span class="d">Three durations, one easing. Motion communicates state change — not delight.</span>
       </a>
       <a class="nav-card" href="a11y.html">
-        <span class="n">11 · FOUNDATIONS</span>
+        <span class="n">FOUNDATIONS</span>
         <span class="t">Accessibility</span>
         <span class="d">WCAG 2.2 audit, focus rings, skip-links, the 13-point checklist before shipping.</span>
       </a>
       <a class="nav-card" href="overlay.html">
-        <span class="n">12 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Overlays</span>
         <span class="d">Modal, popover, tooltip. Six z-index rungs. Focus-trap helper wired in.</span>
       </a>
       <a class="nav-card" href="forms-extended.html">
-        <span class="n">13 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Forms</span>
         <span class="d">Field anatomy, validation, fieldsets, helper &amp; error text. The twelve non-negotiable rules.</span>
       </a>
       <a class="nav-card" href="data-display.html">
-        <span class="n">14 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Data display</span>
         <span class="d">Tables, key-value lists, stat cards, progress. Tabular-nums everywhere.</span>
       </a>
       <a class="nav-card" href="states.html">
-        <span class="n">15 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">States</span>
         <span class="d">Empty, loading, error. The states most apps ship without — ours doesn't get to.</span>
       </a>
       <a class="nav-card" href="status.html">
-        <span class="n">15 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Status</span>
         <span class="d">Stage board, lifecycle track, command row, log tail, slide-over inspector. Status read by shape, not color.</span>
       </a>
+      <a class="nav-card" href="details.html">
+        <span class="n">PATTERNS</span>
+        <span class="t">Details</span>
+        <span class="d">Hold to delete, submenus, rolling numbers, theme wipe. Small moments you can try.</span>
+      </a>
       <a class="nav-card" href="composition.html">
-        <span class="n">16 · COMPOSITION</span>
+        <span class="n">COMPOSITION</span>
         <span class="t">Dashboard layouts</span>
         <span class="d">KPI rows, ops consoles, observability, table-first, split-pane. How primitives become products.</span>
       </a>
       <a class="nav-card" href="charts.html">
-        <span class="n">17 · COMPOSITION</span>
+        <span class="n">COMPOSITION</span>
         <span class="t">Charts</span>
         <span class="d">Sparkline, line, bar, area, gauge, distribution. Five-color series, no pies, density modes.</span>
       </a>
       <a class="nav-card" href="diagrams.html">
-        <span class="n">18 · COMPOSITION</span>
+        <span class="n">COMPOSITION</span>
         <span class="t">Diagrams</span>
         <span class="d">SVG primitives, Mermaid theming, Excalidraw palette, React Flow overrides.</span>
       </a>
       <a class="nav-card" href="navigation.html">
-        <span class="n">20 · PATTERNS</span>
+        <span class="n">PATTERNS</span>
         <span class="t">Navigation</span>
         <span class="d">Breadcrumb, sidebar (+ rail + drawer), app bar, tabs. The spine — one per page. Tabs switch the view; segmented switches a parameter.</span>
       </a>
       <a class="nav-card" href="components-extended.html">
-        <span class="n">21 · COMPONENTS</span>
+        <span class="n">COMPONENTS</span>
         <span class="t">Components, extended</span>
         <span class="d">The Workstream-E mints: option-popover (menu/listbox), command palette, tree, pagination, banner. Keyboard ships via the behavior modules.</span>
       </a>
       <a class="nav-card" href="whimsy.html">
-        <span class="n">22 · CARVES</span>
+        <span class="n">CARVES</span>
         <span class="t">Whimsy</span>
         <span class="d">The sanctioned exception — burnished flowing rainbow for user-defined fun. Opt-in, one per view, always settles.</span>
       </a>
       <a class="nav-card" href="texture.html">
-        <span class="n">23 · CARVES</span>
+        <span class="n">CARVES</span>
         <span class="t">Texture</span>
         <span class="d">Material honesty — grain, deco line-texture, page-grain, raised depth. Hueless, motionless, opt-in. The third and last carve.</span>
       </a>
       <a class="nav-card" href="sploot.html">
-        <span class="n">24 · BRAND</span>
+        <span class="n">BRAND</span>
         <span class="t">Sploot</span>
         <span class="d">The system's critter — a corgi drawn in block glyphs. Poses, sizes, the helmet and winter scarf. One per view, never on load-bearing UI.</span>
       </a>
       <a class="nav-card" id="rooms" href="room-console.html">
-        <span class="n">25 · ROOMS</span>
+        <span class="n">ROOMS</span>
         <span class="t">Tool console</span>
         <span class="d">What needs me, what is stuck, is it healthy. Filters, a dense table, and an approval dialog.</span>
       </a>
       <a class="nav-card" href="room-workbench.html">
-        <span class="n">26 · ROOMS</span>
+        <span class="n">ROOMS</span>
         <span class="t">Split workbench</span>
         <span class="d">A list beside an editor. The pane without focus recedes.</span>
       </a>
       <a class="nav-card" href="room-comparison.html">
-        <span class="n">27 · ROOMS</span>
+        <span class="n">ROOMS</span>
         <span class="t">Comparison matrix</span>
         <span class="d">The answer, then the grid behind it. Names stay pinned; phones get cards.</span>
       </a>
       <a class="nav-card" href="room-settings.html">
-        <span class="n">28 · ROOMS</span>
+        <span class="n">ROOMS</span>
         <span class="t">Settings page</span>
         <span class="d">Fieldsets, checks on leaving a field, and errors that say what to fix.</span>
       </a>
       <a class="nav-card" href="room-reader.html">
-        <span class="n">29 · ROOMS</span>
+        <span class="n">ROOMS</span>
         <span class="t">Editorial reader</span>
         <span class="d">Masthead, a measured column, callouts, and a colophon.</span>
       </a>
       <a class="nav-card" href="tokens.json">
-        <span class="n">19 · REFERENCE</span>
+        <span class="n">REFERENCE</span>
         <span class="t">tokens.json</span>
         <span class="d">Machine-readable token export. For Tailwind, Figma, or any non-CSS consumer.</span>
       </a>
@@ -331,7 +335,7 @@
   </section>
 
   <section>
-    <h2><span class="num">05</span> The ten rules</h2>
+    <h2>The ten rules</h2>
     <p>When generating anything with Artificer, hold these in mind. Not style preferences — they are the system.</p>
     <ul>
       <li><span class="anchor">Read the spec first.</span> Tokens and semantic rules, not arbitrary values.</li>
@@ -348,7 +352,7 @@
   </section>
 
   <section>
-    <h2><span class="num">06</span> Do &amp; Don't</h2>
+    <h2>Do &amp; Don't</h2>
     <div class="do-dont">
       <div class="col do card">
         <h4>Do</h4>
@@ -380,7 +384,7 @@
   </section>
 
   <section>
-    <h2><span class="num">07</span> Voice</h2>
+    <h2>Voice</h2>
     <p>Artificer's copy is <span class="anchor">literal, direct, and lightly deadpan</span>. Autism demands clarity — a sarcastic error is a confusing error. A metaphor-heavy tooltip is a broken tooltip.</p>
     <p>The wit lives in the restraint. A palette that shows the exact five things you need is funnier than any pun written into it.</p>
     <div class="callout">

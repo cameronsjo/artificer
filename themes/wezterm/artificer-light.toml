@@ -19,37 +19,37 @@ author = "Cameron Sjo"
 origin_url = "https://github.com/cameronsjo/artificer-design-system"
 
 [colors]
-background      = "#f5ead0"
+background      = "#f0e2cd"
 foreground      = "#20203e"
-cursor_bg       = "#7a5a10"  # must differ from cursor_fg
-cursor_fg       = "#f5ead0"
-cursor_border   = "#866010"
-selection_bg    = "#c4932a"
+cursor_bg       = "#714b14"  # must differ from cursor_fg
+cursor_fg       = "#f0e2cd"
+cursor_border   = "#573606"
+selection_bg    = "#dbbb6f"
 selection_fg    = "#20203e"
-scrollbar_thumb = "#cbb88a"
-split           = "#cbb88a"
+scrollbar_thumb = "#ceb27e"
+split           = "#ceb27e"
 compose_cursor  = "#a04500"
 
 # Terminal programs have no syntax layer — these sixteen slots are where bat,
 # ls, vim and everything else land their colour.
 ansi = [
-  "#f5ead0",  # black
+  "#f0e2cd",  # black
   "#8a2418",  # red
   "#2a5a3a",  # green
-  "#7a5a10",  # yellow
+  "#714b14",  # yellow
   "#924753",  # blue
   "#4a25a0",  # magenta
-  "#3a6a68",  # cyan
+  "#2f5f5d",  # cyan
   "#20203e",  # white
 ]
 
 brights = [
   "#8a8070",  # black
   "#a04540",  # red
-  "#3a7050",  # green
-  "#866010",  # yellow
+  "#2f6545",  # green
+  "#573606",  # yellow
   "#74303c",  # blue
   "#5a35b0",  # magenta
-  "#4a8280",  # cyan
+  "#3a6a68",  # cyan
   "#20203e",  # white
 ]

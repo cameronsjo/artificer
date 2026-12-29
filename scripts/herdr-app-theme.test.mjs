@@ -79,9 +79,9 @@ const PINNED = {
     accent: '#dbbb6f', working: '#dbbb6f', ring: '#dbbb6f', done: '#8aba99',
   },
   light: {
-    chrome: '#eddcc0', canvas: '#e4d4b0', surface: '#f5ead0', raised: '#f5ead0',
-    popover: '#e4d4b0', dim: '#5b5141', idle: '#5b5141', unknown: '#5b5141',
-    accent: '#75560f', working: '#75560f', ring: '#75560f', done: '#346548',
+    chrome: '#dfccae', canvas: '#d9c5a2', surface: '#f0e2cd', raised: '#f0e2cd',
+    popover: '#fdfaf3', dim: '#5b5141', idle: '#5b5141', unknown: '#5b5141',
+    accent: '#714b14', working: '#714b14', ring: '#714b14', done: '#2a5a3a',
   },
 };
 
@@ -138,6 +138,17 @@ for (const mode of ['dark', 'light']) {
     }
   });
 
+  // Astrolabe draws these as words, and its own test holds the same floor.
+  test(`herdr-app ${mode}: every text color meets 4.5:1 on every surface`, () => {
+    const { colors: c } = read(mode);
+    for (const text of ['foreground', 'muted', 'dim', 'accent', 'working', 'blocked', 'done', 'idle', 'unknown']) {
+      for (const s of ['surface', 'chrome', 'canvas', 'popover', 'raised']) {
+        const r = contrast(c[text], c[s]);
+        assert.ok(r >= 4.5, `${text} on ${s}: ${r.toFixed(2)} < 4.5`);
+      }
+    }
+  });
+
   test(`herdr-app ${mode}: idle and unknown dots meet 3:1, bare and on a selected row`, () => {
     const { colors: c } = read(mode);
     for (const dot of ['idle', 'unknown']) {
@@ -153,7 +164,7 @@ for (const mode of ['dark', 'light']) {
   test(`herdr-app ${mode}: surfaces step in the mode's depth order`, () => {
     const { colors: c } = read(mode);
     // Dark: chrome recedes furthest. Light: canvas is the deep well, chrome
-    // stays on bgRaised to keep dim at 4.5:1 on the bars.
+    // sits between it and the terminal.
     const order = mode === 'dark' ? ['chrome', 'canvas', 'surface'] : ['canvas', 'chrome', 'surface'];
     for (let i = 0; i + 1 < order.length; i++) {
       const [lo, hi] = [order[i], order[i + 1]];

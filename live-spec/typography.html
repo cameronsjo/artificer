@@ -28,7 +28,6 @@
   h1 { margin: 0 0 var(--s-md); }
   h1 .amp { color: var(--accent); }
   h2 { font-family: var(--font-body); font-weight: 500; font-size: 22px; margin: var(--s-2xl) 0 var(--s-md); display: flex; align-items: baseline; gap: var(--s-md); }
-  h2 .num { font-family: var(--font-sans); font-size: var(--t-label-xs-size); font-weight: 500; color: var(--accent); letter-spacing: 0.14em; }
   h2 .sub { font-family: var(--font-sans); font-size: 12px; font-weight: 400; color: var(--fg-secondary); letter-spacing: 0; text-transform: none; }
   .section-intro { font-family: var(--font-sans); font-size: 14px; color: var(--fg-secondary); line-height: 1.6; max-width: 62ch; margin: 0 0 var(--s-md); }
 
@@ -120,10 +119,10 @@
 <main class="page">
   <nav class="crumb" aria-label="Breadcrumb"><a href="README.html">Artificer</a><span class="crumb__sep">·</span><span aria-current="page">Typography</span></nav>
   <h1 class="t-display">typography<span class="amp">.</span></h1>
-  <p class="meta">Three families, two surfaces. <span class="anchor" style="font-family:var(--font-mono)">JetBrains Mono</span> for tools — terminals, dashboards, configuration. <span class="anchor">Bricolage Grotesque</span> for document prose, <span class="anchor">Recursive</span> for interface chrome. Pick by <span class="anchor">surface kind</span> before you pick by element.</p>
+  <p class="meta">Four families, two surfaces. <span class="anchor" style="font-family:var(--font-mono)">JetBrains Mono</span> for tools — terminals, dashboards, configuration. <span class="anchor">Bricolage Grotesque</span> for document prose, <span class="anchor">Recursive</span> for interface chrome. Pick by <span class="anchor">surface kind</span> before you pick by element.</p>
 
   <section>
-    <h2><span class="num">01</span> The first decision <span class="sub">— is this a tool or a document?</span></h2>
+    <h2>The first decision <span class="sub">— is this a tool or a document?</span></h2>
     <p class="section-intro">Body face is set by surface kind, not by element. If the page has more than ~3 paragraphs of running prose, it's a document — set body in Bricolage Grotesque. If it's mostly chrome around data, it's a tool — set body in JetBrains. Mixing within a project is normal.</p>
     <div class="surface-pick">
       <div class="card">
@@ -148,7 +147,7 @@
   </section>
 
   <section>
-    <h2><span class="num">02</span> The faces</h2>
+    <h2>The faces</h2>
     <p class="section-intro">Both self-hosted as WOFF2 in <code>src/assets/fonts/</code>. SIL OFL 1.1 — bundle freely. Recursive and Bricolage Grotesque are variable fonts, one file each, so every weight is real. If either fails to load, Source Sans 3 takes over before system-ui.</p>
 
     <div class="face face--jetbrains callout">
@@ -205,9 +204,18 @@
   </section>
 
   <section>
-    <h2><span class="num">03</span> The scale</h2>
+    <h2>The scale</h2>
     <p class="section-intro">Scale entries pick their face from <code>var(--font-mono)</code>, <code>var(--font-body)</code>, or <code>var(--font-interface)</code>, so wrapping a region in <code>.surface-tool</code> swaps the body face without touching individual rules. Sizes below show the dark-mode rendering at typical desktop.</p>
     <p class="section-intro"><code>.surface-document</code> is the inverse escape: a prose island — a colophon, a legal notice, a help panel — dropped inside a <code>.surface-tool</code> region opts back to <code>--font-body</code> with <code>&lt;div class="surface-document"&gt;…&lt;/div&gt;</code>, no per-element overrides.</p>
+
+    <div class="spec card">
+      <div class="meta">
+        <b>Display</b>
+        <span class="stack">Poiret One 400 · 64 / 1.05 · page titles and big single numbers, never under 32</span>
+        <span class="vars">.t-display</span>
+      </div>
+      <div class="t-display">Made by hand.</div>
+    </div>
 
     <div class="spec card">
       <div class="meta">
@@ -274,7 +282,7 @@
   </section>
 
   <section>
-    <h2><span class="num">04</span> Numerals <span class="sub">— when to reach for Recursive</span></h2>
+    <h2>Numerals <span class="sub">— when to reach for Recursive</span></h2>
     <p class="section-intro">Bricolage Grotesque's default figures are proportional — good in running prose, bad in stacked columns. Recursive's figures are fixed-width. Always pair tabular figures with right-aligned numeric columns, and add <code>font-variant-numeric: tabular-nums</code> to the parent.</p>
     <div class="nums-row">
       <div class="nums-col prop card">
@@ -303,7 +311,7 @@
   </section>
 
   <section>
-    <h2><span class="num">05</span> The scan hierarchy</h2>
+    <h2>The scan hierarchy</h2>
     <p class="section-intro">Five levels of emphasis, in priority order. Use them deliberately — mixing levels within a paragraph is how meaning collapses.</p>
 
     <div class="anchor-demo card">
@@ -333,7 +341,7 @@
   </section>
 
   <section>
-    <h2><span class="num">06</span> Scan test</h2>
+    <h2>Scan test</h2>
     <p class="section-intro">Squint. Read only the bolded words. Does each paragraph make sense?</p>
     <div class="scan-test">
       <div class="col bad card">
@@ -348,7 +356,7 @@
   </section>
 
   <section>
-    <h2><span class="num">07</span> Paragraph rules</h2>
+    <h2>Paragraph rules</h2>
     <div class="rules callout">
       <ul>
         <li><span class="anchor">Max 2–4 sentences</span> per paragraph. Longer paragraphs collapse into walls.</li>
@@ -365,7 +373,7 @@
   </section>
 
   <section>
-    <h2><span class="num">08</span> Font stack fallbacks</h2>
+    <h2>Font stack fallbacks</h2>
     <div class="spec card">
       <div class="meta">
         <b>--font-body</b>
@@ -393,7 +401,7 @@
   </section>
 
   <section id="doc-chrome">
-    <h2><span class="num">09</span> Doc-page chrome</h2>
+    <h2>Doc-page chrome</h2>
     <p class="meta">Page-level type classes for document surfaces: <code>.eyebrow</code> over a heading or demo,
       <code>.subsection-title</code> under a <code>.section-title</code>, and <code>.callout</code> for a
       standing note. The title names the tier in text; the edge color never carries it alone.</p>

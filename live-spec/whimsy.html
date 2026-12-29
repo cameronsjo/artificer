@@ -141,6 +141,9 @@
         <tr><td>The brand name, a feature name, a hero</td><td><code>.whimsy</code> (or <code>--signature</code>)</td><td>01</td></tr>
         <tr><td>A long "thinking" state</td><td><code>Whimsy.run()</code> → glacial</td><td>06</td></tr>
         <tr><td>Something just succeeded</td><td><code>Whimsy.celebrate()</code></td><td>05</td></tr>
+        <tr><td>Someone presses the wordmark</td><td><code>data-whimsy="hop"</code></td><td><a href="details.html#hop">Try it</a></td></tr>
+        <tr><td>Someone finishes a checklist</td><td><code>data-whimsy="gild"</code></td><td><a href="details.html#gild">Try it</a></td></tr>
+        <tr><td>An empty or not-found page</td><td><code>data-whimsy="constellation"</code> or a napping Sploot</td><td><a href="details.html#constellation">Try it</a></td></tr>
         <tr><td>A trigger word the user typed</td><td><code>Whimsy.watch()</code></td><td>04</td></tr>
         <tr><td>A section header</td><td><code>.whimsy--silver.whimsy--no-flow</code></td><td>07</td></tr>
         <tr><td>A break between big sections</td><td><code>.whimsy-rule</code></td><td>03</td></tr>
@@ -217,7 +220,7 @@
   <div class="figure figure--center" id="fx-demo">
     <button class="btn btn--secondary whimsy-focus">Focus me</button>
     <button class="btn btn--secondary whimsy-focus whimsy--brand">Brand ring</button>
-    <button class="btn btn--ghost" id="fx-toggle" type="button" aria-pressed="false">Show the ring →</button>
+    <button class="btn btn--ghost" id="fx-toggle" type="button" aria-pressed="false">Show the ring</button>
     <span class="meta"><b>Hover</b> a button — or <kbd>Tab</kbd> to it — to see the ring. (<b>Show the ring</b> forces it on for touch.)</span>
   </div>
   <script>
@@ -228,7 +231,7 @@
       t.addEventListener('click', function () {
         var on = t.getAttribute('aria-pressed') !== 'true';
         t.setAttribute('aria-pressed', String(on));
-        t.textContent = on ? 'Hide the ring' : 'Show the ring →';
+        t.textContent = on ? 'Hide the ring' : 'Show the ring';
         rings.forEach(function (b) { b.classList.toggle('is-on', on); });
       });
     })();

@@ -8,13 +8,13 @@
 # background is terminalBg, NOT bg. The terminal is a RAISED surface — an app
 # running on the desktop, not the desktop itself (ADR 0036). Do not "fix" this
 # to P.bg; bg is the substrate (VS Code's editor, Obsidian's note surface).
-background = f5ead0
+background = f0e2cd
 foreground = 20203e
 
-cursor-color = 7a5a10
-cursor-text  = f5ead0
+cursor-color = 714b14
+cursor-text  = f0e2cd
 
-selection-background = c4932a
+selection-background = dbbb6f
 selection-foreground = 20203e
 
 # ANSI 0–7 (normal)
@@ -27,13 +27,13 @@ selection-foreground = 20203e
 # convention; the direction lives entirely in the hexes, never in a mode
 # conditional here. Full derivation: $notes.ansiRose / $notes.ansiBrightRose
 # in _palette.json.
-palette = 0=f5ead0
+palette = 0=f0e2cd
 palette = 1=8a2418
 palette = 2=2a5a3a
-palette = 3=7a5a10
+palette = 3=714b14
 palette = 4=924753
 palette = 5=4a25a0
-palette = 6=3a6a68
+palette = 6=2f5f5d
 palette = 7=20203e
 
 # ANSI 8–15 (bright)
@@ -42,9 +42,9 @@ palette = 7=20203e
 # ends, and fgDisabled is shared with VS Code + the web, so it can't move.
 palette = 8=8a8070
 palette = 9=a04540
-palette = 10=3a7050
-palette = 11=866010
+palette = 10=2f6545
+palette = 11=573606
 palette = 12=74303c
 palette = 13=5a35b0
-palette = 14=4a8280
+palette = 14=3a6a68
 palette = 15=20203e

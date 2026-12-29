@@ -33,16 +33,16 @@ endif
 
 " ── Editor plane ───────────────────────────────────────────────────────
 if has('gui_running') || get(g:, 'artificer_opaque', 0)
-  hi Normal guifg=#20203e guibg=#f5ead0 guisp=NONE gui=NONE ctermfg=235 ctermbg=255 cterm=NONE
+  hi Normal guifg=#20203e guibg=#f0e2cd guisp=NONE gui=NONE ctermfg=235 ctermbg=254 cterm=NONE
 else
   hi Normal guifg=#20203e guibg=NONE guisp=NONE gui=NONE ctermfg=235 ctermbg=NONE cterm=NONE
 endif
 " Vim can re-guess 'background' when Normal gets a cterm color.
 set background=light
 
-hi Cursor guifg=#f5ead0 guibg=#7a5a10 guisp=NONE gui=NONE ctermfg=255 ctermbg=94 cterm=NONE
+hi Cursor guifg=#f0e2cd guibg=#714b14 guisp=NONE gui=NONE ctermfg=254 ctermbg=58 cterm=NONE
 hi! link lCursor Cursor
-hi CursorLine guifg=NONE guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=NONE ctermbg=223 cterm=NONE
+hi CursorLine guifg=NONE guibg=#f7eddd guisp=NONE gui=NONE ctermfg=NONE ctermbg=255 cterm=NONE
 hi! link CursorColumn CursorLine
 hi! link ColorColumn CursorLine
 " Line numbers recede on purpose; the one you read is the current line's.
@@ -54,42 +54,42 @@ hi! link FoldColumn LineNr
 hi! link CursorLineFold LineNr
 hi! link CursorLineSign LineNr
 hi CursorLineNr guifg=#20203e guibg=NONE guisp=NONE gui=bold ctermfg=235 ctermbg=NONE cterm=bold
-hi VertSplit guifg=#cbb88a guibg=NONE guisp=NONE gui=NONE ctermfg=180 ctermbg=NONE cterm=NONE
-hi Folded guifg=#4a3f2a guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=238 ctermbg=223 cterm=NONE
+hi VertSplit guifg=#ceb27e guibg=NONE guisp=NONE gui=NONE ctermfg=180 ctermbg=NONE cterm=NONE
+hi Folded guifg=#4a3d30 guibg=#f7eddd guisp=NONE gui=NONE ctermfg=238 ctermbg=255 cterm=NONE
 hi Conceal guifg=#8a8070 guibg=NONE guisp=NONE gui=NONE ctermfg=244 ctermbg=NONE cterm=NONE
 hi! link NonText Conceal
 hi! link SpecialKey Conceal
 hi! link EndOfBuffer Conceal
-hi Title guifg=#7a5a10 guibg=NONE guisp=NONE gui=bold ctermfg=94 ctermbg=NONE cterm=bold
+hi Title guifg=#714b14 guibg=NONE guisp=NONE gui=bold ctermfg=58 ctermbg=NONE cterm=bold
 hi Directory guifg=#2e4a5a guibg=NONE guisp=NONE gui=NONE ctermfg=238 ctermbg=NONE cterm=NONE
 
 " ── Selection and search ───────────────────────────────────────────────
-hi Visual guifg=NONE guibg=#dbcca0 guisp=NONE gui=NONE ctermfg=NONE ctermbg=187 cterm=NONE
+hi Visual guifg=NONE guibg=#d9c5a2 guisp=NONE gui=NONE ctermfg=NONE ctermbg=187 cterm=NONE
 hi! link VisualNOS Visual
-hi Search guifg=#20203e guibg=#d0bd8c guisp=NONE gui=NONE ctermfg=235 ctermbg=180 cterm=NONE
-hi CurSearch guifg=#20203e guibg=#c4932a guisp=NONE gui=bold ctermfg=235 ctermbg=172 cterm=bold
+hi Search guifg=#20203e guibg=#cdb68c guisp=NONE gui=NONE ctermfg=235 ctermbg=180 cterm=NONE
+hi CurSearch guifg=#20203e guibg=#dbbb6f guisp=NONE gui=bold ctermfg=235 ctermbg=179 cterm=bold
 hi! link IncSearch CurSearch
-hi MatchParen guifg=#866010 guibg=NONE guisp=#7a5a10 gui=bold,underline ctermfg=94 ctermbg=NONE cterm=bold,underline
-hi QuickFixLine guifg=NONE guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=NONE ctermbg=223 cterm=NONE
+hi MatchParen guifg=#573606 guibg=NONE guisp=#714b14 gui=bold,underline ctermfg=237 ctermbg=NONE cterm=bold,underline
+hi QuickFixLine guifg=NONE guibg=#f7eddd guisp=NONE gui=NONE ctermfg=NONE ctermbg=255 cterm=NONE
 
 " ── Menus, bars and messages ───────────────────────────────────────────
-hi Pmenu guifg=#20203e guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=235 ctermbg=223 cterm=NONE
+hi Pmenu guifg=#20203e guibg=#f7eddd guisp=NONE gui=NONE ctermfg=235 ctermbg=255 cterm=NONE
 hi! link MessageWindow Pmenu
 hi! link PopupNotification Pmenu
-hi PmenuKind guifg=#4a3f2a guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=238 ctermbg=223 cterm=NONE
+hi PmenuKind guifg=#4a3d30 guibg=#f7eddd guisp=NONE gui=NONE ctermfg=238 ctermbg=255 cterm=NONE
 hi! link PmenuExtra PmenuKind
-hi PmenuMatch guifg=#20203e guibg=#eddcc0 guisp=NONE gui=bold,underline ctermfg=235 ctermbg=223 cterm=bold,underline
-hi PmenuSel guifg=#20203e guibg=#c4932a guisp=NONE gui=bold ctermfg=235 ctermbg=172 cterm=bold
+hi PmenuMatch guifg=#20203e guibg=#f7eddd guisp=NONE gui=bold,underline ctermfg=235 ctermbg=255 cterm=bold,underline
+hi PmenuSel guifg=#20203e guibg=#dbbb6f guisp=NONE gui=bold ctermfg=235 ctermbg=179 cterm=bold
 hi! link PmenuKindSel PmenuSel
 hi! link PmenuExtraSel PmenuSel
 hi! link PmenuMatchSel PmenuSel
 hi! link PopupSelected PmenuSel
 hi! link WildMenu PmenuSel
-hi PmenuSbar guifg=NONE guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=NONE ctermbg=223 cterm=NONE
-hi PmenuThumb guifg=NONE guibg=#b8a674 guisp=NONE gui=NONE ctermfg=NONE ctermbg=144 cterm=NONE
-hi PmenuShadow guifg=#8a8070 guibg=#dcc99c guisp=NONE gui=NONE ctermfg=244 ctermbg=187 cterm=NONE
-hi StatusLine guifg=#20203e guibg=#dbcca0 guisp=NONE gui=bold ctermfg=235 ctermbg=187 cterm=bold
-hi StatusLineNC guifg=#4a3f2a guibg=#eddcc0 guisp=NONE gui=NONE ctermfg=238 ctermbg=223 cterm=NONE
+hi PmenuSbar guifg=NONE guibg=#f7eddd guisp=NONE gui=NONE ctermfg=NONE ctermbg=255 cterm=NONE
+hi PmenuThumb guifg=NONE guibg=#a78652 guisp=NONE gui=NONE ctermfg=NONE ctermbg=137 cterm=NONE
+hi PmenuShadow guifg=#8a8070 guibg=#dfccae guisp=NONE gui=NONE ctermfg=244 ctermbg=187 cterm=NONE
+hi StatusLine guifg=#20203e guibg=#d9c5a2 guisp=NONE gui=bold ctermfg=235 ctermbg=187 cterm=bold
+hi StatusLineNC guifg=#4a3d30 guibg=#f7eddd guisp=NONE gui=NONE ctermfg=238 ctermbg=255 cterm=NONE
 hi! link StatusLineTerm StatusLine
 hi! link ToolbarButton StatusLine
 hi! link StatusLineTermNC StatusLineNC
@@ -97,8 +97,8 @@ hi! link TabLine StatusLineNC
 hi! link TabLineFill StatusLineNC
 hi! link ToolbarLine StatusLineNC
 hi TabLineSel guifg=#20203e guibg=NONE guisp=NONE gui=bold ctermfg=235 ctermbg=NONE cterm=bold
-hi ModeMsg guifg=#4a3f2a guibg=NONE guisp=NONE gui=bold ctermfg=238 ctermbg=NONE cterm=bold
-hi MoreMsg guifg=#7a5a10 guibg=NONE guisp=NONE gui=NONE ctermfg=94 ctermbg=NONE cterm=NONE
+hi ModeMsg guifg=#4a3d30 guibg=NONE guisp=NONE gui=bold ctermfg=238 ctermbg=NONE cterm=bold
+hi MoreMsg guifg=#714b14 guibg=NONE guisp=NONE gui=NONE ctermfg=58 ctermbg=NONE cterm=NONE
 hi! link Question MoreMsg
 hi ErrorMsg guifg=#8a2418 guibg=NONE guisp=NONE gui=NONE ctermfg=88 ctermbg=NONE cterm=NONE
 hi WarningMsg guifg=#a04500 guibg=NONE guisp=NONE gui=NONE ctermfg=130 ctermbg=NONE cterm=NONE
@@ -106,33 +106,33 @@ hi WarningMsg guifg=#a04500 guibg=NONE guisp=NONE gui=NONE ctermfg=130 ctermbg=N
 " ── Spelling · the underline carries the color; in 256 colors the word does
 hi SpellBad guifg=NONE guibg=NONE guisp=#8a2418 gui=undercurl ctermfg=88 ctermbg=NONE cterm=undercurl
 hi SpellCap guifg=NONE guibg=NONE guisp=#a04500 gui=undercurl ctermfg=130 ctermbg=NONE cterm=undercurl
-hi SpellLocal guifg=NONE guibg=NONE guisp=#3a6a68 gui=undercurl ctermfg=59 ctermbg=NONE cterm=undercurl
+hi SpellLocal guifg=NONE guibg=NONE guisp=#2f5f5d gui=undercurl ctermfg=23 ctermbg=NONE cterm=undercurl
 hi SpellRare guifg=NONE guibg=NONE guisp=#5a35b0 gui=undercurl ctermfg=55 ctermbg=NONE cterm=undercurl
 
 " ── Syntax · $roles.syntax ─────────────────────────────────────────────
-hi Comment guifg=#5a7a8a guibg=NONE guisp=NONE gui=NONE ctermfg=66 ctermbg=NONE cterm=NONE
+hi Comment guifg=#4a5c69 guibg=NONE guisp=NONE gui=NONE ctermfg=240 ctermbg=NONE cterm=NONE
 hi Constant guifg=#a04500 guibg=NONE guisp=NONE gui=NONE ctermfg=130 ctermbg=NONE cterm=NONE
 hi! link Character Constant
 hi! link Number Constant
 hi! link Boolean Constant
 hi! link Float Constant
-hi String guifg=#3a7050 guibg=NONE guisp=NONE gui=NONE ctermfg=29 ctermbg=NONE cterm=NONE
+hi String guifg=#2f6545 guibg=NONE guisp=NONE gui=NONE ctermfg=23 ctermbg=NONE cterm=NONE
 hi Identifier guifg=#20203e guibg=NONE guisp=NONE gui=NONE ctermfg=235 ctermbg=NONE cterm=NONE
-hi Function guifg=#7a5a10 guibg=NONE guisp=NONE gui=NONE ctermfg=94 ctermbg=NONE cterm=NONE
+hi Function guifg=#714b14 guibg=NONE guisp=NONE gui=NONE ctermfg=58 ctermbg=NONE cterm=NONE
 hi Statement guifg=#5a35b0 guibg=NONE guisp=NONE gui=NONE ctermfg=55 ctermbg=NONE cterm=NONE
 hi! link Conditional Statement
 hi! link Repeat Statement
 hi! link Label Statement
 hi! link Keyword Statement
 hi! link Exception Statement
-hi Operator guifg=#5a7a8a guibg=NONE guisp=NONE gui=NONE ctermfg=66 ctermbg=NONE cterm=NONE
+hi Operator guifg=#4a5c69 guibg=NONE guisp=NONE gui=NONE ctermfg=240 ctermbg=NONE cterm=NONE
 hi! link Delimiter Operator
 hi PreProc guifg=#5a35b0 guibg=NONE guisp=NONE gui=NONE ctermfg=55 ctermbg=NONE cterm=NONE
 hi! link Include PreProc
 hi! link Define PreProc
 hi! link Macro PreProc
 hi! link PreCondit PreProc
-hi Type guifg=#866010 guibg=NONE guisp=NONE gui=NONE ctermfg=94 ctermbg=NONE cterm=NONE
+hi Type guifg=#573606 guibg=NONE guisp=NONE gui=NONE ctermfg=237 ctermbg=NONE cterm=NONE
 hi! link StorageClass Type
 hi! link Structure Type
 hi! link Typedef Type
@@ -141,16 +141,16 @@ hi! link SpecialChar Special
 hi! link SpecialComment Special
 hi! link Debug Special
 hi Tag guifg=#a04540 guibg=NONE guisp=NONE gui=NONE ctermfg=131 ctermbg=NONE cterm=NONE
-hi Underlined guifg=#7a5a10 guibg=NONE guisp=#7a5a10 gui=underline ctermfg=94 ctermbg=NONE cterm=underline
+hi Underlined guifg=#714b14 guibg=NONE guisp=#714b14 gui=underline ctermfg=58 ctermbg=NONE cterm=underline
 hi Ignore guifg=#8a8070 guibg=NONE guisp=NONE gui=NONE ctermfg=244 ctermbg=NONE cterm=NONE
 hi Error guifg=#a04540 guibg=NONE guisp=NONE gui=NONE ctermfg=131 ctermbg=NONE cterm=NONE
-hi Todo guifg=#20203e guibg=#dbbb6f guisp=NONE gui=bold ctermfg=235 ctermbg=179 cterm=bold
+hi Todo guifg=#20203e guibg=#e0a5ab guisp=NONE gui=bold ctermfg=235 ctermbg=181 cterm=bold
 
 " ── Diff · text color, so no painted bands on the terminal canvas ──────
 hi DiffAdd guifg=#2a5a3a guibg=NONE guisp=NONE gui=NONE ctermfg=23 ctermbg=NONE cterm=NONE
 hi DiffChange guifg=#a04500 guibg=NONE guisp=NONE gui=NONE ctermfg=130 ctermbg=NONE cterm=NONE
 hi DiffDelete guifg=#8a2418 guibg=NONE guisp=NONE gui=NONE ctermfg=88 ctermbg=NONE cterm=NONE
-hi DiffText guifg=#20203e guibg=#eddcc0 guisp=NONE gui=bold,underline ctermfg=235 ctermbg=223 cterm=bold,underline
+hi DiffText guifg=#20203e guibg=#f7eddd guisp=NONE gui=bold,underline ctermfg=235 ctermbg=255 cterm=bold,underline
 hi! link Added DiffAdd
 hi! link diffAdded DiffAdd
 hi! link Changed DiffChange
@@ -187,7 +187,7 @@ hi! link markdownItalicDelimiter Delimiter
 hi! link markdownBoldItalicDelimiter Delimiter
 hi! link markdownStrikeDelimiter Delimiter
 hi! link markdownCodeDelimiter Delimiter
-hi markdownLinkText guifg=#7a5a10 guibg=NONE guisp=NONE gui=NONE ctermfg=94 ctermbg=NONE cterm=NONE
+hi markdownLinkText guifg=#714b14 guibg=NONE guisp=NONE gui=NONE ctermfg=58 ctermbg=NONE cterm=NONE
 hi! link markdownId markdownLinkText
 hi! link markdownIdDeclaration markdownLinkText
 hi! link markdownFootnote markdownLinkText
@@ -197,11 +197,11 @@ hi! link markdownAutomaticLink Underlined
 hi! link markdownCode String
 hi! link markdownCodeBlock String
 hi! link markdownUrlTitle String
-hi markdownBlockquote guifg=#4a3f2a guibg=NONE guisp=NONE gui=italic ctermfg=238 ctermbg=NONE cterm=italic
+hi markdownBlockquote guifg=#4a3d30 guibg=NONE guisp=NONE gui=italic ctermfg=238 ctermbg=NONE cterm=italic
 hi markdownBold guifg=#20203e guibg=NONE guisp=NONE gui=bold ctermfg=235 ctermbg=NONE cterm=bold
 hi markdownItalic guifg=#20203e guibg=NONE guisp=NONE gui=italic ctermfg=235 ctermbg=NONE cterm=italic
 hi markdownBoldItalic guifg=#20203e guibg=NONE guisp=NONE gui=bold,italic ctermfg=235 ctermbg=NONE cterm=bold,italic
 hi markdownStrike guifg=NONE guibg=NONE guisp=NONE gui=strikethrough ctermfg=NONE ctermbg=NONE cterm=strikethrough
 
 " ── :terminal · the shared sixteen slots ───────────────────────────────
-let g:terminal_ansi_colors = ['#f5ead0', '#8a2418', '#2a5a3a', '#7a5a10', '#924753', '#4a25a0', '#3a6a68', '#20203e', '#8a8070', '#a04540', '#3a7050', '#866010', '#74303c', '#5a35b0', '#4a8280', '#20203e']
+let g:terminal_ansi_colors = ['#f0e2cd', '#8a2418', '#2a5a3a', '#714b14', '#924753', '#4a25a0', '#2f5f5d', '#20203e', '#8a8070', '#a04540', '#2f6545', '#573606', '#74303c', '#5a35b0', '#3a6a68', '#20203e']

@@ -53,6 +53,8 @@ export interface ArtificerSplootApi {
   hydrate(root?: ParentNode | null): void;
   /** Hydrate `root` now and watch for inserted or re-posed hosts (SPA). Returns a disconnect fn. */
   observe(root?: Element | null): () => void;
+  /** Sleep until pressed or pointed at, stand, then doze off again. Same as `data-sploot-nap`. Returns a stop fn. */
+  nap(el: HTMLElement | null): () => void;
   /** Meteorological season (northern hemisphere) for `date` (default now). */
   season(date?: Date): SplootSeason;
 }

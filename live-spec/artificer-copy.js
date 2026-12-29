@@ -51,6 +51,16 @@
       selection.addRange(range);
     }
 
+    // An .icon-swap in the button shows its second icon for 2 seconds.
+    var swapTimer = 0;
+    function swapIcon() {
+      var icon = button.querySelector('.icon-swap');
+      if (!icon) return;
+      clearTimeout(swapTimer);
+      icon.classList.add('is-swapped');
+      swapTimer = setTimeout(function () { icon.classList.remove('is-swapped'); }, 2000);
+    }
+
     // Resolves true when the text reached the clipboard.
     function copy() {
       var source = row.querySelector('.cmd-row__text');
@@ -60,6 +70,7 @@
         resolve(navigator.clipboard.writeText(text)); // throws here on plain http
       }).then(function () {
         report(copiedLabel(text));
+        swapIcon();
         if (typeof opts.onCopy === 'function') opts.onCopy(text);
         return true;
       }, function (err) {
@@ -76,6 +87,7 @@
       copy: copy,
       destroy: function () {
         button.removeEventListener('click', copy);
+        clearTimeout(swapTimer);
         delete row.__artificerCopy;
       },
     };

@@ -9,69 +9,69 @@
   "theme": {
     "colors": {
       "frame": [
-        245,
-        234,
-        208
+        240,
+        226,
+        205
       ],
       "frame_inactive": [
-        220,
-        201,
-        156
+        223,
+        204,
+        174
       ],
       "frame_incognito": [
-        220,
-        201,
-        156
+        223,
+        204,
+        174
       ],
       "frame_incognito_inactive": [
-        220,
-        201,
-        156
+        223,
+        204,
+        174
       ],
       "ntp_background": [
-        245,
-        234,
-        208
+        240,
+        226,
+        205
       ],
       "toolbar": [
-        228,
-        212,
-        176
+        253,
+        250,
+        243
       ],
       "ntp_header": [
+        247,
         237,
-        220,
-        192
+        221
       ],
       "button_background": [
+        247,
         237,
-        220,
-        192
+        221
       ],
       "background_tab": [
-        245,
-        234,
-        208
+        240,
+        226,
+        205
       ],
       "background_tab_inactive": [
-        220,
-        201,
-        156
+        223,
+        204,
+        174
       ],
       "background_tab_incognito": [
-        245,
-        234,
-        208
+        240,
+        226,
+        205
       ],
       "background_tab_incognito_inactive": [
-        220,
-        201,
-        156
+        223,
+        204,
+        174
       ],
       "omnibox_background": [
-        245,
-        234,
-        208
+        240,
+        226,
+        205
       ],
       "tab_text": [
         32,
@@ -100,33 +100,33 @@
       ],
       "tab_background_text": [
         74,
-        63,
-        42
+        61,
+        48
       ],
       "tab_background_text_inactive": [
         74,
-        63,
-        42
+        61,
+        48
       ],
       "tab_background_text_incognito": [
         74,
-        63,
-        42
+        61,
+        48
       ],
       "tab_background_text_incognito_inactive": [
         74,
-        63,
-        42
+        61,
+        48
       ],
       "toolbar_button_icon": [
         74,
-        63,
-        42
+        61,
+        48
       ],
       "ntp_link": [
-        122,
-        90,
-        16
+        113,
+        75,
+        20
       ]
     }
   }

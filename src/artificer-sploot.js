@@ -296,7 +296,47 @@
         decorative: el.hasAttribute('data-sploot-decorative'),
       }, el);
       el.setAttribute('data-sploot-hydrated', '');
+      if (el.hasAttribute('data-sploot-nap')) nap(el);
     });
+  }
+
+  // Sploot sleeps until someone presses or points at it (or at the button
+  // around it), stands for three seconds, then droops and dozes off. The
+  // host holds the widest pose, so nothing beside it moves. Returns a stop fn.
+  var naps = new WeakMap();
+  function nap(el) {
+    if (!el) return function () {};
+    if (naps.has(el)) return naps.get(el);
+    var target = el.closest('button') || el;
+    var timer;
+    function pose(p) {
+      build(p, {
+        helmet: el.hasAttribute('data-sploot-helmet'),
+        decorative: el.hasAttribute('data-sploot-decorative'),
+      }, el);
+    }
+    function wake() {
+      clearTimeout(timer);
+      pose('stand');
+      timer = setTimeout(function () {
+        pose('droopy');
+        timer = setTimeout(function () { pose('sleep'); }, 1500);
+      }, 3000);
+    }
+    function point(e) { if (e.pointerType === 'mouse') wake(); }
+    function stop() {
+      clearTimeout(timer);
+      target.removeEventListener('click', wake);
+      target.removeEventListener('pointerenter', point);
+      el.classList.remove('sploot--nap');
+      naps.delete(el);
+    }
+    el.classList.add('sploot--nap');
+    pose('sleep');
+    target.addEventListener('click', wake);
+    target.addEventListener('pointerenter', point);
+    naps.set(el, stop);
+    return stop;
   }
 
   // Hydrate now, then watch for inserted or re-posed hosts (SPA). Returns a
@@ -338,6 +378,7 @@
     build: build,
     hydrate: hydrate,
     observe: observe,
+    nap: nap,
     season: season,
   };
   // globalThis === window in a browser; in Node it lets a unit test or a
