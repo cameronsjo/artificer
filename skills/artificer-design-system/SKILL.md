@@ -8,7 +8,7 @@ metadata:
   version: "0.4.1"
 ---
 
-# Artificer · v2.0.0
+# Artificer · v2.0.1
 
 Design calm, scannable tools and documents for Cameron using Artificer's tokens,
 components, and interaction patterns. The system is dark-first, Ghostty-rooted,

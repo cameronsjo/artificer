@@ -3,7 +3,7 @@ name: Artificer
 description: Cameron's personal design system. AuDHD-optimized, Ghostty-rooted, dark-first with a paper-stock light mode and a Jazz Age Deco palette (burnished gold + royal purple). Use for tools, dashboards, agent UIs, terminals, settings panels — anything that must stay calm until something demands action. Do NOT use for marketing sites, kid-facing UI, or anywhere the goal is delight-via-stimulation.
 ---
 
-# Artificer · v2.0.0
+# Artificer · v2.0.1
 
 A neurodivergent-first design system for Cameron. Every token and rule here exists to reduce cognitive load for an AuDHD brain that **scans instead of reads** and holds **3–4 items** in working memory.
 
@@ -175,7 +175,7 @@ If you have **no file system** (chat-only artifact), inline the contents of `art
 | Log tail / live output | `.log` + `.log__body`/`.log__line`/`.log__time`/`.log__new` with `data-log` + `artificer-log.js`; follows the end until the reader scrolls up, then counts new lines — `status.html#log` |
 | Slide-over inspector / detail drawer | `.modal.modal--side` in a `.scrim.scrim--flush`, `ArtificerFocus.trap()`, and `inert` on the page behind; a pane that stays beside the list is `.split-pane--inspector` — `status.html#inspector` |
 | Age / time in stage | `.badge--ghost` on time; `.badge--attention` + `.dot` + the word "slow" past the threshold — `status.html#board` |
-| Stat card / KPI strip / headline numbers (KPIs) | `.stat` — `.stat__label` + `.stat__value` (large, light, tabular) + `.stat__row` + `.stat__delta`(`.down`); the cell of a `.kpi-strip`, max 4 per row — `data-display.html` |
+| Stat card / KPI strip / headline numbers (KPIs) | `.stat` — `.stat__label` + `.stat__value` (large and thin; in a `.kpi-strip` it shrinks to fit six digits, so write a longer number short: `1.2M`) + `.stat__row` + `.stat__delta`(`.down`); the cell of a `.kpi-strip`, max 4 per row — `data-display.html` |
 | Dashboard shell | `.dash` + `.dash__topbar` (`.dash__title` + `.dash__actions`) — one frame, five recipes — `composition.html` |
 | Chart / sparkline / gauge | `.sparkline`/`.sparkbars` (in tables, no axes), `.gauge`; series via `--series-1..5` — `charts.html` |
 | Glyph sparkline / segmented progress (copies as text) | `.glyph-spark` (`role="img"` + `aria-label`, block eighths `▁` to `█`) in a table cell; `.glyph-meter` (`role="progressbar"`, `██ ██ ` then `░░` in `.glyph-meter__rest`) for a few countable steps. Block glyphs only. For a smooth percentage keep `.progress`. — `charts.html#glyph-marks` |

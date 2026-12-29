@@ -1,7 +1,7 @@
 # Artificer · Design System Handoff
 
 Cameron's personal design system, packaged for use in real codebases.
-**v2.0.0 · 2026** — a new look: thin lines in place of boxes, a little depth, titles in Poiret One, headings in Bricolage Grotesque and mono kept for data. The theme control is three words, Dark, Light and Auto. New pieces for consoles: a stage board, progress pips, a log tail and a command row. A page that upgrades looks different, so read `docs/UPGRADE.md` first. See `CHANGELOG.md` for what changed.
+**v2.0.1 · 2026** — big stat numbers fit their cell and long breadcrumbs wrap. From 2.0.0: a new look, with thin lines in place of boxes, a little depth, titles in Poiret One, headings in Bricolage Grotesque and mono kept for data. The theme control is three words, Dark, Light and Auto. New pieces for consoles: a stage board, progress pips, a log tail and a command row. A page that upgrades from 0.29.1 looks different, so read `docs/UPGRADE.md` first. See `CHANGELOG.md` for what changed.
 
 ---
 

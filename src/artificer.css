@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   ARTIFICER · Design tokens · v2.0.0 (apothecary × deco × speakeasy)
+   ARTIFICER · Design tokens · v2.0.1 (apothecary × deco × speakeasy)
    AuDHD-optimized, Ghostty-rooted, with warm Jazz-Age accents.
    Default theme = dark. Add data-theme="light" on <html> for ivory paper mode.
 
@@ -318,7 +318,7 @@
   --z-toast:   3000; /* @kind other */  /* always-on-top notifications */
 
   /* Artificer v0.10.1 — baseline contract: see CLAUDE.md § Baseline contract */
-  --art-version: "2.0.0"; /* @kind other */
+  --art-version: "2.0.1"; /* @kind other */
 
   color-scheme: dark;
 }
@@ -1981,6 +1981,7 @@ h1.dash__title { font-family: var(--font-display); -webkit-text-stroke: var(--t-
 .crumb {
   font-family: var(--font-interface); font-size: var(--t-label-sm-size);
   color: var(--fg-secondary); margin: 0 0 var(--s-md);
+  overflow-wrap: anywhere;   /* a long page name wraps instead of widening the page */
 }
 .crumb a { color: var(--fg-secondary); text-decoration: none; }
 .crumb a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
@@ -3030,6 +3031,12 @@ h1.dash__title { font-family: var(--font-display); -webkit-text-stroke: var(--t-
 .kpi-strip > .stat:first-child { padding-inline: 1px calc(2 * var(--s-lg) - 1px); }   /* flush left, same width inside as the others */
 .stat__label { font-family: var(--font-interface); font-size: var(--t-label-md-size); color: var(--fg-secondary); }
 .stat__value { font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--t-display-stroke) currentColor; font-size: 3.75rem; /* tuned */ color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1; }
+/* In a strip a value shrinks with its cell so six digits fit (128,490 is 4.35em
+   wide). Shorten anything longer: 1.2M. Only a strip's cells are containers:
+   their width comes from the grid, while a lone .stat can take its width from
+   its text. :where() keeps the weight of plain .stat__value. */
+.kpi-strip > .stat { container-type: inline-size; }
+:where(.kpi-strip > .stat) .stat__value { font-size: min(3.75rem, 22.5cqi); /* tuned */ }
 .stat__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-sm); }
 .stat__delta { font-family: var(--font-interface); font-size: var(--t-label-sm-size); font-variant-numeric: tabular-nums; color: var(--success); }
 .stat__delta.down { color: var(--urgent-text); }
@@ -3052,6 +3059,7 @@ h1.dash__title { font-family: var(--font-display); -webkit-text-stroke: var(--t-
   .kpi-strip > .stat { padding-inline: var(--s-md) var(--s-sm); }
   .kpi-strip > .stat:nth-child(odd) { padding-inline: 1px calc(var(--s-md) + var(--s-sm) - 1px); }
   .stat__value { font-size: 2.75rem; /* tuned */ }
+  :where(.kpi-strip > .stat) .stat__value { font-size: min(2.75rem, 22.5cqi); /* tuned */ }
 }
 
 /* ═══ Indeterminate-but-long progress rung (D2) ════════════════════════

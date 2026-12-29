@@ -1,4 +1,4 @@
-<!-- Artificer v2.0.0 · color and font tables for a diagram-design profile.
+<!-- Artificer v2.0.1 · color and font tables for a diagram-design profile.
 Generated from themes/_palette.json — edit there + re-run build.mjs.
 Paste these sections over the same ones in your profile. The rest of the
 profile (strokes, node treatments, status marks) stays yours. -->

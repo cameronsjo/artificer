@@ -4,6 +4,10 @@ User-visible changes to the Artificer web design system, published to npm as
 `@cameronsjo/artificer`. Cameron-first and unsupported — see `docs/UPGRADE.md`
 for the pin / versioning contract and the step-by-step migration table.
 
+## v2.0.1
+
+Big stat numbers fit their cell in a KPI strip, and a long breadcrumb wraps.
+
 ## v2.0.0
 
 Thin lines, no boxes and a little depth: a new look for every surface, the three-word theme switch, and status patterns for consoles.
